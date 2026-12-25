@@ -30,6 +30,7 @@ export class LandingComponent implements OnInit, OnDestroy {
     {name: 'Rosa', age: 47, city: 'Phoenix', photo: 'assets/img/sample-profiles/sample-8.jpg', tag: 'Salsa dancer, spreadsheet whisperer.', blurb: 'Warm heart, sharp wit, zero games.'}
   ];
   visibleSamples = [];
+  currentYear = new Date().getFullYear();
   private joinStarted = false;
   private pricingObserver: IntersectionObserver;
 
