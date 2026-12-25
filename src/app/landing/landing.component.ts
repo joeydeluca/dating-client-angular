@@ -6,6 +6,7 @@ import {UserService} from '../services/user.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Router} from '@angular/router';
 import {SharedService} from '../services/shared.service';
+import {AnalyticsService} from '../services/analytics.service';
 
 @Component({
   selector: 'landing',
@@ -20,7 +21,8 @@ export class LandingComponent {
   constructor(private fb: FormBuilder,
               private userService: UserService,
               private snackBar: MatSnackBar,
-              private router: Router) {
+              private router: Router,
+              private analytics: AnalyticsService) {
     this.joinForm = this.fb.group({
       'gender': ['', [Validators.required]],
       'genderSeeking': ['', [Validators.required]],
@@ -40,6 +42,7 @@ export class LandingComponent {
         (result) => {
           this.submitting = false;
           SharedService.showLoader.next(false);
+          this.analytics.signUp();
           this.router.navigate(['/join-completion']);
         },
         (error) => {

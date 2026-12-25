@@ -94,6 +94,24 @@ mat-progress-bar {
   animation-delay: -1.0s;
 }
 
+/* Inline variant of the app-boot .spinner above, for in-panel loading
+   states (the splash version has a 200px margin and near-white dots
+   meant for the pink .main background). */
+.loading-spinner {
+  text-align: center;
+  padding: 2rem 0;
+  color: #6c757d;
+}
+
+.loading-spinner .spinner {
+  margin: 0 auto 0.75rem;
+}
+
+.loading-spinner .double-bounce1,
+.loading-spinner .double-bounce2 {
+  background-color: #c3105b;
+}
+
 @-webkit-keyframes sk-bounce {
   0%, 100% { -webkit-transform: scale(0.0) }
   50% { -webkit-transform: scale(1.0) }

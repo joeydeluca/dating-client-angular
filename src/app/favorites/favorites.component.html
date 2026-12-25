@@ -5,6 +5,13 @@
           Favorites
         </div>
         <div class="card-body">
+            <div *ngIf="loading" class="loading-spinner" role="status" aria-live="polite">
+                <div class="spinner">
+                    <div class="double-bounce1"></div>
+                    <div class="double-bounce2"></div>
+                </div>
+                <div>Loading...</div>
+            </div>
             <ul ngbNav #nav="ngbNav" class="nav-tabs">
                 <li [ngbNavItem]="1">
                     <a ngbNavLink>My Favorites</a>

@@ -1,5 +1,12 @@
 <d-nav navType="MEMBER"></d-nav>
 <div class="container mt-3">
+    <div *ngIf="loading" class="loading-spinner" role="status" aria-live="polite">
+        <div class="spinner">
+            <div class="double-bounce1"></div>
+            <div class="double-bounce2"></div>
+        </div>
+        <div>Loading...</div>
+    </div>
     <div class="row flex-items-xs-middle flex-items-xs-center">
         <div class="col-xs-12 col-lg-4" *ngFor="let product of paymentPageData?.productPrices">
             <div class="card text-xs-center">
@@ -14,7 +21,7 @@
                 <ul class="list-group">
                     <li class="list-group-item" *ngFor="let feature of features">{{feature}}</li>
                 </ul>
-                <form ngNoForm action="{{paymentPageData.paypalPurchaseUrl}}" id="form" name="form{{x}}" method="post" target="_top">
+                <form ngNoForm (submit)="onCheckout(product)" action="{{paymentPageData.paypalPurchaseUrl}}" id="form" name="form{{x}}" method="post" target="_top">
                     <input type="hidden" name="cmd" value="_xclick-subscriptions">
                     <input type="hidden" name="business" value="{{paymentPageData.paypalBusinessName}}">
                     <input type="hidden" name="currency_code" value="{{product.currency}}">

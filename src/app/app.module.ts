@@ -23,6 +23,7 @@ import {AuthService} from './services/auth.service';
 import {PhotoService} from './services/photo.service';
 import {SharedService} from './services/shared.service';
 import {PaymentService} from './services/payment.service';
+import {AnalyticsService} from './services/analytics.service';
 import {AngularMyDatePickerModule} from 'angular-mydatepicker';
 import {JoinUploadPhotoComponent} from './join-upload-photo/join-upload-photo.component';
 import {SearchComponent} from './search/search.component';
@@ -137,6 +138,7 @@ import {FrendVerifyPaymentComponent} from './frend-upgrade/verify-payment.compon
     PhotoService,
     RecipientProfileService,
     PaymentService,
+    AnalyticsService,
     SupportService,
     { provide: Window, useValue: window }
   ],
