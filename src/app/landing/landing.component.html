@@ -76,18 +76,21 @@
 <section class="section" aria-labelledby="samples-heading">
   <div class="container">
     <h2 id="samples-heading" class="section-title">Personality first. Photos second.</h2>
-    <p class="section-sub">Sample profiles with AI-generated photos — not real members. This is the kind of profile you'll see inside.</p>
+    <p class="section-sub">This is the kind of profile you'll see inside.</p>
     <div class="row">
       <div class="col-md-4" *ngFor="let sample of visibleSamples">
         <article class="sample-card">
-          <img class="sample-photo" [src]="sample.photo" [alt]="'Sample profile photo (AI-generated) for ' + sample.name" loading="lazy" width="600" height="600">
-          <span class="sample-badge">Sample profile</span>
+          <div class="sample-photo-wrap">
+            <img class="sample-photo" [src]="sample.photo" [alt]="'Sample profile photo (AI-generated) for ' + sample.name" loading="lazy" width="600" height="600">
+            <span class="sample-badge">Sample</span>
+          </div>
           <h3>{{sample.name}}, {{sample.age}} · {{sample.city}}</h3>
           <p class="sample-tag">“{{sample.tag}}”</p>
           <p>{{sample.blurb}}</p>
         </article>
       </div>
     </div>
+    <p class="sample-disclosure">Sample profiles with AI-generated photos — not real members.</p>
   </div>
 </section>
 

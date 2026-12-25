@@ -59,15 +59,18 @@ section[id], .join-card, .section-title { scroll-margin-top: 84px; }
   background: #fff; border: 1px solid #f0d7e2; border-radius: 1rem;
   padding: 1.5rem; text-align: center; margin-bottom: 1.5rem; height: calc(100% - 1.5rem);
 }
+.sample-photo-wrap { position: relative; width: 100%; max-width: 240px; margin: 0 auto 0.75rem; }
 .sample-photo {
-  width: 100%; max-width: 240px; aspect-ratio: 1 / 1; object-fit: cover;
-  border-radius: 1rem; margin: 0 auto 0.75rem; display: block;
+  width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+  border-radius: 1rem; display: block;
 }
 .sample-badge {
-  display: inline-block; background: #fbe3ee; color: #8f0a43;
-  font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.06em; border-radius: 999px; padding: 0.15rem 0.6rem; margin-bottom: 0.5rem;
+  position: absolute; top: 0.5rem; right: 0.5rem;
+  background: rgba(0, 0, 0, 0.55); color: #fff;
+  font-size: 0.65rem; font-weight: 600; letter-spacing: 0.04em;
+  border-radius: 999px; padding: 0.1rem 0.5rem;
 }
+.sample-disclosure { text-align: center; color: #555; font-size: 0.8rem; margin: 0.5rem auto 0; }
 .sample-tag { font-style: italic; color: #333; }
 
 .step { margin-bottom: 1.5rem; }
