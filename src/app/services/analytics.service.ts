@@ -33,6 +33,19 @@ export class AnalyticsService {
         this.track('sign_up', {method});
     }
 
+    /** Landing CTA click; `location` is a fixed label, never user input. */
+    ctaClick(location: string): void {
+        this.track('cta_click', {location});
+    }
+
+    pricingView(): void {
+        this.track('pricing_view', {});
+    }
+
+    joinStart(): void {
+        this.track('join_start', {});
+    }
+
     beginCheckout(product: ProductPrice): void {
         if (!product) {
             return;

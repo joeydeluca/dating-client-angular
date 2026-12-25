@@ -39,10 +39,10 @@
     </ul>
     <button routerLink="/upgrade" class="btn btn-outline-success my-2 my-sm-0" *ngIf="navType === 'MEMBER' && showUpgradeButton">Upgrade</button>
     <ul class="navbar-nav" *ngIf="navType === 'MEMBER'">
-      <a class="nav-link" routerLink="/settings"><i class="material-icons align-middle">account_circle</i> Settings</a>
+      <a class="nav-link" routerLink="/settings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.31 0-10 1.67-10 5v3h20v-3c0-3.33-6.69-5-10-5z"/></svg> Settings</a>
     </ul>
     <ul class="navbar-nav"  >
-      <a class="nav-link" routerLink="/support"><i class="material-icons align-middle">email</i> Support</a>
+      <a class="nav-link" routerLink="/support"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg> Support</a>
     </ul>
   </div>
   <div *ngIf="navType === 'MEMBER' && !!frendtoken">
