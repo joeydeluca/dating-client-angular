@@ -15,12 +15,14 @@ import {ProfileEvent} from '../models/ProfileEvent';
 export class FlirtsComponent implements OnInit {
     items: ProfileEvent[];
     emptyListMessage: string;
+    loading = true;
 
     constructor(private recipientProfileService: RecipientProfileService, private snackBar: MatSnackBar) {
 
     }
 
     ngOnInit() {
+        this.loading = true;
         SharedService.showLoader.next(true);
         this.recipientProfileService.getFlirts().subscribe(
             (result) => {
@@ -28,9 +30,11 @@ export class FlirtsComponent implements OnInit {
                 if (result.length === 0) {
                     this.emptyListMessage = 'You have not received any flirts';
                 }
+                this.loading = false;
                 SharedService.showLoader.next(false);
             },
             () => {
+                this.loading = false;
                 SharedService.showLoader.next(false);
                 this.handleError('Error loading list');
             }

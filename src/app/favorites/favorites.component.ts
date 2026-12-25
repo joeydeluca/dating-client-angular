@@ -20,11 +20,14 @@ export class FavoritesComponent implements OnInit {
     emptyListMessageMyFavorites: string;
     emptyListMessageFavoritedMe: string;
 
+    loading = true;
+
     constructor(private recipientProfileService: RecipientProfileService, private snackBar: MatSnackBar) {
 
     }
 
     ngOnInit() {
+        this.loading = true;
         SharedService.showLoader.next(true);
         this.recipientProfileService.getFavorites().subscribe(
             (result) => {
@@ -38,9 +41,11 @@ export class FavoritesComponent implements OnInit {
                     this.emptyListMessageMyFavorites = 'You have not added anyone to your favorites list';
                 }
 
+                this.loading = false;
                 SharedService.showLoader.next(false);
             },
             () => {
+                this.loading = false;
                 SharedService.showLoader.next(false);
                 this.handleError('Error loading list');
             }

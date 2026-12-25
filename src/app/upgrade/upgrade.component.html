@@ -1,5 +1,12 @@
 <d-nav navType="MEMBER"></d-nav>
 <div class="container mt-3">
+    <div *ngIf="loading" class="loading-spinner" role="status" aria-live="polite">
+        <div class="spinner">
+            <div class="double-bounce1"></div>
+            <div class="double-bounce2"></div>
+        </div>
+        <div>Loading...</div>
+    </div>
     <div class="row flex-items-xs-middle flex-items-xs-center">
         <div class="col-xs-12 col-lg-4" *ngFor="let product of paymentPageData?.productPrices">
             <div class="card text-xs-center">

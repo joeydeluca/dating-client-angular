@@ -16,6 +16,7 @@ export class MessagesComponent implements OnInit {
     items: any = {};
     keys = [];
     displayZeroStateMessage = false;
+    loading = true;
 
   constructor(
         private recipientProfileService: RecipientProfileService,
@@ -25,13 +26,16 @@ export class MessagesComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loading = true;
     SharedService.showLoader.next(true);
     this.recipientProfileService.getMessages().subscribe(
         (result) => {
             this.setItems(result);
+            this.loading = false;
             SharedService.showLoader.next(false);
         },
         () => {
+            this.loading = false;
             this.handleError('Failed to retrieve messages');
             SharedService.showLoader.next(false);
         }

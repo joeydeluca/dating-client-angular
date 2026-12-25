@@ -119,9 +119,12 @@ export class JoinCompletionComponent implements OnInit {
     this.locationService.getCountries()
       .subscribe(
         (result) => {
-          this.countries = result;
-          this.countries.unshift(this.countries.find(c => c.countryName === 'Canada'));
-          this.countries.unshift(this.countries.find(c => c.countryName === 'United States'));
+          // Pin US/Canada to the top without duplicating them: unshift alone
+          // left the originals in place, so both appeared twice.
+          const pinned = ['United States', 'Canada']
+            .map(name => result.find(c => c.countryName === name))
+            .filter(c => !!c);
+          this.countries = pinned.concat(result.filter(c => pinned.indexOf(c) === -1));
           this.joinForm.patchValue({ country:  this.defaultCountry ? this.countries.find(c => c.countryId === this.defaultCountry.countryId) : this.countries[0] });
           SharedService.showLoader.next(false);
         },

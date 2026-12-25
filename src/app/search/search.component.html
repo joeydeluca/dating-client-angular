@@ -61,7 +61,14 @@
   <div class="card">
     <div class="card-header">Search</div>
     <div class="card-body">
-      <div *ngIf="profilePage && profilePage.content.length === 0" class="alert alert-warning mt-3" role="alert">
+      <div *ngIf="loading" class="loading-spinner" role="status" aria-live="polite">
+          <div class="spinner">
+              <div class="double-bounce1"></div>
+              <div class="double-bounce2"></div>
+          </div>
+          <div>Loading...</div>
+      </div>
+      <div *ngIf="!loading && profilePage && profilePage.content.length === 0" class="alert alert-warning mt-3" role="alert">
         No profiles found that match your search results. Expand your search criteria and try again.
       </div>
 

@@ -16,6 +16,7 @@ import {ProductPrice} from '../models/ProductPrice';
 })
 export class UpgradeComponent implements OnInit {
     paymentPageData: PaymentPageData;
+    loading = true;
     userId: number;
     features: string[] = ['Send messages', 'Read messages', 'Who\'s viewed your profile', 'Rank higher in search results'];
 
@@ -32,6 +33,7 @@ export class UpgradeComponent implements OnInit {
     }
 
     ngOnInit() {
+        this.loading = true;
         SharedService.showLoader.next(true);
         this.paymentService.getPaymentPageData()
         .subscribe(
@@ -40,9 +42,11 @@ export class UpgradeComponent implements OnInit {
                     if (a.positionWeight < b.positionWeight) { return 1; } else if (a.positionWeight > b.positionWeight) { return -1; } else { return 0; }
                 });
                 this.paymentPageData = result;
+                this.loading = false;
                 SharedService.showLoader.next(false);
             },
             (error) => {
+                this.loading = false;
                 SharedService.showLoader.next(false);
                 console.log(error);
                 this.snackBar.open('Error loading payment data', null, {

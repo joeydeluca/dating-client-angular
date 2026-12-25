@@ -40,6 +40,8 @@ export class SearchComponent implements OnInit, OnDestroy {
 
   profilePage: Page<RecipientProfile>;
 
+  loading = true;
+
   constructor(private fb: FormBuilder,
               private userService: UserService,
               private snackBar: MatSnackBar,
@@ -96,6 +98,7 @@ export class SearchComponent implements OnInit, OnDestroy {
           this.loadCities(this.selectedRegion);
         },
         () => {
+          this.loading = false;
           this.snackBar.open('Error retrieving your profile', null, {
               duration: 4000,
               panelClass: ['bg-danger', 'snackbar']
@@ -176,6 +179,7 @@ export class SearchComponent implements OnInit, OnDestroy {
   }
 
   loadProfiles(pageNumber: number) {
+    this.loading = true;
     SharedService.showLoader.next(true);
     this.userService.searchProfiles(
           pageNumber,
@@ -188,6 +192,7 @@ export class SearchComponent implements OnInit, OnDestroy {
         .subscribe(
           (result) => {
             this.profilePage = result;
+            this.loading = false;
 
             SharedService.showLoader.next(false);
 
@@ -203,6 +208,7 @@ export class SearchComponent implements OnInit, OnDestroy {
 
           },
           (error) => {
+            this.loading = false;
             SharedService.showLoader.next(false);
             this.snackBar.open(error, null, {
             duration: 4000,
@@ -243,16 +249,19 @@ export class SearchComponent implements OnInit, OnDestroy {
   loadFirstPage() {
     this.router.navigate(['/search', this.getSearchCriteriaParams(0)]);
     this.profilePage = null;
+    this.loading = true;
   }
 
   loadNextPage() {
     this.router.navigate(['/search', this.getSearchCriteriaParams(this.profilePage.number + 1)]);
     this.profilePage = null;
+    this.loading = true;
   }
 
   loadPreviousPage() {
     this.router.navigate(['/search', this.getSearchCriteriaParams(this.profilePage.number - 1)]);
     this.profilePage = null;
+    this.loading = true;
   }
 
   viewRecipientProfile(recipientProfileId: number) {
