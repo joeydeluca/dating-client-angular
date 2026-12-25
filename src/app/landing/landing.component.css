@@ -65,12 +65,6 @@ section[id], .join-card, .section-title { scroll-margin-top: 84px; }
   width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 22%;
   border-radius: 1rem; display: block;
 }
-.sample-badge {
-  position: absolute; top: 0.5rem; right: 0.5rem;
-  background: rgba(0, 0, 0, 0.55); color: #fff;
-  font-size: 0.65rem; font-weight: 600; letter-spacing: 0.04em;
-  border-radius: 999px; padding: 0.1rem 0.5rem;
-}
 .sample-disclosure { text-align: center; color: #555; font-size: 0.8rem; margin: 0.5rem auto 0; }
 .sample-tag { font-style: italic; color: #333; }
 
