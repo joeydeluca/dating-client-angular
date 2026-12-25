@@ -1,0 +1,88 @@
+import {Injectable} from '@angular/core';
+import {ProductPrice} from '../models/ProductPrice';
+
+declare let gtag: Function;
+
+/**
+ * GA4 event instrumentation (Phase 0).
+ * Uses the gtag.js tag already loaded in index.html (G-EEL1578QMR).
+ * All calls are guarded: if gtag is blocked/absent, this is a no-op.
+ * Every event carries `variant` from localStorage 'exp_variant' when set,
+ * so experiment splits can be read in GA4 without a new vendor.
+ */
+@Injectable()
+export class AnalyticsService {
+    private static readonly CHECKOUT_KEY = 'pending_checkout';
+
+    private track(event: string, params: {[key: string]: any} = {}): void {
+        try {
+            if (typeof gtag !== 'function') {
+                return;
+            }
+            const variant = localStorage.getItem('exp_variant');
+            if (variant) {
+                params['variant'] = variant;
+            }
+            gtag('event', event, params);
+        } catch (e) {
+            // Analytics must never break the funnel.
+        }
+    }
+
+    signUp(method: string = 'email'): void {
+        this.track('sign_up', {method});
+    }
+
+    beginCheckout(product: ProductPrice): void {
+        if (!product) {
+            return;
+        }
+        // Stash for the purchase event on /verify-payment (PayPal round-trip).
+        try {
+            sessionStorage.setItem(AnalyticsService.CHECKOUT_KEY, JSON.stringify({
+                id: product.id,
+                price: product.price,
+                currency: product.currency,
+                durationText: product.durationText
+            }));
+        } catch (e) {}
+        this.track('begin_checkout', {
+            currency: product.currency,
+            value: product.price,
+            items: [{
+                item_id: String(product.id),
+                item_name: product.durationText + ' Membership',
+                price: product.price,
+                quantity: 1
+            }]
+        });
+    }
+
+    purchase(): void {
+        let pending: any = null;
+        try {
+            const raw = sessionStorage.getItem(AnalyticsService.CHECKOUT_KEY);
+            if (raw) {
+                pending = JSON.parse(raw);
+                sessionStorage.removeItem(AnalyticsService.CHECKOUT_KEY);
+            }
+        } catch (e) {}
+        const params: {[key: string]: any} = {
+            // No PayPal txn id is exposed to the client; timestamp+product
+            // is the best available dedupe key. Server-side purchase
+            // tracking (IPN -> GA4 MP) is the Phase 2 upgrade.
+            transaction_id: 'web-' + Date.now()
+        };
+        if (pending) {
+            params['currency'] = pending.currency;
+            params['value'] = pending.price;
+            params['items'] = [{
+                item_id: String(pending.id),
+                item_name: pending.durationText + ' Membership',
+                price: pending.price,
+                quantity: 1
+            }];
+        }
+        this.track('purchase', params);
+    }
+}

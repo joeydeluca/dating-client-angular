@@ -14,7 +14,7 @@
                 <ul class="list-group">
                     <li class="list-group-item" *ngFor="let feature of features">{{feature}}</li>
                 </ul>
-                <form ngNoForm action="{{paymentPageData.paypalPurchaseUrl}}" id="form" name="form{{x}}" method="post" target="_top">
+                <form ngNoForm (submit)="onCheckout(product)" action="{{paymentPageData.paypalPurchaseUrl}}" id="form" name="form{{x}}" method="post" target="_top">
                     <input type="hidden" name="cmd" value="_xclick-subscriptions">
                     <input type="hidden" name="business" value="{{paymentPageData.paypalBusinessName}}">
                     <input type="hidden" name="currency_code" value="{{product.currency}}">

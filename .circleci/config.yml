@@ -9,11 +9,39 @@ jobs:
     steps:
       - checkout
       - restore_cache:
-          key: AngularCircleCI-{{ .Branch }}-{{ checksum "package.json" }}
-      - run: npm install
+          key: AngularCircleCI-{{ .Branch }}-{{ checksum "package-lock.json" }}
+      - run: npm ci
       - save_cache:
-          key: AngularCircleCI-{{ .Branch }}-{{ checksum "package.json" }}
+          key: AngularCircleCI-{{ .Branch }}-{{ checksum "package-lock.json" }}
           paths:
             - "node_modules"
+      - run:
+          name: Build (all branches)
+          command: npx ng build --configuration production
       - aws-cli/setup
-      - run: xvfb-run -a npm run aws-deploy
+      - run:
+          name: Deploy (master only)
+          command: |
+            if [ "$CIRCLE_BRANCH" != "master" ]; then
+              echo "Branch $CIRCLE_BRANCH is not master; skipping deploy."
+              exit 0
+            fi
+            xvfb-run -a npm run aws-deploy
+      # Invalidate CloudFront so the new build is served immediately.
+      # Set CLOUDFRONT_DISTRIBUTION_ID in CircleCI project env vars to the
+      # UI distribution ID (unknown at time of writing — the API
+      # distribution d2vsxmtba5ou2b is NOT the UI). Skipped when unset.
+      - run:
+          name: CloudFront invalidation
+          command: |
+            if [ -n "$CLOUDFRONT_DISTRIBUTION_ID" ]; then
+              aws cloudfront create-invalidation \
+                --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+                --paths "/*"
+            else
+              echo "CLOUDFRONT_DISTRIBUTION_ID not set; skipping invalidation"
+            fi
+workflows:
+  build-and-deploy:
+    jobs:
+      - build

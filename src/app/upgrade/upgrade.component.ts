@@ -5,6 +5,8 @@ import {AuthService} from '../services/auth.service';
 import {PaymentService} from '../services/payment.service';
 import {PaymentPageData} from '../models/PaymentPageData';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {AnalyticsService} from '../services/analytics.service';
+import {ProductPrice} from '../models/ProductPrice';
 
 
 @Component({
@@ -20,8 +22,13 @@ export class UpgradeComponent implements OnInit {
     constructor(
         private authService: AuthService,
         private paymentService: PaymentService,
-        private snackBar: MatSnackBar) {
+        private snackBar: MatSnackBar,
+        private analytics: AnalyticsService) {
         this.userId = this.authService.getAuthContext().userId;
+    }
+
+    onCheckout(product: ProductPrice) {
+        this.analytics.beginCheckout(product);
     }
 
     ngOnInit() {

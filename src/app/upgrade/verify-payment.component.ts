@@ -6,6 +6,7 @@ import {PaymentService} from '../services/payment.service';
 import {UserService} from '../services/user.service';
 import {User} from '../models/User';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {AnalyticsService} from '../services/analytics.service';
 import {Observable, interval} from 'rxjs';
 import { mergeMap, takeWhile } from 'rxjs/operators';
 
@@ -24,7 +25,8 @@ export class VerifyPaymentComponent implements OnInit {
     constructor(
         private authService: AuthService,
         private userService: UserService,
-        private snackBar: MatSnackBar) {
+        private snackBar: MatSnackBar,
+        private analytics: AnalyticsService) {
     }
 
     ngOnInit() {
@@ -40,6 +42,7 @@ export class VerifyPaymentComponent implements OnInit {
                     SharedService.showLoader.next(false);
                     this.state = 'verify-pass';
                     this.poll = false;
+                    this.analytics.purchase();
 
                     this.authService.refreshContext().subscribe();
                     this.userService.getUserFromServer().subscribe();
