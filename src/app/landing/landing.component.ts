@@ -17,6 +17,19 @@ export class LandingComponent implements OnInit, OnDestroy {
   user = new User();
   joinForm: any;
   submitting: boolean;
+  // AI-generated sample profiles (not real members). Three are picked at
+  // random on each page load to show the kind of profile seen inside.
+  sampleProfiles = [
+    {name: 'Megan', age: 38, city: 'Columbus', photo: 'assets/img/sample-profiles/sample-1.jpg', tag: 'Great cook. Questionable dancer.', blurb: 'Looking for someone who laughs at bad puns and means it.'},
+    {name: 'Sam', age: 44, city: 'Denver', photo: 'assets/img/sample-profiles/sample-2.jpg', tag: 'Bald, bold, and house-trained.', blurb: 'Two truths and a lie: ask me which is which.'},
+    {name: 'Carol', age: 51, city: 'Portland', photo: 'assets/img/sample-profiles/sample-3.jpg', tag: 'Book club regular, trail walker.', blurb: 'Here for real conversation, not a highlight reel.'},
+    {name: 'Arjun', age: 35, city: 'Austin', photo: 'assets/img/sample-profiles/sample-4.jpg', tag: 'Curry enthusiast. Karaoke risk.', blurb: 'Kindness first, everything else negotiable.'},
+    {name: 'Dana', age: 42, city: 'Chicago', photo: 'assets/img/sample-profiles/sample-5.jpg', tag: 'Dog person. Plant killer.', blurb: 'Sundays are for markets, music, and naps.'},
+    {name: 'Greg', age: 52, city: 'Nashville', photo: 'assets/img/sample-profiles/sample-6.jpg', tag: 'Dad jokes, professionally delivered.', blurb: 'Coffee first. Then we can talk about feelings.'},
+    {name: 'Grace', age: 34, city: 'Seattle', photo: 'assets/img/sample-profiles/sample-7.jpg', tag: 'Noodle critic. Hiking novice.', blurb: 'Looking for a partner in low-key adventures.'},
+    {name: 'Rosa', age: 47, city: 'Phoenix', photo: 'assets/img/sample-profiles/sample-8.jpg', tag: 'Salsa dancer, spreadsheet whisperer.', blurb: 'Warm heart, sharp wit, zero games.'}
+  ];
+  visibleSamples = [];
   private joinStarted = false;
   private pricingObserver: IntersectionObserver;
 
@@ -36,6 +49,12 @@ export class LandingComponent implements OnInit, OnDestroy {
 
 
   ngOnInit() {
+    const pool = this.sampleProfiles.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    this.visibleSamples = pool.slice(0, 3);
     // Fire pricing_view once when the pricing section scrolls into view.
     const pricing = document.getElementById('pricing');
     if (pricing && typeof IntersectionObserver !== 'undefined') {

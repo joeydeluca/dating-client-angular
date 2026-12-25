@@ -76,33 +76,15 @@
 <section class="section" aria-labelledby="samples-heading">
   <div class="container">
     <h2 id="samples-heading" class="section-title">Personality first. Photos second.</h2>
-    <p class="section-sub">Illustrated sample profiles — this is the kind of profile you'll see inside.</p>
+    <p class="section-sub">Sample profiles with AI-generated photos — not real members. This is the kind of profile you'll see inside.</p>
     <div class="row">
-      <div class="col-md-4">
+      <div class="col-md-4" *ngFor="let sample of visibleSamples">
         <article class="sample-card">
-          <div class="sample-avatar avatar-a" aria-hidden="true">M</div>
+          <img class="sample-photo" [src]="sample.photo" [alt]="'Sample profile photo (AI-generated) for ' + sample.name" loading="lazy" width="600" height="600">
           <span class="sample-badge">Sample profile</span>
-          <h3>Marty, 41</h3>
-          <p class="sample-tag">“Great cook. Questionable dancer.”</p>
-          <p>Looking for someone who laughs at bad puns and means it.</p>
-        </article>
-      </div>
-      <div class="col-md-4">
-        <article class="sample-card">
-          <div class="sample-avatar avatar-b" aria-hidden="true">D</div>
-          <span class="sample-badge">Sample profile</span>
-          <h3>Dana, 36</h3>
-          <p class="sample-tag">“Dog person. Plant killer.”</p>
-          <p>Here for real conversation, not a highlight reel.</p>
-        </article>
-      </div>
-      <div class="col-md-4">
-        <article class="sample-card">
-          <div class="sample-avatar avatar-c" aria-hidden="true">S</div>
-          <span class="sample-badge">Sample profile</span>
-          <h3>Sam, 48</h3>
-          <p class="sample-tag">“Bald, bold, and house-trained.”</p>
-          <p>Two truths and a lie: ask me which is which.</p>
+          <h3>{{sample.name}}, {{sample.age}} · {{sample.city}}</h3>
+          <p class="sample-tag">“{{sample.tag}}”</p>
+          <p>{{sample.blurb}}</p>
         </article>
       </div>
     </div>
