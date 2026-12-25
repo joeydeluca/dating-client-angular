@@ -21,9 +21,10 @@
 .press-strip {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem;
   background: rgba(255, 255, 255, 0.94); border-radius: 0.75rem;
-  padding: 0.75rem 1rem; margin-top: 1.5rem;
+  padding: 0.75rem 1rem; margin-top: 1.5rem; min-height: calc(76px + 1.5rem);
 }
 .press-label { color: #3d3d3d; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.press-strip a { height: 76px; min-width: 76px; display: flex; align-items: center; justify-content: center; }
 .press-strip img { height: 76px; max-width: 190px; width: auto; object-fit: contain; }
 
 .join-card {
@@ -59,9 +60,9 @@ section[id], .join-card, .section-title { scroll-margin-top: 84px; }
   background: #fff; border: 1px solid #f0d7e2; border-radius: 1rem;
   padding: 1.5rem; text-align: center; margin-bottom: 1.5rem; height: calc(100% - 1.5rem);
 }
-.sample-photo-wrap { position: relative; width: 100%; max-width: 240px; margin: 0 auto 0.75rem; }
+.sample-photo-wrap { position: relative; width: 100%; max-width: 240px; aspect-ratio: 1 / 1; margin: 0 auto 0.75rem; }
 .sample-photo {
-  width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+  width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 22%;
   border-radius: 1rem; display: block;
 }
 .sample-badge {
@@ -136,8 +137,8 @@ footer { padding: 1.5rem 0 calc(7.5rem + env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 575.98px) {
-  .press-strip { gap: 0.5rem 0.75rem; padding: 0.75rem; }
+  .press-strip { gap: 0.5rem 0.75rem; padding: 0.75rem; min-height: 8.75rem; }
   .press-label { flex-basis: 100%; }
-  .press-strip a { flex: 1 1 0; min-width: 0; text-align: center; }
+  .press-strip a { flex: 1 1 0; min-width: 0; height: 64px; text-align: center; }
   .press-strip img { height: 64px; max-width: 100%; }
 }
