@@ -1,101 +1,290 @@
 <d-nav navType="NON_MEMBER"></d-nav>
-<header id="top" class="header">
-  <div class="text-vertical-center">
-    <h1>Join Now</h1>
-    <h3>Search our singles</h3>
-    <form [formGroup]="joinForm"  (ngSubmit)="onSubmit()">
-      <hr/>
-      <div class="row">
-        <div class="col">
-          <div class="form-group input-group-lg">
-            <label class="sr-only" for="gender">I'm a</label>
-            <select id="gender" class="form-control" formControlName="gender">
-              <option value="">I'm a</option>
-              <option value="M">Man</option>
-              <option value="W">Woman</option>
-            </select>
-            <control-messages [control]="joinForm.controls.gender"></control-messages>
-          </div>
-        </div>
-        <div class="col">
-          <div class="form-group input-group-lg">
-            <label class="sr-only" for="gender-seeking">Seeking a</label>
-            <select id="gender-seeking" class="form-control" formControlName="genderSeeking">
-              <option value="">Seeking a</option>
-              <option value="W">Woman</option>
-              <option value="M">Man</option>
-            </select>
-            <control-messages [control]="joinForm.controls.genderSeeking"></control-messages>
-          </div>
+
+<!-- Hero + join -->
+<header id="top" class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7 hero-copy">
+        <p class="eyebrow">#1 Ugly Dating Community</p>
+        <h1>Love isn't a beauty contest. Good thing, too.</h1>
+        <p class="lead">Ugly Schmucks is the dating site for people who'd rather be judged on personality than looks. Join free, search singles, and only pay when you're ready to message.</p>
+        <ul class="hero-points">
+          <li>Free to join &amp; search</li>
+          <li>Paid plans from $6.50/mo via PayPal</li>
+          <li>No beauty-contest filters</li>
+        </ul>
+        <div class="press-strip" aria-label="Featured in">
+          <span class="press-label">Featured in</span>
+          <a href="https://www.datingadvice.com/online-dating/ugly-schmucks-encourages-singles-to-focus-on-personality" target="_blank" rel="noopener"><img src="assets/img/da-site-badge.png" alt="DatingAdvice.com"/></a>
+          <a href="https://www.datingnews.com/apps-and-sites/ugly-schmucks-is-an-alternative-to-superficial-dating/" target="_blank" rel="noopener"><img src="assets/img/dn-badge.png" width="126" alt="DatingNews.com"/></a>
         </div>
       </div>
-      <div class="form-group input-group-lg">
-        <label class="sr-only" for="email">Email address</label>
-        <input type="email" class="form-control" id="email" placeholder="Enter email" formControlName="email" required>
-        <control-messages [control]="joinForm.controls.email"></control-messages>
+      <div class="col-lg-5">
+        <div class="join-card" id="join">
+          <h2>Join free</h2>
+          <p class="join-sub">Takes a minute. Search is free — messaging is the paid part.</p>
+          <form [formGroup]="joinForm" (ngSubmit)="onSubmit()" (focusin)="onJoinStart()" novalidate>
+            <div class="row">
+              <div class="col-6">
+                <div class="form-group">
+                  <label for="gender">I'm a</label>
+                  <select id="gender" class="form-control form-control-lg" formControlName="gender">
+                    <option value="">Select</option>
+                    <option value="M">Man</option>
+                    <option value="W">Woman</option>
+                  </select>
+                  <control-messages [control]="joinForm.controls.gender"></control-messages>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="form-group">
+                  <label for="gender-seeking">Seeking a</label>
+                  <select id="gender-seeking" class="form-control form-control-lg" formControlName="genderSeeking">
+                    <option value="">Select</option>
+                    <option value="W">Woman</option>
+                    <option value="M">Man</option>
+                  </select>
+                  <control-messages [control]="joinForm.controls.genderSeeking"></control-messages>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input type="email" class="form-control form-control-lg" id="email" placeholder="you@example.com" autocomplete="email" formControlName="email" required>
+              <control-messages [control]="joinForm.controls.email"></control-messages>
+            </div>
+            <div class="form-group">
+              <label for="username">Username</label>
+              <input type="text" class="form-control form-control-lg" id="username" placeholder="Pick a username" autocomplete="username" formControlName="username">
+              <control-messages [control]="joinForm.controls.username"></control-messages>
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input type="password" class="form-control form-control-lg" id="password" placeholder="8–20 characters" autocomplete="new-password" formControlName="password">
+              <control-messages [control]="joinForm.controls.password"></control-messages>
+            </div>
+            <button type="submit" class="btn btn-join btn-lg btn-block" [disabled]="submitting">Join Now — It's Free</button>
+            <p class="join-fine">18+ only. Already a member? <a routerLink="/login">Log in</a></p>
+          </form>
+        </div>
       </div>
-      <div class="form-group input-group-lg">
-        <label class="sr-only" for="username">Username</label>
-        <input type="text" class="form-control" id="username" placeholder="Enter username" formControlName="username">
-        <control-messages [control]="joinForm.controls.username"></control-messages>
-      </div>
-      <div class="form-group input-group-lg">
-        <label class="sr-only" for="password">Password</label>
-        <input type="password" class="form-control input-group-lg" id="password" placeholder="Enter password" formControlName="password">
-        <control-messages [control]="joinForm.controls.password"></control-messages>
-      </div>
-      <div class="form-group">
-        <button type="submit" class="btn btn-primary btn-lg">Join Now</button>
-      </div>
-    </form>
+    </div>
   </div>
 </header>
-<section id="about" class="about bg-primary">
+
+<!-- Sample profiles -->
+<section class="section" aria-labelledby="samples-heading">
   <div class="container">
+    <h2 id="samples-heading" class="section-title">Personality first. Photos second.</h2>
+    <p class="section-sub">Illustrated sample profiles — this is the kind of profile you'll see inside.</p>
     <div class="row">
-      <div class="col-lg-12 text-center">
-        <h2>#1 Ugly Dating Community</h2>
-        <p class="lead">For those who prefer genuine personality over outer appearance.</p>
-        <a href="https://www.datingadvice.com/online-dating/ugly-schmucks-encourages-singles-to-focus-on-personality" target="_blank"><img src="assets/img/da-site-badge.png"/></a>
-        <a href="https://www.datingnews.com/apps-and-sites/ugly-schmucks-is-an-alternative-to-superficial-dating/" target="_blank"><img src="assets/img/dn-badge.png" width="126px" /></a>
+      <div class="col-md-4">
+        <article class="sample-card">
+          <div class="sample-avatar avatar-a" aria-hidden="true">M</div>
+          <span class="sample-badge">Sample profile</span>
+          <h3>Marty, 41</h3>
+          <p class="sample-tag">“Great cook. Questionable dancer.”</p>
+          <p>Looking for someone who laughs at bad puns and means it.</p>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="sample-card">
+          <div class="sample-avatar avatar-b" aria-hidden="true">D</div>
+          <span class="sample-badge">Sample profile</span>
+          <h3>Dana, 36</h3>
+          <p class="sample-tag">“Dog person. Plant killer.”</p>
+          <p>Here for real conversation, not a highlight reel.</p>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="sample-card">
+          <div class="sample-avatar avatar-c" aria-hidden="true">S</div>
+          <span class="sample-badge">Sample profile</span>
+          <h3>Sam, 48</h3>
+          <p class="sample-tag">“Bald, bold, and house-trained.”</p>
+          <p>Two truths and a lie: ask me which is which.</p>
+        </article>
       </div>
     </div>
-    <!-- /.row -->
   </div>
-  <!-- /.container -->
 </section>
-<section class="about">
+
+<!-- How it works -->
+<section class="section section-alt" aria-labelledby="how-heading">
   <div class="container">
-    <div class="row">
-      <div class="col-lg-12">
-        <h2>Dating for unattractive singles</h2>
-        <div class="text-left lead">
-          <p>Are people not seeing your inner beauty, are you an Ugly Schmuck?!</p> <br/>
-          <p>Welcome to the elite <strong>ugly dating site</strong> exclusively for Ugly Schmucks </p> <br/>
-          <p>In today's day and age, searching for a partner can be such a daunting task. Especially if you're like a lot of us who are not that attractive. </p> <br/>
-          <p>Our Ugly Dating is geared towards people who may feel unattractive or uncomfortable in their own skin and is designed to help them succeed in meeting others who value genuine personality over outer appearance.</p> <br/>
-          <p>Why is the concept of <strong>ugly dating</strong> sound so absurd? Because it is the complete opposite of what society teaches. </p> <br/>
-          <p>Have you ever thought to yourself "<strong>I am Ugly</strong>"? All around us we see gorgeous people, on television, in movies and magazines. We see <strong>ugly people</strong> too, but they're not the main actors. They're the dish washers, the janitors, or the bad guys! The whole perception of ugly people is that they are of lower stature than everyone else. I find this perception amazingly ugly. </p> <br/>
-          <h2>I'm ugly, what can I do?</h2> <p>You can stand up and not back down. Go as far as you like. The sky is the limit for you. But you will face many challenges along the way. And that's where we come to <strong>ugly dating</strong>. </p> 
-          <br/>
-          <h2>Why ugly dating?</h2> <p>With ugly dating, you can <strong>date ugly people</strong> who know exactly how you feel. They can relate to you in ways a non ugly person could never understand. </p> <br/>
-          <p>People who choose <strong>ugly dating</strong> are looking for genuine personality over outer appearance and don't want to be judged for how they look, they want to be judged for what's on the inside. </p> <br/>
-          <p>In order to be successful in ugly dating, you must not let the illusions of society hold you back. You must not think that you would only be happy with a superstar. Those are unrealistic expectations. You can actually be very happy on an <strong>ugly date</strong>! </p> <br/>
-          <p>So what are you waiting for?</p> <p>Sign up free and explore this new world of ugly dating!</p>
+    <h2 id="how-heading" class="section-title">How it works</h2>
+    <div class="row text-center">
+      <div class="col-md-4 step">
+        <div class="step-num" aria-hidden="true">1</div>
+        <h3>Join free</h3>
+        <p>Create your profile in about a minute. No card required.</p>
+      </div>
+      <div class="col-md-4 step">
+        <div class="step-num" aria-hidden="true">2</div>
+        <h3>Search &amp; flirt</h3>
+        <p>Browse singles, favorite profiles, and send flirts for free.</p>
+      </div>
+      <div class="col-md-4 step">
+        <div class="step-num" aria-hidden="true">3</div>
+        <h3>Message with Plus</h3>
+        <p>When you find someone worth talking to, upgrade via PayPal and start messaging.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Free vs paid -->
+<section class="section" aria-labelledby="free-paid-heading">
+  <div class="container">
+    <h2 id="free-paid-heading" class="section-title">Free vs. paid — no surprises</h2>
+    <p class="section-sub">You only pay at the point of contact: when you're ready to actually message someone.</p>
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="compare-card">
+          <h3>Free</h3>
+          <ul>
+            <li>Create a profile</li>
+            <li>Search singles</li>
+            <li>Favorite profiles</li>
+            <li>Send &amp; receive flirts</li>
+          </ul>
+          <button type="button" class="btn btn-outline-join btn-block" (click)="scrollToJoin('free_card')">Join free</button>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="compare-card compare-paid">
+          <h3>Paid membership</h3>
+          <ul>
+            <li>Send messages</li>
+            <li>Read messages</li>
+            <li>See who's viewed your profile</li>
+            <li>Rank higher in search results</li>
+          </ul>
+          <button type="button" class="btn btn-join btn-block" (click)="scrollToJoin('paid_card')">Join, then upgrade</button>
         </div>
       </div>
     </div>
-    <!-- /.row -->
   </div>
-  <!-- /.container -->
 </section>
-<footer>
+
+<!-- Pricing -->
+<section class="section section-alt" id="pricing" aria-labelledby="pricing-heading">
   <div class="container">
+    <h2 id="pricing-heading" class="section-title">Simple pricing, paid with PayPal</h2>
+    <p class="section-sub">Join free first — you pick a plan inside, after you've seen who's here. Prices in USD.</p>
+    <div class="row justify-content-center">
+      <div class="col-md-4">
+        <div class="price-card">
+          <h3>1 month</h3>
+          <p class="price">$19</p>
+          <p class="price-per">$19.00 / month</p>
+          <button type="button" class="btn btn-outline-join btn-block" (click)="onPricingCta('1_month')">Join free to start</button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="price-card price-featured">
+          <span class="price-badge">Most popular</span>
+          <h3>3 months</h3>
+          <p class="price">$29</p>
+          <p class="price-per">$9.67 / month</p>
+          <button type="button" class="btn btn-join btn-block" (click)="onPricingCta('3_months')">Join free to start</button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="price-card">
+          <span class="price-badge price-badge-alt">Best value</span>
+          <h3>6 months</h3>
+          <p class="price">$39</p>
+          <p class="price-per">$6.50 / month</p>
+          <button type="button" class="btn btn-outline-join btn-block" (click)="onPricingCta('6_months')">Join free to start</button>
+        </div>
+      </div>
+    </div>
+    <p class="paypal-note">Checkout is handled by <strong>PayPal</strong> after you join — pay with your PayPal account or card, and manage or cancel your subscription from PayPal anytime.</p>
+  </div>
+</section>
+
+<!-- Safety -->
+<section class="section" aria-labelledby="safety-heading">
+  <div class="container">
+    <h2 id="safety-heading" class="section-title">Dating without the judgement</h2>
     <div class="row">
-      <div class="col-lg-10 col-lg-offset-1 text-center">
-        <hr class="small">
-        <p class="text-muted">Copyright &copy; Ugly Schmucks 2021</p>
+      <div class="col-md-4 safety-item">
+        <h3>Photo moderation</h3>
+        <p>Uploaded photos are screened automatically before they go live.</p>
+      </div>
+      <div class="col-md-4 safety-item">
+        <h3>Report profiles</h3>
+        <p>See something off? Report any profile and we'll take a look.</p>
+      </div>
+      <div class="col-md-4 safety-item">
+        <h3>PayPal checkout</h3>
+        <p>Payments run through PayPal — we never see or store your card details.</p>
       </div>
     </div>
   </div>
+</section>
+
+<!-- FAQ -->
+<section class="section section-alt" aria-labelledby="faq-heading">
+  <div class="container faq">
+    <h2 id="faq-heading" class="section-title">Questions, answered</h2>
+    <details>
+      <summary>What is ugly dating?</summary>
+      <p>Ugly dating is dating for people who feel unattractive or uncomfortable in their own skin, and who want to be judged on genuine personality over outer appearance. Ugly Schmucks is a community built exactly for that.</p>
+    </details>
+    <details>
+      <summary>Is Ugly Schmucks free?</summary>
+      <p>Joining, searching, favoriting, and flirting are free. Sending and reading messages requires a paid membership: $19 for 1 month, $29 for 3 months, or $39 for 6 months (USD), paid via PayPal.</p>
+    </details>
+    <details>
+      <summary>How do I pay?</summary>
+      <p>Join free first, then upgrade inside with PayPal. Checkout happens on PayPal, and you can manage or cancel your subscription from your PayPal account.</p>
+    </details>
+    <details>
+      <summary>Do I have to post a photo?</summary>
+      <p>No — a photo is optional when you join. Profiles are about personality first here.</p>
+    </details>
+    <details>
+      <summary>Who is this site for?</summary>
+      <p>Adults (18+) who are tired of superficial dating apps and want to meet people who value what's on the inside.</p>
+    </details>
+  </div>
+</section>
+
+<!-- SEO copy (restructured from original landing) -->
+<section class="section seo" aria-labelledby="seo-heading">
+  <div class="container">
+    <h2 id="seo-heading">Dating for unattractive singles</h2>
+    <div class="lead seo-copy">
+      <p>Are people not seeing your inner beauty, are you an Ugly Schmuck?!</p>
+      <p>Welcome to the elite <strong>ugly dating site</strong> exclusively for Ugly Schmucks.</p>
+      <p>In today's day and age, searching for a partner can be such a daunting task. Especially if you're like a lot of us who are not that attractive.</p>
+      <p>Our Ugly Dating is geared towards people who may feel unattractive or uncomfortable in their own skin and is designed to help them succeed in meeting others who value genuine personality over outer appearance.</p>
+      <p>Why does the concept of <strong>ugly dating</strong> sound so absurd? Because it is the complete opposite of what society teaches.</p>
+      <p>Have you ever thought to yourself "<strong>I am Ugly</strong>"? All around us we see gorgeous people, on television, in movies and magazines. We see <strong>ugly people</strong> too, but they're not the main actors. They're the dish washers, the janitors, or the bad guys! The whole perception of ugly people is that they are of lower stature than everyone else. I find this perception amazingly ugly.</p>
+      <h2>I'm ugly, what can I do?</h2>
+      <p>You can stand up and not back down. Go as far as you like. The sky is the limit for you. But you will face many challenges along the way. And that's where we come to <strong>ugly dating</strong>.</p>
+      <h2>Why ugly dating?</h2>
+      <p>With ugly dating, you can <strong>date ugly people</strong> who know exactly how you feel. They can relate to you in ways a non ugly person could never understand.</p>
+      <p>People who choose <strong>ugly dating</strong> are looking for genuine personality over outer appearance and don't want to be judged for how they look, they want to be judged for what's on the inside.</p>
+      <p>In order to be successful in ugly dating, you must not let the illusions of society hold you back. You must not think that you would only be happy with a superstar. Those are unrealistic expectations. You can actually be very happy on an <strong>ugly date</strong>!</p>
+      <p>So what are you waiting for? Sign up free and explore this new world of ugly dating!</p>
+    </div>
+    <div class="text-center seo-cta">
+      <button type="button" class="btn btn-join btn-lg" (click)="scrollToJoin('seo')">Sign up free</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container text-center">
+    <hr class="small">
+    <p class="text-muted">Copyright &copy; Ugly Schmucks 2021</p>
+  </div>
 </footer>
+
+<!-- Sticky mobile CTA -->
+<div class="sticky-cta">
+  <button type="button" class="btn btn-join btn-lg btn-block" (click)="scrollToJoin('sticky_mobile')">Join Free</button>
+</div>

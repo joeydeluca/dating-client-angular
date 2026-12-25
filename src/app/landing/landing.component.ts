@@ -1,4 +1,4 @@
-import {Component, OnInit, Input} from '@angular/core';
+import {Component, OnInit, OnDestroy, Input} from '@angular/core';
 import {FormBuilder, Validators, FormGroup} from '@angular/forms';
 import {User} from '../models/User';
 import {ValidationService} from '../services/validation.service';
@@ -13,10 +13,12 @@ import {AnalyticsService} from '../services/analytics.service';
   templateUrl: './landing.component.html',
   styleUrls: ['./landing.component.css']
 })
-export class LandingComponent {
+export class LandingComponent implements OnInit, OnDestroy {
   user = new User();
   joinForm: any;
   submitting: boolean;
+  private joinStarted = false;
+  private pricingObserver: IntersectionObserver;
 
   constructor(private fb: FormBuilder,
               private userService: UserService,
@@ -33,8 +35,56 @@ export class LandingComponent {
   }
 
 
+  ngOnInit() {
+    // Fire pricing_view once when the pricing section scrolls into view.
+    const pricing = document.getElementById('pricing');
+    if (pricing && typeof IntersectionObserver !== 'undefined') {
+      this.pricingObserver = new IntersectionObserver((entries) => {
+        if (entries.some(e => e.isIntersecting)) {
+          this.analytics.pricingView();
+          this.pricingObserver.disconnect();
+        }
+      }, {threshold: 0.25});
+      this.pricingObserver.observe(pricing);
+    }
+  }
+
+  ngOnDestroy() {
+    if (this.pricingObserver) {
+      this.pricingObserver.disconnect();
+    }
+  }
+
+  onJoinStart() {
+    if (!this.joinStarted) {
+      this.joinStarted = true;
+      this.analytics.joinStart();
+    }
+  }
+
+  scrollToJoin(location: string) {
+    this.analytics.ctaClick(location);
+    const join = document.getElementById('join');
+    if (join) {
+      join.scrollIntoView({behavior: 'smooth', block: 'start'});
+      const email = document.getElementById('email');
+      if (email) {
+        // Focus after scroll so mobile keyboards don't fight the animation.
+        setTimeout(() => email.focus({preventScroll: true}), 450);
+      }
+    }
+  }
+
+  onPricingCta(plan: string) {
+    // Non-members can't check out (PayPal needs an account id), so pricing
+    // CTAs route to the free join form; plan is only an analytics label.
+    this.analytics.ctaClick('pricing_' + plan);
+    this.scrollToJoin('pricing');
+  }
+
   onSubmit() {
     if (this.joinForm.dirty && this.joinForm.valid) {
+      this.submitting = true;
       SharedService.showLoader.next(true);
       this.user = this.joinForm.value;
       this.userService.createUser(this.user)
