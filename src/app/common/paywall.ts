@@ -6,7 +6,7 @@ import {environment} from '../../environments/environment';
  * `environment.paywallV2Enabled` gates ALL Phase 2 behaviour: the
  * contextual paywall modal, free-user message attempts that rely on the
  * API limit, the proposed pricing tiers on the landing page, plan badges /
- * renewal terms / disabled card button on /upgrade.
+ * renewal terms on /upgrade. PayPal is the checkout.
  *
  * Flip the flag ONLY together with the API price change: /upgrade always
  * renders (and PayPal always charges) the prices returned by the API, but
