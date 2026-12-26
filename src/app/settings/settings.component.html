@@ -52,61 +52,44 @@
                     Email Notifications
                 </div>
                 <div class="card-body">
-                    <div class="row">
-                        <div class="col">
+                    <div class="notify-row">
+                        <div class="notify-text">
                             <span>Message Alert</span>
                             <small class="form-text text-muted">Notify me when someone sends a message</small>
                         </div>
-                        <div class="col">
-                            <div class="form-check-inline">
-                                <label class="form-check-label">
-                                    <input type="radio" class="form-check-input" name="message" [value]="true" [(ngModel)]="user.emailSubscription.isSubscribedNewMailAlert">On
-                                </label>
-                            </div>
-                            <div class="form-check-inline">
-                                <label class="form-check-label">
-                                    <input type="radio" class="form-check-input" name="message" [value]="false" [(ngModel)]="user.emailSubscription.isSubscribedNewMailAlert">Off
-                                </label>
-                            </div>
-                        </div>
+                        <label class="notify-switch" [attr.aria-label]="'Message Alert email notifications'">
+                            <input type="checkbox" role="switch" [(ngModel)]="user.emailSubscription.isSubscribedNewMailAlert"
+                                   (ngModelChange)="onToggle('isSubscribedNewMailAlert', $event)" [disabled]="savingNotifications">
+                            <span class="notify-slider" aria-hidden="true"></span>
+                            <span class="notify-state">{{user.emailSubscription.isSubscribedNewMailAlert ? 'On' : 'Off'}}</span>
+                        </label>
                     </div>
-                    <div class="row mt-3">
-                        <div class="col">
+                    <div class="notify-row mt-3">
+                        <div class="notify-text">
                             <span>Flirt Alert</span>
                             <small class="form-text text-muted">Notify me when someone sends a flirt</small>
                         </div>
-                        <div class="col">
-                            <div class="form-check-inline">
-                                <label class="form-check-label">
-                                    <input type="radio" class="form-check-input" name="flirt" [value]="true" [(ngModel)]="user.emailSubscription.isSubscribedNewFlirtAlert">On
-                                </label>
-                            </div>
-                            <div class="form-check-inline">
-                                <label class="form-check-label">
-                                    <input type="radio" class="form-check-input" name="flirt" [value]="false" [(ngModel)]="user.emailSubscription.isSubscribedNewFlirtAlert">Off
-                                </label>
-                            </div>
-                        </div>
+                        <label class="notify-switch" [attr.aria-label]="'Flirt Alert email notifications'">
+                            <input type="checkbox" role="switch" [(ngModel)]="user.emailSubscription.isSubscribedNewFlirtAlert"
+                                   (ngModelChange)="onToggle('isSubscribedNewFlirtAlert', $event)" [disabled]="savingNotifications">
+                            <span class="notify-slider" aria-hidden="true"></span>
+                            <span class="notify-state">{{user.emailSubscription.isSubscribedNewFlirtAlert ? 'On' : 'Off'}}</span>
+                        </label>
                     </div>
-                    <div class="row mt-3">
-                        <div class="col">
+                    <div class="notify-row mt-3">
+                        <div class="notify-text">
                             <span>Favorited Me Alert</span>
                             <small class="form-text text-muted">Notify me when someone adds me to their favorites list</small>
                         </div>
-                        <div class="col">
-                            <div class="form-check-inline">
-                                <label class="form-check-label">
-                                    <input type="radio" class="form-check-input" name="favorited-me" [value]="true" [(ngModel)]="user.emailSubscription.isSubscribedFavoritedMeAlert">On
-                                </label>
-                            </div>
-                            <div class="form-check-inline">
-                                <label class="form-check-label">
-                                    <input type="radio" class="form-check-input" name="favorited-me" [value]="false" [(ngModel)]="user.emailSubscription.isSubscribedFavoritedMeAlert">Off
-                                </label>
-                            </div>
-                        </div>
+                        <label class="notify-switch" [attr.aria-label]="'Favorited Me Alert email notifications'">
+                            <input type="checkbox" role="switch" [(ngModel)]="user.emailSubscription.isSubscribedFavoritedMeAlert"
+                                   (ngModelChange)="onToggle('isSubscribedFavoritedMeAlert', $event)" [disabled]="savingNotifications">
+                            <span class="notify-slider" aria-hidden="true"></span>
+                            <span class="notify-state">{{user.emailSubscription.isSubscribedFavoritedMeAlert ? 'On' : 'Off'}}</span>
+                        </label>
                     </div>
-                    <button (click)="onSubmit()" class="btn btn-primary mt-3"><i class="material-icons align-middle">settings_power</i> Save</button>
+                    <p class="text-muted small mt-3 mb-0" *ngIf="savingNotifications">Saving…</p>
+                    <p class="text-muted small mt-3 mb-0" *ngIf="!savingNotifications">Changes save automatically.</p>
                 </div>
             </div>
         </div>
@@ -132,6 +115,6 @@
             </div>
         </div>
     </div>
-    <div class="text-right"><button (click)="logout()" class="btn btn-secondary"><i class="material-icons align-middle">settings_power</i> Logout</button></div>
+    <div class="text-right"><button (click)="logout()" class="btn btn-secondary">Logout</button></div>
   </div>
 </div>

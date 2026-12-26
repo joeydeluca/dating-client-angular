@@ -7,14 +7,15 @@ import {SharedService} from '../services/shared.service';
 import {Subscription} from '../models/Subscription';
 import {PaymentService} from '../services/payment.service';
 import {PaymentPageData} from '../models/PaymentPageData';
-import {User} from '../models/User';
+import {User, EmailSubscription} from '../models/User';
 import {BlockService} from '../services/block.service';
 import {BlockedUser} from '../models/Block';
 
 
 @Component({
   selector: 'settings',
-  templateUrl: './settings.component.html'
+  templateUrl: './settings.component.html',
+  styleUrls: ['./settings.component.css']
 })
 export class SettingsComponent implements OnInit {
     accountStatus: string;
@@ -26,6 +27,7 @@ export class SettingsComponent implements OnInit {
     blockedLoading = true;
     blockedError: string;
     unblockingId: number;
+    savingNotifications = false;
 
     constructor(
         private authService: AuthService,
@@ -43,6 +45,7 @@ export class SettingsComponent implements OnInit {
         this.userService.getUser().subscribe(
             (user) => {
                 this.user = user;
+                this.normalizeEmailSubscription();
             },
             (error) => {
                 this.showError(error);
@@ -108,11 +111,56 @@ export class SettingsComponent implements OnInit {
         this.router.navigate(['/login']);
     }
 
-    onSubmit(): void {
-        SharedService.showLoader.next(true);
+    /**
+     * Cached/legacy user objects may lack emailSubscription (or individual
+     * fields); the toggles must still render and bind. Missing = default
+     * subscribed, matching the API getter.
+     */
+    private normalizeEmailSubscription(): void {
+        if (!this.user) {
+            this.user = new User();
+        }
+        const sub: EmailSubscription = this.user.emailSubscription || new EmailSubscription();
+        if (sub.isSubscribedNewMailAlert === undefined || sub.isSubscribedNewMailAlert === null) {
+            sub.isSubscribedNewMailAlert = true;
+        }
+        if (sub.isSubscribedNewFlirtAlert === undefined || sub.isSubscribedNewFlirtAlert === null) {
+            sub.isSubscribedNewFlirtAlert = true;
+        }
+        if (sub.isSubscribedFavoritedMeAlert === undefined || sub.isSubscribedFavoritedMeAlert === null) {
+            sub.isSubscribedFavoritedMeAlert = true;
+        }
+        this.user.emailSubscription = sub;
+    }
+
+    /** Slide toggle flipped: save immediately, revert the switch on failure. */
+    onToggle(field: string, value: boolean): void {
+        this.normalizeEmailSubscription();
+        this.user.emailSubscription[field] = value;
+        this.savingNotifications = true;
         this.userService.updateEmailSubscription(this.user.emailSubscription).subscribe(
-            () => {this.showSuccess('Done'); SharedService.showLoader.next(false); },
-            () => {this.showError('Request failed'); SharedService.showLoader.next(false); }
+            (user) => {
+                this.savingNotifications = false;
+                if (user && user.emailSubscription) {
+                    this.user.emailSubscription = user.emailSubscription;
+                    this.normalizeEmailSubscription();
+                }
+                this.showSuccess('Email notifications saved');
+            },
+            () => {
+                this.savingNotifications = false;
+                this.user.emailSubscription[field] = !value;
+                this.showError('Could not save. Please try again.');
+            }
+        );
+    }
+
+    onSubmit(): void {
+        this.normalizeEmailSubscription();
+        this.savingNotifications = true;
+        this.userService.updateEmailSubscription(this.user.emailSubscription).subscribe(
+            () => {this.showSuccess('Done'); this.savingNotifications = false; },
+            () => {this.showError('Request failed'); this.savingNotifications = false; }
         );
     }
 

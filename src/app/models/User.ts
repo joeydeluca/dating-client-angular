@@ -17,7 +17,8 @@ export class User {
 }
 
 export class EmailSubscription {
-  isSubscribedNewMailAlert: boolean;
-  isSubscribedNewFlirtAlert: boolean;
-  isSubscribedFavoritedMeAlert: boolean;
+  // Default subscribed, matching the API getter for unset columns.
+  isSubscribedNewMailAlert = true;
+  isSubscribedNewFlirtAlert = true;
+  isSubscribedFavoritedMeAlert = true;
 }
