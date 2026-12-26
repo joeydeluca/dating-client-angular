@@ -1,6 +1,6 @@
 <div class="text-center">
     <div class="p-3" [hidden]="isUploading || isCroppingView">
-        <input type="file" id="file" name="file" type="file" #file (change)="upload()">
+        <input type="file" id="file" name="file" accept="image/jpeg,image/png" #file (change)="upload()">
     </div>
 
     <div [hidden]="!isCroppingView" [@myAnimation]>
