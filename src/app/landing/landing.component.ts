@@ -31,7 +31,7 @@ export class LandingComponent implements OnInit, OnDestroy {
     {name: 'Rosa', age: 47, city: 'Phoenix', photo: 'assets/img/sample-profiles/sample-8.jpg', tag: 'Salsa dancer, spreadsheet whisperer.', blurb: 'Warm heart, sharp wit, zero games.'}
   ];
   visibleSamples = [];
-  /** Phase 2 proposed pricing; flag off keeps the live $19/$29/$39 tiers. */
+  /** Phase 2 approved pricing; flag off keeps the live $19/$29/$39 tiers. */
   paywallV2 = PAYWALL_V2_ENABLED;
   proposedPlans = PROPOSED_PLANS;
   currentYear = new Date().getFullYear();

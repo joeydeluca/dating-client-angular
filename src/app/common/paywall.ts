@@ -90,9 +90,11 @@ export function parsePaywallError(res: any, fallbackTrigger: PaywallTrigger = 'm
 }
 
 /**
- * Proposed Phase 2 tiers (USD). Shown on the landing page only when the
- * flag is on; /upgrade prices always come from the API. Entry stays $19
- * (deep-dive decision: keep the $19 entry, not $19.99).
+ * Approved Phase 2 tiers (USD, Joey 2026-12-26): $19.99/1mo,
+ * $49.99/3mo, $79.99/6mo, $99.99/12mo. Shown on the landing page only
+ * when the flag is on; /upgrade prices always come from the API, so
+ * these must match the API catalog before the flag flips. Existing
+ * PayPal subscribers keep renewing at their original price.
  */
 export interface ProposedPlan {
     durationMonths: number;
@@ -103,7 +105,7 @@ export interface ProposedPlan {
 }
 
 export const PROPOSED_PLANS: ProposedPlan[] = [
-    {durationMonths: 1, price: 19, perMonth: 19.00},
+    {durationMonths: 1, price: 19.99, perMonth: 19.99},
     {durationMonths: 3, price: 49.99, perMonth: 16.66, badge: 'Most popular', featured: true},
     {durationMonths: 6, price: 79.99, perMonth: 13.33},
     {durationMonths: 12, price: 99.99, perMonth: 8.33, badge: 'Best value'}

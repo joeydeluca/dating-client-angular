@@ -62,7 +62,8 @@ export class UpgradeComponent implements OnInit {
             ? 'every month'
             : 'every ' + product.durationMonths + ' months';
         return formatMoney(product.price) + ' USD billed ' + period
-            + ', renewing automatically until you cancel.';
+            + '. Renews automatically until you cancel; cancel anytime and '
+            + 'keep access until the end of your paid period.';
     }
 
     onCheckout(product: ProductPrice) {

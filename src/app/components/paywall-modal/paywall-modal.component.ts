@@ -29,7 +29,8 @@ import {PaywallTrigger} from '../../common/paywall';
         <button type="button" class="btn btn-paywall btn-block" (click)="seePlans()">See plans</button>
         <button type="button" class="btn btn-link btn-block paywall-later" (click)="close()">Not now</button>
         <p class="paywall-terms">Paid membership renews automatically until you cancel.
-           You can cancel anytime from your PayPal account — no need to contact us.
+           Cancel anytime from your PayPal account — no need to contact us — and
+           keep access until the end of your paid period.
            Prices in USD; you'll see the exact total before you pay.</p>
       </div>
     </div>

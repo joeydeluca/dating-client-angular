@@ -193,14 +193,15 @@
           <h3>{{plan.durationMonths}} {{plan.durationMonths === 1 ? 'month' : 'months'}}</h3>
           <p class="price">{{money(plan.price)}}</p>
           <p class="price-per">{{money(plan.perMonth)}} / month</p>
-          <p class="price-terms">{{money(plan.price)}} billed every {{plan.durationMonths === 1 ? 'month' : plan.durationMonths + ' months'}}, renews automatically until you cancel.</p>
+          <p class="price-terms">{{money(plan.price)}} billed every {{plan.durationMonths === 1 ? 'month' : plan.durationMonths + ' months'}}. Renews automatically until you cancel — cancel anytime and keep access until the end of your paid period.</p>
           <button type="button" class="btn btn-block"
                   [ngClass]="plan.featured ? 'btn-join' : 'btn-outline-join'"
                   (click)="onPricingCta(plan.durationMonths + '_months')">Join free to start</button>
         </div>
       </div>
     </div>
-    <p class="paypal-note">Checkout is handled by <strong>PayPal</strong> after you join — pay with your PayPal account or card, and manage or cancel your subscription from PayPal anytime.</p>
+    <p class="paypal-note" *ngIf="!paywallV2">Checkout is handled by <strong>PayPal</strong> after you join — pay with your PayPal account or card, and manage or cancel your subscription from PayPal anytime.</p>
+    <p class="paypal-note" *ngIf="paywallV2">Checkout is handled by <strong>PayPal</strong> after you join — pay with your PayPal account or card. Plans renew automatically until you cancel; cancel anytime from PayPal and keep access until the end of your paid period. Already subscribed? Your existing subscription keeps renewing at its current price.</p>
   </div>
 </section>
 
@@ -236,11 +237,12 @@
     <details>
       <summary>Is Ugly Schmucks free?</summary>
       <p *ngIf="!paywallV2">Joining, searching, favoriting, and flirting are free. Sending and reading messages requires a paid membership: $19 for 1 month, $29 for 3 months, or $39 for 6 months (USD), paid via PayPal.</p>
-      <p *ngIf="paywallV2">Joining, searching, favoriting, and flirting are free. Paid membership is $19 for 1 month, $49.99 for 3 months, $79.99 for 6 months, or $99.99 for 12 months (USD), paid via PayPal and renewing automatically until you cancel — cancel anytime from your PayPal account.</p>
+      <p *ngIf="paywallV2">Joining, searching, favoriting, and flirting are free, and you get 1 free intro message. Paid membership is $19.99 for 1 month, $49.99 for 3 months, $79.99 for 6 months, or $99.99 for 12 months (USD), paid via PayPal. It renews automatically until you cancel — cancel anytime from your PayPal account and keep access until the end of your paid period. Existing subscribers keep renewing at their current price.</p>
     </details>
     <details>
       <summary>How do I pay?</summary>
-      <p>Join free first, then upgrade inside with PayPal. Checkout happens on PayPal, and you can manage or cancel your subscription from your PayPal account.</p>
+      <p *ngIf="!paywallV2">Join free first, then upgrade inside with PayPal. Checkout happens on PayPal, and you can manage or cancel your subscription from your PayPal account.</p>
+      <p *ngIf="paywallV2">Join free first, then upgrade inside with PayPal. Checkout happens on PayPal, and you can manage or cancel your subscription from your PayPal account anytime. Cancelling stops the next renewal — you keep access until the end of the period you already paid for.</p>
     </details>
     <details>
       <summary>Do I have to post a photo?</summary>
