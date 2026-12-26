@@ -1,10 +1,15 @@
 <d-nav></d-nav>
 <div class="container mt-3">
+  <div *ngIf="fromOnboarding" class="mb-3">
+    <h2>New near you</h2>
+    <p class="text-muted mb-1">Welcome! Here are {{genderSeeking.toLowerCase()}} near you to start with — send a flirt or tap a profile to say hello.</p>
+  </div>
+  <div *ngIf="widenedMessage" class="alert alert-info" role="status">{{widenedMessage}}</div>
   <div class="mb-3">
     <span class="text-muted">Searching for {{genderSeeking}} aged {{selectedAgeFrom}} to {{selectedAgeTo}}
       from <location-display [country]="selectedCountry" [region]="selectedRegion" [city]="selectedCity"></location-display>
     </span> 
-    <button type="button" class="btn btn-outline-primary btn-sm" data-toggle="collapse" data-target="#criteria"><i class="material-icons align-middle" style="font-size: .875rem;">settings</i> Edit</button>
+    <button type="button" class="btn btn-outline-primary btn-sm" data-toggle="collapse" data-target="#criteria">Edit</button>
   </div>
   <div class="row">
     <div class="col-md-12">
@@ -59,7 +64,7 @@
   </div>
 
   <div class="card">
-    <div class="card-header">Search</div>
+    <div class="card-header">{{fromOnboarding ? 'New near you' : 'Search'}}</div>
     <div class="card-body">
       <div *ngIf="loading" class="loading-spinner" role="status" aria-live="polite">
           <div class="spinner">
@@ -69,17 +74,19 @@
           <div>Loading...</div>
       </div>
       <div *ngIf="!loading && profilePage && profilePage.content.length === 0" class="alert alert-warning mt-3" role="alert">
-        No profiles found that match your search results. Expand your search criteria and try again.
+        <span *ngIf="fromOnboarding">No matches yet — new members join every day. Try widening your age range or region with Edit above, and check back soon.</span>
+        <span *ngIf="!fromOnboarding">No profiles found that match your search results. Expand your search criteria and try again.</span>
       </div>
 
       <div class="card mb-3 text-center" *ngFor="let userDto of profilePage?.content" >
         <img (click)="viewRecipientProfile(userDto.userId)" class="rounded" [src]="userDto.profilePhotoUrl" alt="Photo" style="margin:0 auto;margin-top:1.25rem">
         <div class="card-body">
           <h4 class="card-title" (click)="viewRecipientProfile(userDto.userId)">{{userDto.username}}</h4>
+          <div class="mb-2"><verification-badge [source]="userDto"></verification-badge></div>
           <p class="card-text text-muted">{{userDto.age}} | <location-display [country]="userDto.profile.country" [region]="userDto.profile.region" [city]="userDto.profile.city"></location-display></p>
         </div>
         <div class="card-footer text-center">
-          <button type="button" (click)="sendFlirt(userDto.userId, userDto.username)" class="btn btn-outline-primary btn-sm"><i class="material-icons align-middle">whatshot</i> Send Flirt</button>
+          <button type="button" (click)="sendFlirt(userDto.userId, userDto.username)" class="btn btn-outline-primary btn-sm">Send Flirt</button>
         </div>
       </div>
     </div>

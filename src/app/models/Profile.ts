@@ -38,6 +38,8 @@ export class Profile {
   aboutMe: string;
   partnerDescription: string;
   perfectDate: string;
+  emailVerified: boolean;
+  hasProfilePhoto: boolean;
 }
 
 export class Height {

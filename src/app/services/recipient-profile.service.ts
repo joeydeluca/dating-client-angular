@@ -48,9 +48,13 @@ export class RecipientProfileService {
 
   }
 
-  reportProfile(recipientUserId: number): Observable<any> {
+  reportProfile(recipientUserId: number, reason: string, details?: string): Observable<any> {
+    const body: any = {reason: reason};
+    if (details && details.trim()) {
+      body.details = details.trim();
+    }
     return this.http
-      .get(`${this.apiUrl}/${recipientUserId}/report-profile`, {headers: this.getHeaders()})
+      .post(`${this.apiUrl}/${recipientUserId}/report-profile`, JSON.stringify(body), {headers: this.getHeaders()})
       .pipe(catchError(this.handleError));
   }
 

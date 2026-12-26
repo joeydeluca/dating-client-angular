@@ -2,7 +2,11 @@
 <div class="container mt-3">
     <div class="card">
         <div class="card-header">
-          Conversations: <span class="text-primary">{{recipientUsername}} <span class="float-right" routerLink="/messages"><i class="material-icons">keyboard_return</i></span></span>
+          Conversations: <span class="text-primary">{{recipientUsername}}</span>
+          <span class="float-right">
+            <button type="button" class="btn btn-outline-danger btn-sm mr-2" (click)="openBlockConfirm()">Block</button>
+            <span routerLink="/messages" style="cursor:pointer"><i class="material-icons align-middle">keyboard_return</i></span>
+          </span>
         </div>
         <div class="card-body">
             <div class="pb-3">
@@ -48,3 +52,15 @@
     </div>
 </div>
 
+
+<div class="dialog-backdrop" *ngIf="showBlockConfirm" (click)="closeBlockConfirm()">
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="msg-block-title" (click)="$event.stopPropagation()">
+    <h5 id="msg-block-title">Block {{recipientUsername}}?</h5>
+    <p>They won't be able to see your profile, message you, or send you flirts, and you won't see them in search. You can unblock them anytime in Settings.</p>
+    <div *ngIf="blockError" class="alert alert-danger">{{blockError}}</div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="closeBlockConfirm()" [disabled]="blockSubmitting">Cancel</button>
+      <button type="button" class="btn btn-danger" (click)="submitBlock()" [disabled]="blockSubmitting">Block member</button>
+    </div>
+  </div>
+</div>

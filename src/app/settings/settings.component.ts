@@ -8,6 +8,8 @@ import {Subscription} from '../models/Subscription';
 import {PaymentService} from '../services/payment.service';
 import {PaymentPageData} from '../models/PaymentPageData';
 import {User} from '../models/User';
+import {BlockService} from '../services/block.service';
+import {BlockedUser} from '../models/Block';
 
 
 @Component({
@@ -20,11 +22,16 @@ export class SettingsComponent implements OnInit {
     paymentPageData: PaymentPageData;
     isSubscriptionExpired: boolean;
     user: User = new User();
+    blockedUsers: BlockedUser[] = [];
+    blockedLoading = true;
+    blockedError: string;
+    unblockingId: number;
 
     constructor(
         private authService: AuthService,
         private userService: UserService,
         private paymentService: PaymentService,
+        private blockService: BlockService,
         private snackBar: MatSnackBar,
         private router: Router) {
     }
@@ -52,9 +59,45 @@ export class SettingsComponent implements OnInit {
             () => SharedService.showLoader.next(false)
         );
 
+        this.loadBlockedUsers();
+
         this.paymentService.getPaymentPageData()
         .subscribe(
             (result) => this.paymentPageData = result
+        );
+    }
+
+    loadBlockedUsers(): void {
+        this.blockedLoading = true;
+        this.blockedError = null;
+        this.blockService.getBlockedUsers().subscribe(
+            (blocked) => {
+                this.blockedUsers = blocked;
+                this.blockedLoading = false;
+            },
+            (error) => {
+                // Older API without block endpoints: degrade gracefully.
+                console.error(error);
+                this.blockedUsers = [];
+                this.blockedLoading = false;
+                this.blockedError = 'Blocked members could not be loaded right now.';
+            }
+        );
+    }
+
+    unblock(blocked: BlockedUser): void {
+        this.unblockingId = blocked.userId;
+        this.blockService.unblockUser(blocked.userId).subscribe(
+            () => {
+                this.unblockingId = null;
+                this.blockedUsers = this.blockedUsers.filter(b => b.userId !== blocked.userId);
+                this.showSuccess(blocked.username + ' has been unblocked.');
+            },
+            (error) => {
+                this.unblockingId = null;
+                console.error(error);
+                this.showError('Could not unblock ' + blocked.username + ' right now. Please try again.');
+            }
         );
     }
 

@@ -10,7 +10,11 @@
                     <div class="row small" style="margin: 0 auto">
                         <div class="mb-3" style="margin: 0 auto">
                             <img [src]="recipientProfile?.profilePhotoUrl" class="img-thumbnail profile-photo">
-                            <div style="text-align: center;font-style: italic;"><a [routerLink]="" (click)="reportProfile()" style="color: darkred;font-size: 12px;">Report Profile</a></div>
+                            <div class="text-center mt-2"><verification-badge [source]="recipientProfile"></verification-badge></div>
+                            <div class="text-center mt-2">
+                                <button type="button" class="btn btn-outline-danger btn-sm mr-1" (click)="openBlockConfirm()" [disabled]="isBlocked">{{isBlocked ? 'Blocked' : 'Block'}}</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="openReportDialog()" [disabled]="isProfileReported">{{isProfileReported ? 'Reported' : 'Report'}}</button>
+                            </div>
                         </div>
                         <div class="mb-3 mr-5 ml-3">
                             <div><span class="text-muted">Age:</span> <span class="text-primary">{{recipientProfile?.age}}</span></div>
@@ -21,14 +25,14 @@
                             <div><span class="text-muted">I am looking for:</span> <span class="text-primary">{{recipientProfile?.genderSeeking === 'M' ? 'Men' : 'Women'}}</span></div>
                             
                             <div class="mt-3">
-                                <button (click)="sendFlirt(recipientProfile?.userId, recipientProfile?.username)" class="btn btn-outline-primary btn-sm" type="button" style="margin-right:5px"><i class="material-icons align-middle">whatshot</i> Send Flirt</button>
-                                <button (click)="addFavorite(recipientProfile?.userId, recipientProfile?.username)" class="btn btn-outline-primary btn-sm" type="button"><i class="material-icons align-middle">favorite_border</i> Favorite</button>
+                                <button (click)="sendFlirt(recipientProfile?.userId, recipientProfile?.username)" class="btn btn-outline-primary btn-sm" type="button" style="margin-right:5px">Send Flirt</button>
+                                <button (click)="addFavorite(recipientProfile?.userId, recipientProfile?.username)" class="btn btn-outline-primary btn-sm" type="button">Favorite</button>
                             </div>
                         </div>
                         <div class="" style="width:300px;">
                             <div class="text-muted small">Send message</div>
                             <textarea [(ngModel)]="newMessageText" [disabled]="isSendingMessage" placeholder="write a message to {{recipientProfile?.username}}..." class="form-control mb-1"></textarea> 
-                            <div class="float-right"><button (click)="sendMessage()" [disabled]="isSendingMessage" class="btn btn-outline-primary btn-sm"><i class="material-icons align-middle">email</i> Send</button></div>
+                            <div class="float-right"><button (click)="sendMessage()" [disabled]="isSendingMessage" class="btn btn-outline-primary btn-sm">Send</button></div>
                         </div>
                     </div>                    
                 </div>
@@ -125,7 +129,14 @@
                                 <div class="col-sm-5 partner-fields mb-3">
                                     <div class="mb-3">
                                         <h6>About Me</h6>
-                                        <p>{{getEssayText(recipientProfile?.profile.aboutMe)}}</p>
+                                        <ng-container *ngIf="parsedAboutMe.prompts.length">
+                                            <div class="prompt-display mb-2" *ngFor="let item of parsedAboutMe.prompts">
+                                                <div class="prompt-question">{{item.prompt}}</div>
+                                                <p class="mb-1">{{item.answer}}</p>
+                                            </div>
+                                            <p *ngIf="parsedAboutMe.aboutMe">{{parsedAboutMe.aboutMe}}</p>
+                                        </ng-container>
+                                        <p *ngIf="!parsedAboutMe.prompts.length">{{getEssayText(recipientProfile?.profile.aboutMe)}}</p>
                                     </div>
                                     <div class="mb-3">
                                         <h6>My Partner</h6>
@@ -254,4 +265,42 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- Block confirm dialog -->
+<div class="dialog-backdrop" *ngIf="showBlockConfirm" (click)="closeDialogs()">
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="block-dialog-title" (click)="$event.stopPropagation()">
+    <h5 id="block-dialog-title">Block {{recipientProfile?.username}}?</h5>
+    <p>They won't be able to see your profile, message you, or send you flirts, and you won't see them in search. You can unblock them anytime in Settings.</p>
+    <div *ngIf="dialogError" class="alert alert-danger">{{dialogError}}</div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="closeDialogs()" [disabled]="dialogSubmitting">Cancel</button>
+      <button type="button" class="btn btn-danger" (click)="submitBlock()" [disabled]="dialogSubmitting">Block member</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report dialog -->
+<div class="dialog-backdrop" *ngIf="showReportDialog" (click)="closeDialogs()">
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="report-dialog-title" (click)="$event.stopPropagation()">
+    <h5 id="report-dialog-title">Report {{recipientProfile?.username}}</h5>
+    <p class="text-muted small">Tell us what's wrong. Reports are confidential — this member won't know you reported them.</p>
+    <div class="form-check report-reason" *ngFor="let reason of reportReasons">
+      <label class="form-check-label">
+        <input class="form-check-input" type="radio" name="reportReason"
+               [value]="reason.value" [(ngModel)]="selectedReportReason">
+        {{reason.label}}
+      </label>
+    </div>
+    <div class="form-group mt-3">
+      <label for="report-details">Details <span class="text-muted">(optional)</span></label>
+      <textarea id="report-details" class="form-control" rows="3" maxlength="1000"
+                [(ngModel)]="reportDetails" placeholder="Anything that helps us review this?"></textarea>
+    </div>
+    <div *ngIf="dialogError" class="alert alert-danger">{{dialogError}}</div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="closeDialogs()" [disabled]="dialogSubmitting">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="submitReport()" [disabled]="dialogSubmitting">Send report</button>
+    </div>
+  </div>
 </div>

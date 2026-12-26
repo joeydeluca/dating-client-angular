@@ -211,9 +211,9 @@
                             <form [formGroup]="essaysForm" (ngSubmit)="onSubmitEssays()">
                             <div class="row pt-3">
                                 <div class="col">
-                                    Tell us about yourself?
-                                    <textarea class="form-control" formControlName="aboutMe"></textarea>
-                                    <control-messages [control]="essaysForm.controls.aboutMe"></control-messages>
+                                    <h6>Tell us about yourself</h6>
+                                    <prompt-answers #promptAnswers *ngIf="profileLoaded && user?.profile"
+                                                    [initialValue]="user.profile.aboutMe"></prompt-answers>
                                 </div>
                             </div>
                             <div class="row pt-3">

@@ -11,6 +11,7 @@ import {Profile} from '../models/Profile';
 import {Page} from '../models/Page';
 import {RecipientProfile} from '../models/RecipientProfile';
 import {Router, ActivatedRoute, Params} from '@angular/router';
+import {AnalyticsService} from '../services/analytics.service';
 
 @Component({
   selector: 'search',
@@ -42,12 +43,19 @@ export class SearchComponent implements OnInit, OnDestroy {
 
   loading = true;
 
+  /** Arrived straight from onboarding: pre-filter + "New near you" framing. */
+  fromOnboarding = false;
+  /** Set when the empty-state auto-widening kicked in. */
+  widenedMessage: string;
+  private widenStage = 0;
+
   constructor(private fb: FormBuilder,
               private userService: UserService,
               private snackBar: MatSnackBar,
               private locationService: LocationService,
               private authService: AuthService,
               private recipientProfileService: RecipientProfileService,
+              private analytics: AnalyticsService,
               private router: Router,
               private route: ActivatedRoute) {
   }
@@ -58,6 +66,7 @@ export class SearchComponent implements OnInit, OnDestroy {
     }
 
     this.genderSeeking = this.getGenderSeeking();
+    this.fromOnboarding = this.route.snapshot.queryParams['from'] === 'onboarding';
 
     this.route.params.subscribe((params: Params) => {
 
@@ -67,6 +76,17 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.userService.getUser().subscribe(
         (user) => {
           this.profile = user.profile;
+
+          // Immediate matches after onboarding: seeking is applied
+          // server-side; pre-filter to the user's country/region and an
+          // age band around their own age unless explicit params say else.
+          if (this.fromOnboarding && !params['ageFrom'] && user.birthDate) {
+            const age = this.ageFromBirthDate(user.birthDate);
+            if (age) {
+              this.selectedAgeFrom = Math.max(18, age - 10);
+              this.selectedAgeTo = Math.min(100, age + 10);
+            }
+          }
 
           const useProfileValues = Object.keys(params).length === 0;
 
@@ -191,6 +211,32 @@ export class SearchComponent implements OnInit, OnDestroy {
         )
         .subscribe(
           (result) => {
+            // Empty-state auto-widening for fresh signups: drop the
+            // region first, then the age band, instead of a dead end.
+            if (this.fromOnboarding && pageNumber === 0
+                && result && result.content && result.content.length === 0
+                && this.widenStage < 2) {
+              this.widenStage++;
+              if (this.widenStage === 1 && this.selectedRegion && this.selectedRegion.regionId) {
+                this.widenedMessage = 'No matches in your region yet — showing people across '
+                  + (this.selectedCountry ? this.selectedCountry.countryName : 'your country') + ' instead.';
+                this.selectedRegion = this.getSelectAllRegion();
+                this.selectedCity = this.getSelectAllCity();
+                this.loadProfiles(0);
+                return;
+              }
+              if (this.widenStage <= 2) {
+                this.widenStage = 2;
+                this.widenedMessage = 'Still quiet nearby — widened the age range so you can see everyone.';
+                this.selectedRegion = this.getSelectAllRegion();
+                this.selectedCity = this.getSelectAllCity();
+                this.selectedAgeFrom = 18;
+                this.selectedAgeTo = 100;
+                this.loadProfiles(0);
+                return;
+              }
+            }
+
             this.profilePage = result;
             this.loading = false;
 
@@ -218,6 +264,7 @@ export class SearchComponent implements OnInit, OnDestroy {
   }
 
   sendFlirt(recipientUserId: number, recipientUsername: string): void {
+    this.analytics.firstAction('flirt');
     if (!this.authService.getAuthContext().paid) {
       this.snackBar.open('This feature requires an upgraded membership', null, {
         duration: 4000,
@@ -246,7 +293,25 @@ export class SearchComponent implements OnInit, OnDestroy {
       });
   }
 
+  private ageFromBirthDate(birthDate: string): number {
+    const birth = new Date(birthDate);
+    if (isNaN(birth.getTime())) {
+      return null;
+    }
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age >= 18 ? age : null;
+  }
+
   loadFirstPage() {
+    // Manual criteria change: no more onboarding auto-widening.
+    this.fromOnboarding = false;
+    this.widenedMessage = null;
+    this.widenStage = 0;
     this.router.navigate(['/search', this.getSearchCriteriaParams(0)]);
     this.profilePage = null;
     this.loading = true;

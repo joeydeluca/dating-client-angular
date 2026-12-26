@@ -10,6 +10,6 @@
         <h6 class="card-subtitle mb-2 text-muted">Upload your photo</h6>
         <d-photo-upload (complete)="onPhotoUploadSuccess($event)"></d-photo-upload>
     </div>
-    <small class="float-right"><a routerLink="/search" class="card-link text-muted text-sm float-right">Skip<i class="material-icons align-middle">keyboard_arrow_right</i></a></small>
+    <button type="button" class="btn btn-link float-right" (click)="skip()">Skip for now</button>
   </div>
 </div>

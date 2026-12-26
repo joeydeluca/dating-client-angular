@@ -15,6 +15,7 @@
         </div>
         <div class="card-body">
             <h4 class="card-title">{{item.username}}</h4>
+            <div class="mb-2"><verification-badge [source]="item"></verification-badge></div>
             <p class="card-text text-muted">{{item.age}} | <location-display [country]="item.country" [region]="item.region" [city]="item.city"></location-display></p>
         </div>
             <div class="card-footer">
