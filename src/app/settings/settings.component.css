@@ -1,0 +1,78 @@
+/* Email notification slide toggles: large mobile tap target, clear On/Off state. */
+.notify-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.notify-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.notify-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-width: 96px;
+  min-height: 48px;
+  margin: 0;
+  padding: 6px 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+.notify-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.notify-slider {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 32px;
+  border-radius: 999px;
+  background: #adb5bd;
+  transition: background-color 0.15s ease-in-out;
+  pointer-events: none;
+}
+.notify-slider::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease-in-out;
+}
+.notify-switch input:checked + .notify-slider {
+  background: #c3105b;
+}
+.notify-switch input:checked + .notify-slider::after {
+  transform: translateX(20px);
+}
+.notify-switch input:focus-visible + .notify-slider {
+  outline: 3px solid rgba(195, 16, 91, 0.45);
+  outline-offset: 2px;
+}
+.notify-switch input:disabled {
+  cursor: wait;
+}
+.notify-switch input:disabled + .notify-slider {
+  opacity: 0.55;
+}
+.notify-state {
+  min-width: 28px;
+  font-weight: 600;
+  pointer-events: none;
+}
