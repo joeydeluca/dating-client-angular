@@ -29,7 +29,6 @@ export class DPhotoUploadComponent {
   isUploading = false;
   isCroppingView = false;
   photo: Photo;
-  @ViewChild('file') fileSelector: ElementRef;
   @ViewChild('image') imageSelector: ElementRef;
 
   @Output()
@@ -41,18 +40,20 @@ export class DPhotoUploadComponent {
       ) {
   }
 
-  upload() {
+  upload(input: HTMLInputElement) {
+    const file = input.files && input.files.item(0);
+    if (!file) { return; }
     SharedService.showLoader.next(true);
     this.isUploading = true;
     const formData = new FormData();
-    this.photoService.uploadPhoto(this.fileSelector.nativeElement.files.item(0))
+    this.photoService.uploadPhoto(file)
       .subscribe(
         (uploadPhotoResponse) => {
           this.photo = uploadPhotoResponse;
           SharedService.showLoader.next(false);
           this.isUploading = false;
           this.isCroppingView = true;
-          this.fileSelector.nativeElement.value = '';
+          input.value = '';
         },
         (error) => {
           this.snackBar.open(error, null, {
@@ -61,7 +62,7 @@ export class DPhotoUploadComponent {
           });
           this.isUploading = false;
           SharedService.showLoader.next(false);
-          this.fileSelector.nativeElement.value = '';
+          input.value = '';
       });
   }
 
