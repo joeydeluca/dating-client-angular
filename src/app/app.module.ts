@@ -24,6 +24,9 @@ import {PhotoService} from './services/photo.service';
 import {SharedService} from './services/shared.service';
 import {PaymentService} from './services/payment.service';
 import {AnalyticsService} from './services/analytics.service';
+import {BlockService} from './services/block.service';
+import {PromptAnswersComponent} from './components/prompt-answers/prompt-answers.component';
+import {VerificationBadgeComponent} from './components/verification-badge/verification-badge.component';
 import {AngularMyDatePickerModule} from 'angular-mydatepicker';
 import {JoinUploadPhotoComponent} from './join-upload-photo/join-upload-photo.component';
 import {SearchComponent} from './search/search.component';
@@ -95,6 +98,8 @@ import {FrendVerifyPaymentComponent} from './frend-upgrade/verify-payment.compon
     FieldDisplayComponent,
     DPhotoUploadComponent,
     ProfileListComponent,
+    PromptAnswersComponent,
+    VerificationBadgeComponent,
 
     RoundPipe,
 
@@ -139,6 +144,7 @@ import {FrendVerifyPaymentComponent} from './frend-upgrade/verify-payment.compon
     RecipientProfileService,
     PaymentService,
     AnalyticsService,
+    BlockService,
     SupportService,
     { provide: Window, useValue: window }
   ],

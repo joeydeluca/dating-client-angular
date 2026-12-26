@@ -7,6 +7,9 @@ import {Router, ActivatedRoute, Params} from '@angular/router';
 import {RecipientProfile} from '../models/RecipientProfile';
 import {SharedService} from '../services/shared.service';
 import {AuthService} from '../services/auth.service';
+import {BlockService} from '../services/block.service';
+import {AnalyticsService} from '../services/analytics.service';
+import {parseAboutMe, ParsedAboutMe} from '../common/profile-prompts';
 
 
 
@@ -24,12 +27,29 @@ export class ViewProfileComponent implements OnInit {
   isSendingMessage: boolean;
 
   isProfileReported: boolean = false;
+  isBlocked: boolean = false;
+
+  showBlockConfirm = false;
+  showReportDialog = false;
+  reportReasons = [
+    {value: 'fake_scam', label: 'Fake profile or scam'},
+    {value: 'harassment', label: 'Harassment or abusive messages'},
+    {value: 'inappropriate_photo', label: 'Inappropriate photo'},
+    {value: 'underage', label: 'Appears to be under 18'},
+    {value: 'other', label: 'Other'}
+  ];
+  selectedReportReason = '';
+  reportDetails = '';
+  dialogError: string;
+  dialogSubmitting = false;
 
   constructor(
     private router: Router ,
     private route: ActivatedRoute,
     private snackBar: MatSnackBar,
     private recipientProfileService: RecipientProfileService,
+    private blockService: BlockService,
+    private analytics: AnalyticsService,
     private authService: AuthService) {
       window.scrollTo(0, 0);
   }
@@ -57,7 +77,13 @@ export class ViewProfileComponent implements OnInit {
     return input ? input : this.nullEssayText;
   }
 
+  get parsedAboutMe(): ParsedAboutMe {
+    return parseAboutMe(this.recipientProfile && this.recipientProfile.profile
+      ? this.recipientProfile.profile.aboutMe : null);
+  }
+
   sendFlirt(recipientUserId: number, recipientUsername: string): void {
+    this.analytics.firstAction('flirt');
     SharedService.showLoader.next(true);
     this.recipientProfileService.sendFlirt(recipientUserId)
       .subscribe(() => {
@@ -72,6 +98,7 @@ export class ViewProfileComponent implements OnInit {
   }
 
   addFavorite(recipientUserId: number, recipientUsername: string): void {
+    this.analytics.firstAction('favorite');
     SharedService.showLoader.next(true);
     this.recipientProfileService.addFavorite(recipientUserId)
       .subscribe(() => {
@@ -84,22 +111,67 @@ export class ViewProfileComponent implements OnInit {
       });
   }
 
-  reportProfile(): void {
+  openReportDialog(): void {
     if (this.isProfileReported) {
-      this.handleSuccess(`You have already reported this profile`);
+      this.handleSuccess('You have already reported this profile');
       return;
     }
+    this.dialogError = null;
+    this.selectedReportReason = '';
+    this.reportDetails = '';
+    this.showReportDialog = true;
+  }
 
-    SharedService.showLoader.next(true);
-    this.recipientProfileService.reportProfile(this.recipientProfile.userId)
+  closeDialogs(): void {
+    if (!this.dialogSubmitting) {
+      this.showReportDialog = false;
+      this.showBlockConfirm = false;
+      this.dialogError = null;
+    }
+  }
+
+  submitReport(): void {
+    if (!this.selectedReportReason) {
+      this.dialogError = 'Please pick a reason so we can review this properly.';
+      return;
+    }
+    this.dialogSubmitting = true;
+    this.dialogError = null;
+    this.recipientProfileService.reportProfile(
+        this.recipientProfile.userId, this.selectedReportReason, this.reportDetails)
       .subscribe(() => {
-        SharedService.showLoader.next(false);
-        this.handleSuccess(`Profile has been reported and will be reviewed. Thank you.`);
+        this.dialogSubmitting = false;
+        this.showReportDialog = false;
         this.isProfileReported = true;
+        this.handleSuccess('Profile has been reported and will be reviewed. Thank you.');
       },
       (error) => {
-        SharedService.showLoader.next(false);
-         this.handleError(error);
+        this.dialogSubmitting = false;
+        console.error(error);
+        this.dialogError = 'Could not send your report right now. Please try again in a moment.';
+      });
+  }
+
+  openBlockConfirm(): void {
+    this.dialogError = null;
+    this.showBlockConfirm = true;
+  }
+
+  submitBlock(): void {
+    this.dialogSubmitting = true;
+    this.dialogError = null;
+    this.blockService.blockUser(this.recipientProfile.userId)
+      .subscribe(() => {
+        this.dialogSubmitting = false;
+        this.showBlockConfirm = false;
+        this.isBlocked = true;
+        this.handleSuccess(this.recipientProfile.username + ' has been blocked. You can unblock them anytime in Settings.');
+        this.router.navigate(['/search']);
+      },
+      (error) => {
+        this.dialogSubmitting = false;
+        console.error(error);
+        this.dialogError = 'Could not block this member right now. Please try again in a moment.';
       });
   }
 
@@ -107,6 +179,7 @@ export class ViewProfileComponent implements OnInit {
     if (!this.newMessageText) {
       return;
     }
+    this.analytics.firstAction('message');
 
     if (!this.authService.getAuthContext().paid) {
       this.snackBar.open('This feature requires an upgraded membership', null, {

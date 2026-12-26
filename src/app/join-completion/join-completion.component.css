@@ -1,7 +1,52 @@
-body {
-  padding-top: 5rem;
+.onboarding {
+  max-width: 560px;
+  padding-bottom: 3rem;
 }
 .content {
-  padding: 3rem 1.5rem;
+  padding: 1.5rem 0 1rem;
   text-align: center;
+}
+.content h1 {
+  font-size: 1.8rem;
+}
+.content .lead {
+  font-size: 1.05rem;
+  color: #444;
+}
+.onboarding-progress {
+  margin: 1.25rem 0 0.5rem;
+  text-align: left;
+}
+.progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #e9d5de;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: #c3105b;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: #888;
+}
+.progress-labels .active {
+  color: #c3105b;
+  font-weight: 700;
+}
+.onboarding .form-control {
+  min-height: 48px;
+  font-size: 1rem;
+}
+.onboarding label {
+  font-weight: 600;
+}
+.onboarding .btn-block {
+  min-height: 52px;
 }

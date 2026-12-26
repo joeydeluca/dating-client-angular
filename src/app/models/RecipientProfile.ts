@@ -8,4 +8,6 @@ export class RecipientProfile {
     age: number;
     profilePhotoUrl: string;
     genderSeeking: string;
+    emailVerified: boolean;
+    hasProfilePhoto: boolean;
 }

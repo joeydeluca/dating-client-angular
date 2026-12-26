@@ -12,6 +12,9 @@ import {LocationService} from '../services/location.service';
 import {User} from '../models/User';
 import {Profile} from '../models/Profile';
 import {AuthService} from '../services/auth.service';
+import {AnalyticsService} from '../services/analytics.service';
+import {PromptAnswersComponent} from '../components/prompt-answers/prompt-answers.component';
+import {ViewChild} from '@angular/core';
 
 
 @Component({
@@ -33,6 +36,9 @@ export class UpdateProfileComponent implements OnInit {
 
   submitting: boolean;
 
+  @ViewChild('promptAnswers') promptAnswers: PromptAnswersComponent;
+  profileLoaded = false;
+
   constructor(
     private router: Router,
     private authService: AuthService,
@@ -43,6 +49,7 @@ export class UpdateProfileComponent implements OnInit {
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private snackBar: MatSnackBar,
+    private analytics: AnalyticsService,
     private recipientProfileService: RecipientProfileService) {
       this.user = new User();
       this.user.profile = new Profile();
@@ -70,6 +77,7 @@ export class UpdateProfileComponent implements OnInit {
     this.userService.getUser().subscribe(
         (user) => {
           this.user = user;
+          this.profileLoaded = true;
           onSuccess();
         },
         (error) => this.showError('Error loading profile')
@@ -81,10 +89,10 @@ export class UpdateProfileComponent implements OnInit {
       'country': [this.user.profile.country, [Validators.required]],
       'region': [this.user.profile.region, [Validators.required]],
       'city': [this.user.profile.city, [Validators.required]],
-      'ethnicity': [this.getDefaultValue(this.user.profile.ethnicity), [Validators.required]],
+      'ethnicity': [this.getDefaultValue(this.user.profile.ethnicity)],
       'heightFeet': [this.user.profile.height ? this.user.profile.height.feet : '', [Validators.required]],
       'heightInches': [this.user.profile.height ? this.user.profile.height.inches : '', [Validators.required]],
-      'bodyType': [this.getDefaultValue(this.user.profile.bodyType), [Validators.required]],
+      'bodyType': [this.getDefaultValue(this.user.profile.bodyType)],
       'eyeColor': [this.getDefaultValue(this.user.profile.eyeColor), [Validators.required]],
       'hairColor': [this.getDefaultValue(this.user.profile.hairColor), [Validators.required]],
       'pet': [this.user.profile.pet],
@@ -92,10 +100,10 @@ export class UpdateProfileComponent implements OnInit {
       'religion': [this.getDefaultValue(this.user.profile.religion), [Validators.required]],
       'occupation': [this.getDefaultValue(this.user.profile.occupation), [Validators.required]],
       'salary': [this.getDefaultValue(this.user.profile.salary)],
-      'childrenStatus': [this.getDefaultValue(this.user.profile.childrenStatus), [Validators.required]],
+      'childrenStatus': [this.getDefaultValue(this.user.profile.childrenStatus)],
       'astroSign': [this.getDefaultValue(this.user.profile.astroSign)],
       'education': [this.getDefaultValue(this.user.profile.education), [Validators.required]],
-      'smoke': [this.getDefaultValue(this.user.profile.smoke), [Validators.required]],
+      'smoke': [this.getDefaultValue(this.user.profile.smoke)],
       'drink': [this.getDefaultValue(this.user.profile.drink), [Validators.required]]
       });
   }
@@ -207,10 +215,17 @@ export class UpdateProfileComponent implements OnInit {
 
   onSubmitEssays(): void {
     if (this.essaysForm.valid) {
+      const serializedAboutMe = this.promptAnswers
+        ? this.promptAnswers.serialize()
+        : this.essaysForm.value.aboutMe;
+      if (serializedAboutMe && serializedAboutMe.length > 4000) {
+        this.showError('Your about-me answers are too long — please shorten them a little.');
+        return;
+      }
       this.submitting = true;
       SharedService.showLoader.next(true);
       const profile = this.user.profile;
-      profile.aboutMe = this.essaysForm.value.aboutMe;
+      profile.aboutMe = serializedAboutMe;
       profile.partnerDescription = this.essaysForm.value.partnerDescription;
       profile.perfectDate = this.essaysForm.value.perfectDate;
       this.updateProfile(profile);
@@ -241,6 +256,7 @@ export class UpdateProfileComponent implements OnInit {
   }
 
   onPhotoUploadSuccess(): void {
+    this.analytics.photoUpload();
     this.getUserFromServer();
   }
 

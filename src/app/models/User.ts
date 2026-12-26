@@ -10,6 +10,9 @@ export class User {
   birthDate: string;
   isPaid: boolean;
   createdDate: string;
+  completionStatus: number;
+  emailVerified: boolean;
+  hasProfilePhoto: boolean;
   emailSubscription: EmailSubscription = new EmailSubscription();
 }
 

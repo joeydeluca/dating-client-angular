@@ -111,6 +111,27 @@
             </div>
         </div>
     </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">Blocked Members</div>
+                <div class="card-body">
+                    <p class="text-muted small">Blocked members can't see your profile, message you, or send you flirts.</p>
+                    <div *ngIf="blockedLoading" class="text-muted">Loading…</div>
+                    <div *ngIf="!blockedLoading && blockedError" class="alert alert-warning">{{blockedError}}</div>
+                    <div *ngIf="!blockedLoading && !blockedError && blockedUsers.length === 0" class="text-muted">
+                        You haven't blocked anyone.
+                    </div>
+                    <div class="d-flex align-items-center mb-2" *ngFor="let blocked of blockedUsers">
+                        <img *ngIf="blocked.profilePhotoUrl" [src]="blocked.profilePhotoUrl" alt="" class="mr-2" style="width:44px;height:44px;object-fit:cover;border-radius:6px">
+                        <span class="flex-grow-1">{{blocked.username}}</span>
+                        <button type="button" class="btn btn-outline-primary btn-sm"
+                                [disabled]="unblockingId === blocked.userId" (click)="unblock(blocked)">Unblock</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="text-right"><button (click)="logout()" class="btn btn-secondary"><i class="material-icons align-middle">settings_power</i> Logout</button></div>
   </div>
 </div>

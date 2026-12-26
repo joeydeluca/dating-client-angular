@@ -1,123 +1,99 @@
 <nav class="navbar navbar-toggleable-md navbar-inverse bg-inverse navbar-dark fixed-top">
   <a class="navbar-brand" href="#">Ugly Schmucks</a>
 </nav>
-<div class="container">
-
+<div class="container onboarding">
   <div class="content">
-    <h1>Complete your profile</h1>
-    <p class="lead">Your almost done</p>
+    <h1 *ngIf="step === 1">Almost there</h1>
+    <h1 *ngIf="step === 2">Add a photo</h1>
+    <h1 *ngIf="step === 3">Show some personality</h1>
+    <p class="lead" *ngIf="step === 1">Just the basics — you can fill in the rest later.</p>
+    <p class="lead" *ngIf="step === 2">Profiles with a photo get noticed. You can skip and add one later.</p>
+    <p class="lead" *ngIf="step === 3">Answer a prompt or two so people have something to message you about.</p>
+
+    <div class="onboarding-progress" role="progressbar" aria-label="Onboarding progress"
+         [attr.aria-valuenow]="step" aria-valuemin="1" aria-valuemax="3">
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="step * 100 / 3"></div>
+      </div>
+      <div class="progress-labels">
+        <span [class.active]="step >= 1">1. Basics</span>
+        <span [class.active]="step >= 2">2. Photo</span>
+        <span [class.active]="step >= 3">3. Prompts</span>
+      </div>
+    </div>
   </div>
-  <form [formGroup]="joinForm" (ngSubmit)="onSubmit()">
-    <div class="row">
-      <div class="col-md-6">
-        <div class="form-group row">
-          <label class="col-2 col-form-label">Birthday</label>
-          <div class="col-10">
-            <div class="input-group">
-              <!-- <my-date-picker id="birthday" #mydp="mydatepicker" name="birthday" [options]="myDatePickerOptions"
-                              formControlName="birthday"></my-date-picker> -->
 
-              <input (click)="dp.toggleCalendar()" class="form-control" placeholder="Select a date" angular-mydatepicker name="birthday" 
-                              formControlName="birthday" [options]="myDatePickerOptions" #dp="angular-mydatepicker"/>                
-
-            </div>
-            <control-messages [control]="joinForm.controls.birthday"></control-messages>
-          </div>
-        </div>
-        <div class="form-group row">
-          <label for="country" class="col-2 col-form-label">Country</label>
-          <div class="col-10">
-            <select id="country" class="form-control" formControlName="country" (ngModelChange)="loadRegions($event)">
-              <option *ngFor="let country of countries" [ngValue]="country">{{country.countryName}}</option>
-            </select>
-            <control-messages [control]="joinForm.controls.country"></control-messages>
-          </div>
-        </div>
-        <div class="form-group row">
-          <label for="region" class="col-2 col-form-label">Region</label>
-          <div class="col-10">
-            <select id="region" class="form-control" formControlName="region" (ngModelChange)="loadCities($event)">
-              <option value="">Select</option>
-              <option *ngFor="let region of regions" [ngValue]="region">{{region.regionName}}</option>
-            </select>
-            <control-messages [control]="joinForm.controls.region"></control-messages>
-          </div>
-        </div>
-        <div class="form-group row">
-          <label for="city" class="col-2 col-form-label">City</label>
-          <div class="col-10">
-            <select id="city" class="form-control" formControlName="city">
-              <option value="">Select</option>
-              <option *ngFor="let city of cities" [ngValue]="city">{{city.cityName}}</option>
-            </select>
-            <control-messages [control]="joinForm.controls.city"></control-messages>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="form-group row">
-          <label class="col-2 col-form-label">Ethnicity</label>
-          <div class="col-10">
-            <ss-multiselect-dropdown [settings]="{buttonClasses:'form-control text-left', containerClasses: 'joe'}" buttonClasses="form-control" id="ethnicity" [options]="fieldOptions && fieldOptions['ETHNICITY']?.options" formControlName="ethnicity"></ss-multiselect-dropdown>
-            <control-messages [control]="joinForm.controls.ethnicity"></control-messages>
-          </div>
-        </div>
-        <div class="form-group row">
-          <label for="bodyType" class="col-2 col-form-label">Body</label>
-          <div class="col-10">
-            <select id="bodyType" class="form-control" formControlName="bodyType">
-              <option value="">Select</option>
-              <option *ngFor="let bodyType of fieldOptions && fieldOptions['BODY_TYPE']?.options" [value]="bodyType.id">{{bodyType.name}}</option>
-            </select>
-            <control-messages [control]="joinForm.controls.bodyType"></control-messages>
-          </div>
-        </div>
-        <div class="form-group row">
-          <label for="smoke" class="col-2 col-form-label">Smoking</label>
-          <div class="col-10">
-            <select id="smoke" class="form-control" formControlName="smoke">
-              <option value="">Select</option>
-              <option *ngFor="let smoke of fieldOptions && fieldOptions['SMOKE']?.options" [value]="smoke.id">{{smoke.name}}</option>
-            </select>
-            <control-messages [control]="joinForm.controls.smoke"></control-messages>
-          </div>
-        </div>
-        <div class="form-group row">
-          <label for="childrenStatus" class="col-2 col-form-label">Children</label>
-          <div class="col-10">
-            <select id="childrenStatus" class="form-control" formControlName="childrenStatus">
-              <option value="">Select</option>
-              <option *ngFor="let childrenStatus of fieldOptions && fieldOptions['CHILDREN_STATUS']?.options" [value]="childrenStatus.id">{{childrenStatus.name}}</option>
-            </select>
-            <control-messages [control]="joinForm.controls.childrenStatus"></control-messages>
-          </div>
-        </div>
-      </div>
+  <!-- Step 1: Basics -->
+  <form *ngIf="step === 1" [formGroup]="joinForm" (ngSubmit)="onSubmitBasics()" novalidate>
+    <div class="form-group">
+      <label for="birthday">Birthday</label>
+      <input id="birthday" type="date" class="form-control" formControlName="birthday"
+             [min]="minBirthday" [max]="maxBirthday">
+      <small class="form-text text-muted">You must be 18 or older. Your birthday is never shown — only your age.</small>
+      <control-messages [control]="joinForm.controls.birthday"></control-messages>
     </div>
-    <div class="row">
-      <div class="col-12">
-        <div class="form-group">
-          <label for="aboutMe" class="col-form-label">Tell us about yourself</label>
-          <textarea id="aboutMe" class="form-control" formControlName="aboutMe"></textarea>
-        </div>
-        <div class="form-check">
-          <label class="form-check-label">
-            <input class="form-check-input" type="checkbox"  formControlName="agreeToTerms">
-            I have read and agree to the Terms & Conditions and Privacy Policy.
-          </label>
-          <control-messages [control]="joinForm.controls.agreeToTerms"></control-messages>
-        </div>
-        <div class="form-group">
-          <re-captcha
-            #captchaRef="reCaptcha"
-            (resolved)="captchaSubmitted($event)"
-            siteKey="6Ld1AgwTAAAAAC_Uj9-BPEmDxYERXDf_mHRKvfmH"
-          ></re-captcha>
-        </div>
-        <div class="form-group">
-          <button type="submit" class="btn btn-primary btn-lg">Join Now</button>
-        </div>
-      </div>
+    <div class="form-group">
+      <label for="country">Country</label>
+      <select id="country" class="form-control" formControlName="country" (ngModelChange)="loadRegions($event)">
+        <option *ngFor="let country of countries" [ngValue]="country">{{country.countryName}}</option>
+      </select>
+      <control-messages [control]="joinForm.controls.country"></control-messages>
     </div>
+    <div class="form-group">
+      <label for="region">Region</label>
+      <select id="region" class="form-control" formControlName="region" (ngModelChange)="loadCities($event)">
+        <option value="">Select your region</option>
+        <option *ngFor="let region of regions" [ngValue]="region">{{region.regionName}}</option>
+      </select>
+      <control-messages [control]="joinForm.controls.region"></control-messages>
+    </div>
+    <div class="form-group">
+      <label for="city">City</label>
+      <select id="city" class="form-control" formControlName="city">
+        <option value="">Select your city</option>
+        <option *ngFor="let city of cities" [ngValue]="city">{{city.cityName}}</option>
+      </select>
+      <control-messages [control]="joinForm.controls.city"></control-messages>
+    </div>
+    <div class="form-check mb-3">
+      <label class="form-check-label">
+        <input class="form-check-input" type="checkbox" formControlName="agreeToTerms">
+        I have read and agree to the Terms &amp; Conditions and Privacy Policy, and I am at least 18 years old.
+      </label>
+      <control-messages [control]="joinForm.controls.agreeToTerms"></control-messages>
+    </div>
+    <div class="form-group">
+      <re-captcha
+        #captchaRef="reCaptcha"
+        (resolved)="captchaSubmitted($event)"
+        siteKey="6Ld1AgwTAAAAAC_Uj9-BPEmDxYERXDf_mHRKvfmH"
+      ></re-captcha>
+      <div *ngIf="captchaError" class="alert alert-danger alert-sm mt-2">{{captchaError}}</div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="submitting">
+      Continue
+    </button>
   </form>
+
+  <!-- Step 2: Photo -->
+  <div *ngIf="step === 2">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Get noticed</h4>
+        <h6 class="card-subtitle mb-2 text-muted">Upload your photo</h6>
+        <d-photo-upload (complete)="onPhotoUploadSuccess($event)"></d-photo-upload>
+      </div>
+    </div>
+    <button type="button" class="btn btn-link btn-block mt-3" (click)="skipPhoto()">Skip for now</button>
+  </div>
+
+  <!-- Step 3: Prompts -->
+  <div *ngIf="step === 3">
+    <prompt-answers #promptAnswers></prompt-answers>
+    <button type="button" class="btn btn-primary btn-lg btn-block mt-3"
+            [disabled]="submitting" (click)="onSubmitPrompts()">
+      Save and see matches
+    </button>
+    <button type="button" class="btn btn-link btn-block mt-1" (click)="skipPrompts()">Skip for now</button>
+  </div>
 </div>

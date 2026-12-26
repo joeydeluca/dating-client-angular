@@ -9,4 +9,6 @@ export class ProfileEvent {
     country: Country;
     region: Region;
     city: City;
+    emailVerified: boolean;
+    hasProfilePhoto: boolean;
 }

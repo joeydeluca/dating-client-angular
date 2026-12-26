@@ -46,6 +46,45 @@ export class AnalyticsService {
         this.track('join_start', {});
     }
 
+    /** Onboarding step viewed; `step` is a fixed label (basics/photo/prompts), never user input. */
+    joinStep(step: string): void {
+        this.track('join_step', {step});
+    }
+
+    /** Basics submitted and profile became COMPLETE/searchable. */
+    profileComplete(): void {
+        this.track('profile_complete', {});
+    }
+
+    photoUpload(): void {
+        this.track('photo_upload', {});
+    }
+
+    /**
+     * First favorite/flirt/message attempt, fired once per user
+     * (localStorage flag keyed by user id). `action` is a fixed label.
+     */
+    firstAction(action: string): void {
+        try {
+            let userId = 'anon';
+            const raw = localStorage.getItem('authContext');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.userId != null) {
+                    userId = String(parsed.userId);
+                }
+            }
+            const key = 'first_action_done_' + userId;
+            if (localStorage.getItem(key)) {
+                return;
+            }
+            localStorage.setItem(key, '1');
+        } catch (e) {
+            // If storage is unavailable, still record the attempt.
+        }
+        this.track('first_action', {action_type: action});
+    }
+
     beginCheckout(product: ProductPrice): void {
         if (!product) {
             return;
