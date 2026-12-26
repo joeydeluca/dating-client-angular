@@ -10,6 +10,7 @@ import {AuthService} from '../services/auth.service';
 import {BlockService} from '../services/block.service';
 import {AnalyticsService} from '../services/analytics.service';
 import {parseAboutMe, ParsedAboutMe} from '../common/profile-prompts';
+import {PAYWALL_V2_ENABLED, parsePaywallError, PaywallError} from '../common/paywall';
 
 
 
@@ -30,6 +31,7 @@ export class ViewProfileComponent implements OnInit {
   isBlocked: boolean = false;
 
   showBlockConfirm = false;
+  paywall: PaywallError;
   showReportDialog = false;
   reportReasons = [
     {value: 'fake_scam', label: 'Fake profile or scam'},
@@ -122,6 +124,10 @@ export class ViewProfileComponent implements OnInit {
     this.showReportDialog = true;
   }
 
+  closePaywall(): void {
+    this.paywall = null;
+  }
+
   closeDialogs(): void {
     if (!this.dialogSubmitting) {
       this.showReportDialog = false;
@@ -181,7 +187,7 @@ export class ViewProfileComponent implements OnInit {
     }
     this.analytics.firstAction('message');
 
-    if (!this.authService.getAuthContext().paid) {
+    if (!PAYWALL_V2_ENABLED && !this.authService.getAuthContext().paid) {
       this.snackBar.open('This feature requires an upgraded membership', null, {
         duration: 4000,
         panelClass: ['bg-warning', 'snackbar']
@@ -202,9 +208,17 @@ export class ViewProfileComponent implements OnInit {
     },
     (error) => {
         SharedService.showLoader.next(false);
-        console.error(error);
-        this.handleError('Failed to send message');
         this.isSendingMessage = false;
+        const paywall = PAYWALL_V2_ENABLED ? parsePaywallError(error, 'message_send') : null;
+        if (paywall) {
+            if (!paywall.recipientUsername && this.recipientProfile) {
+                paywall.recipientUsername = this.recipientProfile.username;
+            }
+            this.paywall = paywall;
+        } else {
+            console.error(error);
+            this.handleError('Failed to send message');
+        }
     });
     }
 

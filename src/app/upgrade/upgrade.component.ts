@@ -1,12 +1,13 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
 import {SharedService} from '../services/shared.service';
-import {environment} from '../../environments/environment';
 import {AuthService} from '../services/auth.service';
 import {PaymentService} from '../services/payment.service';
 import {PaymentPageData} from '../models/PaymentPageData';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {AnalyticsService} from '../services/analytics.service';
 import {ProductPrice} from '../models/ProductPrice';
+import {PAYWALL_V2_ENABLED, PaywallTrigger, formatMoney, planBadge} from '../common/paywall';
 
 
 @Component({
@@ -20,27 +21,83 @@ export class UpgradeComponent implements OnInit {
     userId: number;
     features: string[] = ['Send messages', 'Read messages', 'Who\'s viewed your profile', 'Rank higher in search results'];
 
+    /** Phase 2 contextual paywall; all new UI is behind this flag. */
+    paywallV2 = PAYWALL_V2_ENABLED;
+    trigger: PaywallTrigger = 'upgrade_page';
+    conversationWith: string;
+
     constructor(
         private authService: AuthService,
         private paymentService: PaymentService,
         private snackBar: MatSnackBar,
+        private route: ActivatedRoute,
         private analytics: AnalyticsService) {
         this.userId = this.authService.getAuthContext().userId;
     }
 
+    get heading(): string {
+        if (this.paywallV2 && this.conversationWith) {
+            return 'Continue your conversation with ' + this.conversationWith;
+        }
+        if (this.paywallV2 && this.trigger === 'profile_views') {
+            return 'See who\'s viewed your profile';
+        }
+        return 'Upgrade your membership';
+    }
+
+    badgeFor(product: ProductPrice): string {
+        return this.paywallV2 ? planBadge(product.durationMonths) : null;
+    }
+
+    perMonth(product: ProductPrice): string {
+        return formatMoney(product.price / product.durationMonths);
+    }
+
+    totalPrice(product: ProductPrice): string {
+        return formatMoney(product.price);
+    }
+
+    renewalTerms(product: ProductPrice): string {
+        const period = product.durationMonths === 1
+            ? 'every month'
+            : 'every ' + product.durationMonths + ' months';
+        return formatMoney(product.price) + ' USD billed ' + period
+            + ', renewing automatically until you cancel.';
+    }
+
     onCheckout(product: ProductPrice) {
+        this.analytics.checkoutStarted(this.trigger, product);
         this.analytics.beginCheckout(product);
     }
 
     ngOnInit() {
+        const params = this.route.snapshot.queryParamMap;
+        const trigger = params.get('trigger');
+        const known: PaywallTrigger[] = [
+            'message_limit', 'message_send', 'profile_views',
+            'paid_feature', 'upgrade_page', 'landing_pricing'
+        ];
+        if (known.indexOf(trigger as PaywallTrigger) >= 0) {
+            this.trigger = trigger as PaywallTrigger;
+        }
+        this.conversationWith = params.get('with') || null;
+        this.analytics.paywallViewed(this.trigger);
+
         this.loading = true;
         SharedService.showLoader.next(true);
         this.paymentService.getPaymentPageData()
         .subscribe(
             (result) => {
-                result.productPrices.sort((a, b) => {
-                    if (a.positionWeight < b.positionWeight) { return 1; } else if (a.positionWeight > b.positionWeight) { return -1; } else { return 0; }
-                });
+                if (this.paywallV2) {
+                    // Shortest first so the proposed 1/3/6/12 tiers read
+                    // left-to-right; prices themselves always come from
+                    // the API, never from client constants.
+                    result.productPrices.sort((a, b) => a.durationMonths - b.durationMonths);
+                } else {
+                    result.productPrices.sort((a, b) => {
+                        if (a.positionWeight < b.positionWeight) { return 1; } else if (a.positionWeight > b.positionWeight) { return -1; } else { return 0; }
+                    });
+                }
                 this.paymentPageData = result;
                 this.loading = false;
                 SharedService.showLoader.next(false);

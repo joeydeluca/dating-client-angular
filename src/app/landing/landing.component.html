@@ -156,7 +156,7 @@
   <div class="container">
     <h2 id="pricing-heading" class="section-title">Simple pricing, paid with PayPal</h2>
     <p class="section-sub">Join free first — you pick a plan inside, after you've seen who's here. Prices in USD.</p>
-    <div class="row justify-content-center">
+    <div class="row justify-content-center" *ngIf="!paywallV2">
       <div class="col-md-4">
         <div class="price-card">
           <h3>1 month</h3>
@@ -181,6 +181,22 @@
           <p class="price">$39</p>
           <p class="price-per">$6.50 / month</p>
           <button type="button" class="btn btn-outline-join btn-block" (click)="onPricingCta('6_months')">Join free to start</button>
+        </div>
+      </div>
+    </div>
+    <!-- Phase 2 proposed tiers; rendered only when paywallV2Enabled -->
+    <div class="row justify-content-center" *ngIf="paywallV2">
+      <div class="col-md-6 col-lg-3" *ngFor="let plan of proposedPlans">
+        <div class="price-card" [class.price-featured]="plan.featured">
+          <span *ngIf="plan.badge" class="price-badge"
+                [class.price-badge-alt]="plan.badge === 'Best value'">{{plan.badge}}</span>
+          <h3>{{plan.durationMonths}} {{plan.durationMonths === 1 ? 'month' : 'months'}}</h3>
+          <p class="price">{{money(plan.price)}}</p>
+          <p class="price-per">{{money(plan.perMonth)}} / month</p>
+          <p class="price-terms">{{money(plan.price)}} billed every {{plan.durationMonths === 1 ? 'month' : plan.durationMonths + ' months'}}, renews automatically until you cancel.</p>
+          <button type="button" class="btn btn-block"
+                  [ngClass]="plan.featured ? 'btn-join' : 'btn-outline-join'"
+                  (click)="onPricingCta(plan.durationMonths + '_months')">Join free to start</button>
         </div>
       </div>
     </div>
@@ -219,7 +235,8 @@
     </details>
     <details>
       <summary>Is Ugly Schmucks free?</summary>
-      <p>Joining, searching, favoriting, and flirting are free. Sending and reading messages requires a paid membership: $19 for 1 month, $29 for 3 months, or $39 for 6 months (USD), paid via PayPal.</p>
+      <p *ngIf="!paywallV2">Joining, searching, favoriting, and flirting are free. Sending and reading messages requires a paid membership: $19 for 1 month, $29 for 3 months, or $39 for 6 months (USD), paid via PayPal.</p>
+      <p *ngIf="paywallV2">Joining, searching, favoriting, and flirting are free. Paid membership is $19 for 1 month, $49.99 for 3 months, $79.99 for 6 months, or $99.99 for 12 months (USD), paid via PayPal and renewing automatically until you cancel — cancel anytime from your PayPal account.</p>
     </details>
     <details>
       <summary>How do I pay?</summary>

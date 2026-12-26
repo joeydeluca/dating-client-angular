@@ -304,3 +304,7 @@
     </div>
   </div>
 </div>
+
+<paywall-modal [visible]="!!paywall" [trigger]="paywall?.trigger"
+               [recipientUsername]="paywall?.recipientUsername"
+               [message]="paywall?.message" (closed)="closePaywall()"></paywall-modal>

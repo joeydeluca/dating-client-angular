@@ -7,17 +7,32 @@
         </div>
         <div>Loading...</div>
     </div>
-    <div class="row flex-items-xs-middle flex-items-xs-center">
-        <div class="col-xs-12 col-lg-4" *ngFor="let product of paymentPageData?.productPrices">
-            <div class="card text-xs-center">
+
+    <div *ngIf="paywallV2 && !loading" class="paywall-intro text-center">
+        <h2>{{heading}}</h2>
+        <p *ngIf="conversationWith">Pick a plan to keep messaging {{conversationWith}} — and everyone else.
+           No countdowns, no pressure: the price below is the price, whenever you're ready.</p>
+        <p *ngIf="!conversationWith">Pick the plan that fits. No countdowns, no pressure:
+           the price below is the price, whenever you're ready.</p>
+    </div>
+
+    <div class="row flex-items-xs-middle flex-items-xs-center" [class.paywall-row]="paywallV2">
+        <div [ngClass]="paywallV2 ? 'col-xs-12 col-md-6 col-lg-3' : 'col-xs-12 col-lg-4'"
+             *ngFor="let product of paymentPageData?.productPrices">
+            <div class="card text-xs-center" [class.card-featured]="paywallV2 && badgeFor(product) === 'Most popular'">
+                <span *ngIf="badgeFor(product)" class="plan-badge"
+                      [class.plan-badge-alt]="badgeFor(product) === 'Best value'">{{badgeFor(product)}}</span>
                 <div class="card-header">
-                <h3 class="display-2"><span class="currency">$</span>{{(product.price / product.durationMonths) | round}}<span class="period">/month</span></h3>
+                <h3 class="display-2" *ngIf="!paywallV2"><span class="currency">$</span>{{(product.price / product.durationMonths) | round}}<span class="period">/month</span></h3>
+                <h3 class="display-2 display-2-v2" *ngIf="paywallV2">{{perMonth(product)}}<span class="period">/month</span></h3>
                 </div>
                 <div class="card-body">
-                <h4 class="card-title"> 
+                <h4 class="card-title">
                     {{product.itemName}}
                 </h4>
-                <p class="small">${{product.price}} payment every {{product.durationMonths === 1 ? 'month' : product.durationMonths + ' months'}} </p>
+                <p class="small" *ngIf="!paywallV2">${{product.price}} payment every {{product.durationMonths === 1 ? 'month' : product.durationMonths + ' months'}} </p>
+                <p class="small plan-total" *ngIf="paywallV2">{{totalPrice(product)}} USD total</p>
+                <p class="small plan-terms" *ngIf="paywallV2">{{renewalTerms(product)}}</p>
                 <ul class="list-group">
                     <li class="list-group-item" *ngFor="let feature of features">{{feature}}</li>
                 </ul>
@@ -33,15 +48,29 @@
                     <input type="hidden" name="a3" value="{{product.price}}">
                     <input type="hidden" name="p3" value="{{product.durationMonths}}">
                     <input type="hidden" name="t3" value="M">
-                    <input type="hidden" name="src" value="1">   
-                    <input type="hidden" name="custom" value="{{userId}}"> 
-                    <input type="hidden" name="no_note" value="1"> 
+                    <input type="hidden" name="src" value="1">
+                    <input type="hidden" name="custom" value="{{userId}}">
+                    <input type="hidden" name="no_note" value="1">
 
                     <input type="image" src="https://www.paypalobjects.com/en_US/i/btn/btn_subscribeCC_LG.gif" border="0" name="submit" alt="PayPal - The safer, easier way to pay online!">
                     <img alt="" border="0" src="https://www.paypalobjects.com/en_US/i/scr/pixel.gif" width="1" height="1">
                 </form>
+                <button *ngIf="paywallV2" type="button" class="btn btn-outline-secondary btn-block card-coming"
+                        disabled aria-disabled="true" title="Card checkout is not available yet">
+                    Pay by card — coming soon
+                </button>
                 </div>
             </div>
         </div>
+    </div>
+
+    <div *ngIf="paywallV2 && !loading" class="paywall-terms-box">
+        <h3>How billing and cancelling work</h3>
+        <ul>
+            <li>Checkout is handled by <strong>PayPal</strong> — pay with your PayPal account or a card through PayPal. We never see or store your card details.</li>
+            <li>Your plan <strong>renews automatically</strong> at the price shown for the plan you pick, until you cancel.</li>
+            <li><strong>Cancel anytime</strong> from your PayPal account (Settings &rarr; Payments &rarr; Manage automatic payments). You don't need to contact us, and there are no cancellation fees.</li>
+            <li>Prices are in USD. The exact total is shown on PayPal before you confirm — nothing is charged until you approve it there.</li>
+        </ul>
     </div>
 </div>
