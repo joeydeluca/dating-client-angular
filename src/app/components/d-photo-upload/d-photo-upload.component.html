@@ -1,6 +1,14 @@
 <div class="text-center">
     <div class="p-3" [hidden]="isUploading || isCroppingView">
-        <input type="file" id="file" name="file" accept="image/*" #file (change)="upload()">
+        <!-- Two explicit inputs: Android's photo picker (accept="image/*" alone)
+             offers gallery only on Pixel/modern Android, no camera. capture
+             forces the camera; the second input keeps gallery choice. -->
+        <div class="photo-actions">
+            <button type="button" class="btn btn-primary photo-action" (click)="cameraFile.click()">Take photo</button>
+            <button type="button" class="btn btn-outline-primary photo-action" (click)="galleryFile.click()">Choose from gallery</button>
+        </div>
+        <input type="file" name="cameraFile" accept="image/*" capture="environment" #cameraFile (change)="upload(cameraFile)" hidden>
+        <input type="file" name="galleryFile" accept="image/*" #galleryFile (change)="upload(galleryFile)" hidden>
     </div>
 
     <div [hidden]="!isCroppingView" [@myAnimation]>
