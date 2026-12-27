@@ -18,6 +18,8 @@ export class LandingComponent implements OnInit, OnDestroy {
   user = new User();
   joinForm: any;
   submitting: boolean;
+  showOptInPrompt = false;
+  private optInViaPopup = false;
   // AI-generated sample profiles (not real members). Three are picked at
   // random on each page load to show the kind of profile seen inside.
   sampleProfiles = [
@@ -117,6 +119,32 @@ export class LandingComponent implements OnInit, OnDestroy {
 
   onSubmit() {
     if (this.joinForm.dirty && this.joinForm.valid) {
+      // One clear re-ask if marketing box left unchecked; either answer continues signup.
+      if (!this.joinForm.value.marketingOptIn && !this.showOptInPrompt) {
+        this.showOptInPrompt = true;
+        this.analytics.emailOptInPromptViewed();
+        return;
+      }
+      this.doSubmit();
+    } else {
+      this.markFormGroupTouched(this.joinForm);
+    }
+  }
+
+  answerOptInPrompt(yes: boolean) {
+    this.showOptInPrompt = false;
+    if (yes) {
+      this.joinForm.patchValue({marketingOptIn: true});
+      this.optInViaPopup = true;
+      this.analytics.emailOptInAccepted('popup');
+    } else {
+      this.analytics.emailOptInDeclined();
+    }
+    this.doSubmit();
+  }
+
+  private doSubmit() {
+      if (this.joinForm.value.marketingOptIn && !this.optInViaPopup) { this.analytics.emailOptInAccepted('checkbox'); }
       this.submitting = true;
       SharedService.showLoader.next(true);
       this.user = this.joinForm.value;
@@ -138,9 +166,6 @@ export class LandingComponent implements OnInit, OnDestroy {
           });
         }
       );
-    } else {
-      this.markFormGroupTouched(this.joinForm);
-    }
   }
 
   private markFormGroupTouched(formGroup: FormGroup) {
