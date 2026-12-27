@@ -32,7 +32,20 @@ import {TestChatComponent} from './testchat/search.component';
 
 
 
+// Direct hosting: poorschmucks.com serves the Poor Schmucks planner at its
+// root (same CloudFront/S3 SPA, alternate domain name). Hostname is known at
+// module load, before the router initialises.
+export const IS_POOR_HOST = typeof window !== 'undefined' && /(^|\.)poorschmucks\.com$/.test(window.location.hostname);
+const poorHostRoutes: Routes = IS_POOR_HOST ? [
+  { path: '', component: PoorSchmucksComponent },
+  { path: 'under-20', component: PoorSchmucksComponent, data: {slug: 'under-20'} },
+  { path: 'first-date-on-a-budget', component: PoorSchmucksComponent, data: {slug: 'first-date-on-a-budget'} },
+  { path: 'dating-when-broke', component: PoorSchmucksComponent, data: {slug: 'dating-when-broke'} },
+  { path: 'free-date-ideas', component: PoorSchmucksComponent, data: {slug: 'free-date-ideas'} },
+] : [];
+
 const routes: Routes = [
+  ...poorHostRoutes,
   { path: '', component: LandingComponent, canActivate: [NonMemberGuard]},
   { path: 'login', component: LoginComponent, canActivate: [DiscourseSSOGuard, NonMemberGuard]},
   { path: 'doc', component: DocComponent},
