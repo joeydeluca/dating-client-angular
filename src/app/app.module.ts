@@ -65,8 +65,6 @@ import {RoundPipe} from './pipes/round.pipe';
 import { AdsenseModule } from 'ng2-adsense';
 import { DocComponent } from './doc/doc.component';
 
-import {FrendUpgradeComponent} from './frend-upgrade/upgrade.component';
-import {FrendVerifyPaymentComponent} from './frend-upgrade/verify-payment.component';
 
 
 //import { FileUploadModule } from 'ng2-file-upload';
@@ -109,8 +107,6 @@ import {FrendVerifyPaymentComponent} from './frend-upgrade/verify-payment.compon
     DocComponent,
 
     TestChatComponent,
-    FrendUpgradeComponent,
-    FrendVerifyPaymentComponent
   ],
   imports: [
     AdsenseModule.forRoot({
