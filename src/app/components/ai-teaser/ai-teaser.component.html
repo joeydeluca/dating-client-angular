@@ -2,8 +2,9 @@
   <div class="badge">✨ AI Profile Fix · Free sample</div>
   <h3>{{heading}}</h3><p>{{sub}}</p>
   <div class="score" *ngIf="mode!=='first'"><span>Profile score</span><strong>{{score}}/100</strong><div class="bar"><i [style.width.%]="score"></i></div><small>{{score>=75?'Strong — let’s polish it':score>=50?'Getting there':'Room to shine ✨'}} · honest estimate, no fake science</small></div>
-  <textarea [(ngModel)]="text" rows="3" maxlength="4000" [placeholder]="mode==='first'?'Paste a bit of their profile…':'Paste your bio — even “I like tacos and naps” counts…'"></textarea>
-  <button type="button" (click)="run()" [disabled]="loading||(!guest&&text.length<10)">{{loading?'Working our magic…':guest?'Join free to try my free sample →':mode==='first'?'✨ Suggest an opener':'✨ Fix it — free sample'}}</button>
+  <p class="using" *ngIf="useExternal&&!guest">{{mode==='first'?'Using their profile above — no copy-paste needed.':effectiveText.length>=10?'Using your answers above — edit them and your score updates live.':'Answer a prompt above first — your score will update as you type.'}}</p>
+  <textarea *ngIf="!useExternal" [(ngModel)]="text" rows="3" maxlength="4000" [placeholder]="mode==='first'?'Paste a bit of their profile…':'Paste your bio — even “I like tacos and naps” counts…'"></textarea>
+  <button type="button" (click)="run()" [disabled]="loading||(!guest&&effectiveText.length<10)">{{loading?'Working our magic…':guest?'Join free to try my free sample →':mode==='first'?'✨ Suggest an opener':'✨ Fix it — free sample'}}</button>
   <div class="teaser" *ngIf="preview"><b>Your free sample 💌</b><p>{{preview}}</p><p class="blur">Plus three prompt answers and a bio that sounds like you on your best day…</p><a routerLink="/upgrade" [queryParams]="{trigger:'ai_profile'}">Unlock my full profile fix →</a><small>Full rewrite + first-message help included with membership. Cancel anytime.</small></div>
   <pre *ngIf="result">{{result}}</pre><p class="err" *ngIf="error">{{error}}</p>
 </section>

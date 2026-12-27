@@ -37,7 +37,7 @@
                     </div>                    
                 </div>
             </div>
-            <ai-teaser source="view_profile" mode="first" [username]="recipientProfile?.username" [initialText]="recipientProfile?.profile?.aboutMe"></ai-teaser>
+            <ai-teaser source="view_profile" mode="first" [username]="recipientProfile?.username" [useExternal]="true" [externalText]="recipientProfile?.profile?.aboutMe"></ai-teaser>
             <div class="mt-3">
                 <ul ngbNav #nav="ngbNav" class="nav-tabs">
                     <li [ngbNavItem]="1">
