@@ -9,6 +9,7 @@ export const environment = {
   // Phase 2 contextual paywall + proposed pricing tiers. OFF until Joey
   // approves AND the API serves the proposed prices (see common/paywall.ts).
   paywallV2Enabled: true,
-  aiProfileEnabled: true
+  aiProfileEnabled: true,
+  schmuckFixCheckoutEnabled: false
   //apiUrl: 'http://localhost:8080/api'
 };
