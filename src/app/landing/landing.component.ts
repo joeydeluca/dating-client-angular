@@ -48,7 +48,9 @@ export class LandingComponent implements OnInit, OnDestroy {
       'genderSeeking': ['', [Validators.required]],
       'email': ['', [Validators.required, ValidationService.emailValidator]],
       'username': ['', [Validators.required, Validators.maxLength(20)]],
-      'password': ['', [Validators.required, Validators.minLength(8), Validators.maxLength(20)]]
+      'password': ['', [Validators.required, Validators.minLength(8), Validators.maxLength(20)]],
+      // Optional marketing opt-in: unchecked by default, never required.
+      'marketingOptIn': [false]
     });
   }
 
@@ -118,6 +120,7 @@ export class LandingComponent implements OnInit, OnDestroy {
       this.submitting = true;
       SharedService.showLoader.next(true);
       this.user = this.joinForm.value;
+      this.user.marketingOptIn = !!this.joinForm.value.marketingOptIn;
       this.userService.createUser(this.user)
         .subscribe(
         (result) => {

@@ -46,6 +46,16 @@
 .join-sub { color: #3d3d3d; margin-bottom: 1rem; }
 .join-card label { font-weight: 600; margin-bottom: 0.25rem; }
 .join-fine { text-align: center; color: #404040; font-size: 0.9rem; margin: 0.75rem 0 0; }
+.marketing-optin-group { margin-bottom: 1rem; }
+.join-card label.marketing-optin {
+  display: flex; align-items: flex-start; gap: 0.6rem;
+  min-height: 44px; margin: 0; padding: 0.35rem 0;
+  font-weight: 400; font-size: 0.95rem; line-height: 1.35; cursor: pointer;
+}
+.marketing-optin input[type="checkbox"] {
+  flex: 0 0 auto; width: 20px; height: 20px; margin: 0.1rem 0 0;
+  accent-color: #c3105b; cursor: pointer;
+}
 
 .btn-join {
   background: #c3105b; border-color: #c3105b; color: #fff; font-weight: 700;

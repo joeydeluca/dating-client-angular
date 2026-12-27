@@ -14,6 +14,10 @@ export class User {
   emailVerified: boolean;
   hasProfilePhoto: boolean;
   emailSubscription: EmailSubscription = new EmailSubscription();
+  /** Registration-only opt-in flag sent in the create payload. */
+  marketingOptIn?: boolean;
+  /** Absent on older API responses; treat missing as not opted in. */
+  marketingConsentStatus?: 'none' | 'opted_in' | 'opted_out' | 'suppressed';
 }
 
 export class EmailSubscription {

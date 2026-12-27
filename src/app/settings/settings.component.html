@@ -88,6 +88,18 @@
                             <span class="notify-state">{{user.emailSubscription.isSubscribedFavoritedMeAlert ? 'On' : 'Off'}}</span>
                         </label>
                     </div>
+                    <hr>
+                    <div class="notify-row">
+                        <div class="notify-text">
+                            <span>News, tips and offers</span>
+                        </div>
+                        <label class="notify-switch" [attr.aria-label]="'News, tips and offers emails'">
+                            <input type="checkbox" role="switch" [(ngModel)]="marketingOptedIn"
+                                   (ngModelChange)="onToggleMarketing($event)" [disabled]="savingMarketing">
+                            <span class="notify-slider" aria-hidden="true"></span>
+                            <span class="notify-state">{{marketingOptedIn ? 'On' : 'Off'}}</span>
+                        </label>
+                    </div>
                     <p class="text-muted small mt-3 mb-0" *ngIf="savingNotifications">Saving…</p>
                     <p class="text-muted small mt-3 mb-0" *ngIf="!savingNotifications">Changes save automatically.</p>
                 </div>

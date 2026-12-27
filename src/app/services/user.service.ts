@@ -71,6 +71,30 @@ export class UserService {
       }), catchError(this.handleError));
   }
 
+  updateMarketingConsent(optedIn: boolean): Observable<any> {
+    const authContext = this.authService.getAuthContextFromLocal();
+
+    return this.http
+      .put<any>(`${this.apiUrl}/${authContext.userId}/marketing-consent`,
+        JSON.stringify({optedIn: optedIn, source: 'settings'}), {headers: this.getHeaders()})
+      .pipe(map((body: any) => {
+        // Response shape is not guaranteed to be a full user; only cache
+        // it as one when it looks like one, otherwise merge the new
+        // consent status into the cached user so it isn't clobbered.
+        if (body && body.id) {
+          this.saveToLocal(body);
+        } else {
+          const cached = this.user || JSON.parse(localStorage.getItem('user') || 'null');
+          if (cached) {
+            cached.marketingConsentStatus = (body && body.marketingConsentStatus) ||
+              (optedIn ? 'opted_in' : 'opted_out');
+            this.saveToLocal(cached);
+          }
+        }
+        return body;
+      }), catchError(this.handleError));
+  }
+
   getUser(): Observable<User> {
     if (!!this.user) {
       return of(this.user);
