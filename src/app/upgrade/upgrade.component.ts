@@ -19,7 +19,7 @@ export class UpgradeComponent implements OnInit {
     paymentPageData: PaymentPageData;
     loading = true;
     userId: number;
-    features: string[] = ['Send messages', 'Read messages', 'Who\'s viewed your profile', 'Rank higher in search results'];
+    features: string[] = ['Send messages', 'Read messages', 'Who\'s viewed your profile', 'Rank higher in search results', 'AI Profile Fix + first-message help'];
 
     /** Phase 2 contextual paywall; all new UI is behind this flag. */
     paywallV2 = PAYWALL_V2_ENABLED;
@@ -42,6 +42,7 @@ export class UpgradeComponent implements OnInit {
         if (this.paywallV2 && this.trigger === 'profile_views') {
             return 'See who\'s viewed your profile';
         }
+        if (this.trigger === 'ai_profile') return 'Unlock your full AI Profile Fix ✨';
         return 'Upgrade your membership';
     }
 
@@ -68,7 +69,7 @@ export class UpgradeComponent implements OnInit {
 
     onCheckout(product: ProductPrice) {
         this.analytics.checkoutStarted(this.trigger, product);
-        this.analytics.beginCheckout(product);
+        this.analytics.beginCheckout(product, this.trigger);
     }
 
     ngOnInit() {
@@ -76,7 +77,7 @@ export class UpgradeComponent implements OnInit {
         const trigger = params.get('trigger');
         const known: PaywallTrigger[] = [
             'message_limit', 'message_send', 'profile_views',
-            'paid_feature', 'upgrade_page', 'landing_pricing'
+            'paid_feature', 'upgrade_page', 'landing_pricing', 'ai_profile'
         ];
         if (known.indexOf(trigger as PaywallTrigger) >= 0) {
             this.trigger = trigger as PaywallTrigger;

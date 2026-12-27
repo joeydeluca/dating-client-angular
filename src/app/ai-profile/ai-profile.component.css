@@ -1,1 +1,17 @@
-.wrap{max-width:640px;margin:24px auto;padding:16px}textarea{width:100%}button{background:#e91e63;color:#fff;border:0;padding:12px 20px;border-radius:24px;margin:10px 0}.blur{filter:blur(4px);user-select:none}.teaser{border:1px solid #eee;padding:16px;border-radius:12px}pre{white-space:pre-wrap}.err{color:#c00}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+.hero{text-align:center;padding:12px 4px 4px}.badge{display:inline-block;background:#ffe3ee;color:#c3105b;font-weight:700;padding:6px 14px;border-radius:999px;font-size:.85rem}
+h1{font-weight:900;font-size:2.2rem;margin:14px 0 8px}.sub{color:#555;font-size:1.05rem;max-width:520px;margin:0 auto}
+.score-card{background:linear-gradient(135deg,#fff0f6,#fff);border:1px solid #ffd3e4;border-radius:18px;padding:18px;margin:22px 0;text-align:left;box-shadow:0 8px 24px rgba(195,16,91,.08)}
+.score-top{display:flex;justify-content:space-between;font-weight:800}.score-top strong{color:#c3105b;font-size:1.3rem}
+.bar{height:12px;background:#f3dbe6;border-radius:999px;overflow:hidden;margin:10px 0}.fill{height:100%;background:linear-gradient(90deg,#ff5c9e,#c3105b);border-radius:999px;transition:width .4s}
+.score-card p{margin:6px 0}.score-card small,.fine{color:#777}
+.card{background:#fff;border:1px solid #eee;border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 6px 20px rgba(0,0,0,.05)}
+.card h2{font-weight:800;font-size:1.35rem}.paid{background:#c3105b;color:#fff;font-size:.7rem;padding:3px 9px;border-radius:999px;vertical-align:middle}
+.hint{color:#555}textarea{width:100%;border:1.5px solid #ddd;border-radius:14px;padding:14px;font-size:1rem;box-sizing:border-box}textarea:focus{outline:2px solid #ff8fbc;border-color:transparent}
+.meta{color:#888;font-size:.85rem;margin:6px 2px}
+.primary{width:100%;background:#c3105b;color:#fff;border:0;padding:16px;border-radius:999px;font-weight:800;font-size:1.05rem;margin:10px 0;min-height:54px;cursor:pointer}
+.primary:disabled{opacity:.45}.secondary{background:#222}
+.teaser{border:2px dashed #ff8fbc;background:#fff7fa;border-radius:16px;padding:18px;margin-top:16px;text-align:center}
+.teaser-label{font-weight:800;color:#c3105b}.preview{font-size:1.1rem}.blur{filter:blur(4px);user-select:none;color:#666}
+.cta{display:block;background:#c3105b;color:#fff!important;font-weight:900;padding:16px;border-radius:999px;margin:14px 0 8px;text-decoration:none;font-size:1.05rem}
+.result{white-space:pre-wrap;background:#fafafa;border-radius:14px;padding:16px}.err{background:#fff1f1;color:#a00;border-radius:12px;padding:14px}.fine{text-align:center;font-size:.85rem}

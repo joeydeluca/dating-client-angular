@@ -52,7 +52,9 @@ export class AnalyticsService {
 
     /** Phase 2 checkout started from a paywall surface, by trigger. */
     checkoutStarted(trigger: string, product?: ProductPrice): void {
-        const params: {[key: string]: any} = {trigger: trigger || 'upgrade_page'};
+        const src = trigger || this.attribution() || 'upgrade_page';
+        try{localStorage.setItem('paywall_attribution',src);}catch(e){}
+        const params: {[key: string]: any} = {trigger: src, source: src};
         if (product) {
             params['currency'] = product.currency;
             params['value'] = product.price;
@@ -63,7 +65,7 @@ export class AnalyticsService {
 
     aiProfileViewed(): void { this.track('ai_profile_viewed', {}); }
     aiProfileGenerated(kind:string): void { this.track('ai_profile_generated', {kind}); }
-    aiProfilePaywall(): void { this.track('ai_profile_paywall', {trigger:'ai_profile'}); this.track('paywall_viewed',{trigger:'ai_profile'}); }
+    aiProfilePaywall(): void { this.track('ai_profile_paywall', {trigger:'ai_profile'}); }
     emailOptInPromptViewed(): void { this.track('email_optin_prompt_viewed', {source: 'popup'}); }
     emailOptInAccepted(source: string): void { this.track('email_optin_accepted', {source}); }
     emailOptInDeclined(): void { this.track('email_optin_declined', {source: 'popup'}); }
@@ -111,7 +113,9 @@ export class AnalyticsService {
         this.track('first_action', {action_type: action});
     }
 
-    beginCheckout(product: ProductPrice): void {
+    attribution(): string { try{return localStorage.getItem('paywall_attribution')||'';}catch(e){return '';} }
+    setAttribution(src:string): void { try{localStorage.setItem('paywall_attribution',src);}catch(e){} }
+    beginCheckout(product: ProductPrice, source?: string): void {
         if (!product) {
             return;
         }
@@ -121,10 +125,11 @@ export class AnalyticsService {
                 id: product.id,
                 price: product.price,
                 currency: product.currency,
-                durationText: product.durationText
+                durationText: product.durationText, source: source||this.attribution()||'upgrade_page'
             }));
         } catch (e) {}
         this.track('begin_checkout', {
+            source: source||this.attribution()||'upgrade_page', trigger: source||this.attribution()||'upgrade_page',
             currency: product.currency,
             value: product.price,
             items: [{
@@ -151,6 +156,7 @@ export class AnalyticsService {
             // tracking (IPN -> GA4 MP) is the Phase 2 upgrade.
             transaction_id: 'web-' + Date.now()
         };
+        const src=(pending&&pending.source)||this.attribution(); if(src){params['source']=src;params['trigger']=src; try{localStorage.removeItem('paywall_attribution');}catch(e){}}
         if (pending) {
             params['currency'] = pending.currency;
             params['value'] = pending.price;

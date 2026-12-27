@@ -72,6 +72,7 @@ export class PaywallModalComponent implements OnChanges {
     @Input() recipientUsername: string;
     /** Server-provided explanation, when the API sends one. */
     @Input() message: string;
+    @Input() titleOverride: string;
     @Output() closed = new EventEmitter<void>();
 
     constructor(private router: Router, private analytics: AnalyticsService) {
@@ -79,11 +80,12 @@ export class PaywallModalComponent implements OnChanges {
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['visible'] && this.visible) {
-            this.analytics.paywallViewed(this.trigger);
+            this.analytics.paywallViewed(this.trigger); this.analytics.setAttribution(this.trigger);
         }
     }
 
     get title(): string {
+        if (this.titleOverride) return this.titleOverride;
         return this.recipientUsername
             ? 'Continue your conversation with ' + this.recipientUsername
             : 'Continue the conversation';
