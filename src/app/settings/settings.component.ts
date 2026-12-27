@@ -28,6 +28,8 @@ export class SettingsComponent implements OnInit {
     blockedError: string;
     unblockingId: number;
     savingNotifications = false;
+    marketingOptedIn = false;
+    savingMarketing = false;
 
     constructor(
         private authService: AuthService,
@@ -46,6 +48,8 @@ export class SettingsComponent implements OnInit {
             (user) => {
                 this.user = user;
                 this.normalizeEmailSubscription();
+                // Missing field (older API/cache) = off.
+                this.marketingOptedIn = !!user && user.marketingConsentStatus === 'opted_in';
             },
             (error) => {
                 this.showError(error);
@@ -150,6 +154,29 @@ export class SettingsComponent implements OnInit {
             () => {
                 this.savingNotifications = false;
                 this.user.emailSubscription[field] = !value;
+                this.showError('Could not save. Please try again.');
+            }
+        );
+    }
+
+    /** Marketing consent toggle: separate from the alert toggles above. */
+    onToggleMarketing(value: boolean): void {
+        this.marketingOptedIn = value;
+        this.savingMarketing = true;
+        this.userService.updateMarketingConsent(value).subscribe(
+            (body) => {
+                this.savingMarketing = false;
+                const status = (body && body.marketingConsentStatus) ||
+                    (value ? 'opted_in' : 'opted_out');
+                if (this.user) {
+                    this.user.marketingConsentStatus = status;
+                }
+                this.marketingOptedIn = status === 'opted_in';
+                this.showSuccess('Email preferences saved');
+            },
+            () => {
+                this.savingMarketing = false;
+                this.marketingOptedIn = !value;
                 this.showError('Could not save. Please try again.');
             }
         );
