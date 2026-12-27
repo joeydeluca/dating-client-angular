@@ -20,6 +20,7 @@ import {SettingsComponent} from './settings/settings.component';
 import {SupportComponent} from './support/support.component';
 import {AiProfileComponent} from './ai-profile/ai-profile.component';
 import {SchmuckProfileFixComponent} from './schmuck-profile-fix/schmuck-profile-fix.component';
+import {PoorSchmucksComponent} from './poor-schmucks/poor-schmucks.component';
 
 import {AuthGuard} from './guards/auth.guard';
 import {PaidGuard} from './guards/paid.guard';
@@ -53,6 +54,8 @@ const routes: Routes = [
   { path: 'ai-profile', component: AiProfileComponent, canActivate: [AuthGuard]},
   { path: 'profile-fix', component: SchmuckProfileFixComponent},
   { path: 'profile-fix/:slug', component: SchmuckProfileFixComponent},
+  { path: 'poor-schmucks', component: PoorSchmucksComponent},
+  { path: 'poor-schmucks/:slug', component: PoorSchmucksComponent},
   { path: 'settings', component: SettingsComponent, canActivate: [AuthGuard]},
 
   { path: 'testchat', component: TestChatComponent, canActivate: [AuthGuard]},

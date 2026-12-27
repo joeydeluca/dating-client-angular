@@ -1,0 +1,40 @@
+<main class="fix">
+  <p class="brand">POOR SCHMUCKS · BY UGLY SCHMUCKS</p>
+  <h1>{{page.h1}}</h1>
+  <p class="sub">{{page.sub}}</p>
+
+  <section class="card">
+    <label>Budget for two: <strong>${{budget}}</strong></label>
+    <input type="range" min="0" max="50" step="5" [(ngModel)]="budget" aria-label="Budget">
+    <div class="row vibes">
+      <button type="button" [class.on]="vibe==='cozy'" (click)="vibe='cozy'">☕ Cozy</button>
+      <button type="button" [class.on]="vibe==='fun'" (click)="vibe='fun'">🎮 Fun</button>
+      <button type="button" [class.on]="vibe==='outdoors'" (click)="vibe='outdoors'">🌳 Outdoors</button>
+    </div>
+    <div class="row"><button type="button" (click)="run()">Plan my cheap date</button></div>
+    <div *ngIf="planned && plan">
+      <h2>{{plan.name}}</h2>
+      <p>{{plan.steps}}</p>
+      <p><strong>Cost:</strong> {{plan.cost}}</p>
+      <p><strong>Opener:</strong> <em>{{plan.opener}}</em></p>
+      <div class="row">
+        <button type="button" (click)="share()">Share this plan</button>
+        <span *ngIf="copied">Copied!</span>
+        <button type="button" class="ghost" (click)="run()">Another idea</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Still need someone to take?</h2>
+    <p>Ugly Schmucks is dating for real people, not models — personality &gt; looks, and your wallet stays intact. Free to join, one free intro.</p>
+    <a class="cta" routerLink="/" [queryParams]="{utm_source:'poor_schmucks',utm_medium:'funnel',utm_campaign:slug||'home'}" (click)="cta('join')">Join free</a>
+    <p class="fine">Members get AI Profile Fix and unlimited messaging. No fake urgency, cancel anytime, keep access to period end.</p>
+  </section>
+
+  <nav class="seo">
+    <a routerLink="/poor-schmucks">Cheap date ideas</a>
+    <a *ngFor="let s of slugs" [routerLink]="['/poor-schmucks',s]">{{s.split('-').join(' ')}}</a>
+    <a routerLink="/profile-fix">Fix your dating bio free</a>
+  </nav>
+</main>
