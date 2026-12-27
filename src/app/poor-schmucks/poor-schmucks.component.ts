@@ -57,7 +57,7 @@ const FAQS = [
 
 @Component({selector:'poor-schmucks',templateUrl:'./poor-schmucks.component.html',styleUrls:['./poor-schmucks.component.css']})
 export class PoorSchmucksComponent implements OnInit {
-  slug=''; page:any=POOR_PAGES['']; faqs=FAQS;
+  slug=''; page:any=POOR_PAGES['']; faqs=FAQS; allPlans=[].concat(PLANS.cozy,PLANS.fun,PLANS.outdoors);
   budget=20; vibe='cozy'; planned=false; plan:any=null; copied=false; openerCopied=false; spins=0;
   slugs=Object.keys(POOR_PAGES).filter(s=>s);
   samples=[
@@ -86,7 +86,10 @@ export class PoorSchmucksComponent implements OnInit {
       this.title.setTitle(this.page.h1+' | Poor Schmucks');
       this.meta.updateTag({name:'description',content:this.page.sub+' Free instant cheap-date planner by Ugly Schmucks.'});
       const url=this.canonicalUrl();
-      this.meta.updateTag({property:'og:title',content:this.page.h1+' | Poor Schmucks'});this.meta.updateTag({property:'og:description',content:this.page.sub});this.meta.updateTag({property:'og:url',content:url});this.meta.updateTag({property:'og:type',content:'website'});
+      const ogImg='https://poorschmucks.com/assets/img/poor-schmucks-og.jpg';
+      this.meta.updateTag({property:'og:title',content:this.page.h1+' | Poor Schmucks'});this.meta.updateTag({property:'og:description',content:this.page.sub});this.meta.updateTag({property:'og:url',content:url});this.meta.updateTag({property:'og:type',content:'website'});this.meta.updateTag({property:'og:site_name',content:'Poor Schmucks'});this.meta.updateTag({property:'og:image',content:ogImg});
+      this.meta.updateTag({name:'twitter:card',content:'summary_large_image'});this.meta.updateTag({name:'twitter:title',content:this.page.h1+' | Poor Schmucks'});this.meta.updateTag({name:'twitter:description',content:this.page.sub});this.meta.updateTag({name:'twitter:image',content:ogImg});
+      const uglyLd=document.getElementById('ugly-jsonld'); if(uglyLd) uglyLd.remove();
       let link=document.querySelector('link[rel=canonical]') as HTMLLinkElement; if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link);} link.href=url;
       let ld=document.getElementById('poor-jsonld'); if(!ld){ld=document.createElement('script');ld.id='poor-jsonld';(ld as HTMLScriptElement).type='application/ld+json';document.head.appendChild(ld);}
       ld.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[
