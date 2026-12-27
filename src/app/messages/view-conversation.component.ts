@@ -8,6 +8,7 @@ import {SharedService} from '../services/shared.service';
 import {BlockService} from '../services/block.service';
 import {AnalyticsService} from '../services/analytics.service';
 import {Observable} from 'rxjs';
+import {PAYWALL_V2_ENABLED, parsePaywallError, PaywallError} from '../common/paywall';
 
 
 
@@ -25,6 +26,7 @@ export class ViewConversationComponent implements OnInit {
     isSending: boolean;
     isUnreadMessages: boolean;
     showBlockConfirm = false;
+    paywall: PaywallError;
     blockSubmitting = false;
     blockError: string;
 
@@ -89,9 +91,11 @@ export class ViewConversationComponent implements OnInit {
                         }
                         SharedService.showLoader.next(false);
                     },
-                    () => {
-                        this.handleError('Failed to retrieve messages');
+                    (error) => {
                         SharedService.showLoader.next(false);
+                        if (!this.maybeShowPaywall(error)) {
+                            this.handleError('Failed to retrieve messages');
+                        }
                     }
                 );
     }
@@ -114,10 +118,37 @@ export class ViewConversationComponent implements OnInit {
         },
         (error) => {
             SharedService.showLoader.next(false);
-            console.error(error);
-            this.handleError('Failed to send message');
             this.isSending = false;
+            if (!this.maybeShowPaywall(error)) {
+                console.error(error);
+                this.handleError('Failed to send message');
+            }
         });
+    }
+
+    /**
+     * Phase 2: structured paywall error -> contextual modal
+     * ("Continue your conversation with X"). Returns false when the flag
+     * is off or the error is not a paywall, so callers keep the
+     * historical error handling and live behaviour is unchanged.
+     */
+    private maybeShowPaywall(error: any): boolean {
+        if (!PAYWALL_V2_ENABLED) {
+            return false;
+        }
+        const paywall = parsePaywallError(error, 'message_limit');
+        if (!paywall) {
+            return false;
+        }
+        if (!paywall.recipientUsername) {
+            paywall.recipientUsername = this.recipientUsername;
+        }
+        this.paywall = paywall;
+        return true;
+    }
+
+    closePaywall(): void {
+        this.paywall = null;
     }
 
     openBlockConfirm(): void {

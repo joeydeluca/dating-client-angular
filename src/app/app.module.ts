@@ -27,6 +27,7 @@ import {AnalyticsService} from './services/analytics.service';
 import {BlockService} from './services/block.service';
 import {PromptAnswersComponent} from './components/prompt-answers/prompt-answers.component';
 import {VerificationBadgeComponent} from './components/verification-badge/verification-badge.component';
+import {PaywallModalComponent} from './components/paywall-modal/paywall-modal.component';
 import {AngularMyDatePickerModule} from 'angular-mydatepicker';
 import {JoinUploadPhotoComponent} from './join-upload-photo/join-upload-photo.component';
 import {SearchComponent} from './search/search.component';
@@ -100,6 +101,7 @@ import {FrendVerifyPaymentComponent} from './frend-upgrade/verify-payment.compon
     ProfileListComponent,
     PromptAnswersComponent,
     VerificationBadgeComponent,
+    PaywallModalComponent,
 
     RoundPipe,
 

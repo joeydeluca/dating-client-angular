@@ -146,3 +146,4 @@ footer { padding: 1.5rem 0 calc(7.5rem + env(safe-area-inset-bottom)); }
   .press-strip a { height: 60px; min-width: 60px; }
   .press-strip img { height: 60px; max-width: 100%; }
 }
+.price-terms { color: #444; font-size: 0.85rem; margin-bottom: 1rem; }

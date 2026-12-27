@@ -8,6 +8,7 @@ import {RecipientProfile} from '../models/RecipientProfile';
 import {Message} from '../models/Message';
 import {Favorites} from '../models/Favorites';
 import {ProfileEvent} from '../models/ProfileEvent';
+import {parsePaywallError} from '../common/paywall';
 
 @Injectable()
 export class RecipientProfileService {
@@ -111,6 +112,13 @@ export class RecipientProfileService {
   }
 
   private handleError(res: any) {
+    // Structured paywall errors (free messaging limit) reach the caller
+    // intact so it can show the contextual paywall; everything else keeps
+    // the historical string-message behaviour.
+    const paywall = parsePaywallError(res);
+    if (paywall) {
+      return throwError(paywall);
+    }
     let error = res.error;
     const errMsg = (error && error.message) ? error.message :
       error.status ? `${error.status} - ${error.statusText}` : 'Server error';

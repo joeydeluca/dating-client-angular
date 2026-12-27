@@ -42,6 +42,25 @@ export class AnalyticsService {
         this.track('pricing_view', {});
     }
 
+    /**
+     * Phase 2 paywall shown; `trigger` is a fixed label from
+     * common/paywall.ts (message_limit, upgrade_page, ...), never user input.
+     */
+    paywallViewed(trigger: string): void {
+        this.track('paywall_viewed', {trigger: trigger || 'upgrade_page'});
+    }
+
+    /** Phase 2 checkout started from a paywall surface, by trigger. */
+    checkoutStarted(trigger: string, product?: ProductPrice): void {
+        const params: {[key: string]: any} = {trigger: trigger || 'upgrade_page'};
+        if (product) {
+            params['currency'] = product.currency;
+            params['value'] = product.price;
+            params['plan_months'] = product.durationMonths;
+        }
+        this.track('checkout_started', params);
+    }
+
     joinStart(): void {
         this.track('join_start', {});
     }
