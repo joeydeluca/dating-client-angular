@@ -59,6 +59,7 @@ function page(slug) {
     `<p>Still need someone to take? <a href="https://www.uglyschmucks.com/?utm_source=poor_schmucks&amp;utm_medium=funnel&amp;utm_campaign=${slug||'home'}">Join free at Ugly Schmucks</a> — dating for real people, not models. Personality over looks.</p>` +
     `<nav>${links}</nav><footer>Poor Schmucks · <a href="https://www.uglyschmucks.com/support">Support / contact</a> · <a href="https://www.uglyschmucks.com/">Ugly Schmucks</a></footer></main>`;
   let html = shell
+    .replace(/<link rel="canonical"[^>]*>\s*/g, '')
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(p.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(p.desc)}">`)
     .replace(/<meta name="keywords"[^>]*>\s*/, '')
