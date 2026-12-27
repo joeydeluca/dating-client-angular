@@ -26,6 +26,7 @@ import {PaymentService} from './services/payment.service';
 import {AiProfileService} from './services/ai-profile.service';
 import {AiProfileComponent} from './ai-profile/ai-profile.component';
 import {SchmuckProfileFixComponent} from './schmuck-profile-fix/schmuck-profile-fix.component';
+import {PoorSchmucksComponent} from './poor-schmucks/poor-schmucks.component';
 import {AiTeaserComponent} from './components/ai-teaser/ai-teaser.component';
 import {AnalyticsService} from './services/analytics.service';
 import {BlockService} from './services/block.service';
@@ -94,6 +95,7 @@ import { DocComponent } from './doc/doc.component';
     UpgradeComponent,
     AiProfileComponent,
     SchmuckProfileFixComponent,
+    PoorSchmucksComponent,
     AiTeaserComponent,
     VerifyPaymentComponent,
     SettingsComponent,
