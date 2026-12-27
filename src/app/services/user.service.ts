@@ -153,9 +153,11 @@ export class UserService {
   }
 
   private handleError(error: any) {
-    error = error.error;
-    const errMsg = (error && error?.message) ? error.message :
-      (error && error?.status) ? `${error.status} - ${error.statusText}` : 'Server error';
+    const body = error && error.error;
+    const errMsg = (typeof body === 'string' && body.trim()) ? body :
+      (body && body.message) ? body.message :
+      (error && error.message) ? error.message :
+      (error && error.status) ? `${error.status} - ${error.statusText}` : 'Server error';
     return throwError(errMsg);
   }
 
