@@ -63,6 +63,7 @@ export class AnalyticsService {
         this.track('checkout_started', params);
     }
 
+    schmuckFix(event:string,params:any={}):void{this.track(event,params);}
     aiProfileViewed(): void { this.track('ai_profile_viewed', {}); }
     aiProfileGenerated(kind:string): void { this.track('ai_profile_generated', {kind}); }
     aiProfilePaywall(source?:string): void { this.track('ai_profile_paywall', {trigger:'ai_profile', source:source||'ai_profile_page'}); }

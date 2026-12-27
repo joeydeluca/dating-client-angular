@@ -1,0 +1,57 @@
+<main class="fix">
+  <p class="brand">💘 SCHMUCK PROFILE FIX</p>
+  <h1>{{page.h1}}</h1>
+  <p class="sub">{{page.sub}}</p>
+
+  <section class="card">
+    <label for="bio">Paste your current bio / prompt answer</label>
+    <textarea id="bio" [(ngModel)]="text" rows="4" maxlength="1200"
+      placeholder="e.g. I like travel and good vibes. Just ask."></textarea>
+    <div class="row">
+      <div class="score"><strong>{{score}}</strong><span>/100</span></div>
+      <button type="button" (click)="run()">Roast my profile 🔥</button>
+    </div>
+    <p class="roast" *ngIf="roasted">{{roast}}</p>
+    <div class="teaser" *ngIf="roasted">
+      <p><strong>Sample fix:</strong> {{page.fix}}</p>
+      <p class="blur">Your full rewrite: 3 bio options, 3 prompt answers, photo-order tips and 3 openers, tuned to what you pasted…</p>
+    </div>
+  </section>
+
+  <section class="card offer">
+    <h2>Unlock the full fix — ${{price}} one-off</h2>
+    <ul>
+      <li>3 rewritten bios (funny / warm / bold)</li>
+      <li>3 Hinge/Bumble prompt answers with hooks</li>
+      <li>Photo-order tips + 3 first-message openers</li>
+      <li>No subscription. Or get it included with Ugly Schmucks membership.</li>
+    </ul>
+    <!-- PayPal one-off: gated OFF until Joey approves IPN product + fulfilment.
+         Enabling = set schmuckFixCheckoutEnabled:true in both environments
+         AND wire item_number/custom verification server-side first. -->
+    <form *ngIf="checkoutEnabled" action="https://www.paypal.com/cgi-bin/webscr" method="post" (submit)="cta('paypal')">
+      <input type="hidden" name="cmd" value="_xclick">
+      <input type="hidden" name="business" value="joeydeluca@hotmail.com">
+      <input type="hidden" name="item_name" value="Schmuck Profile Fix">
+      <input type="hidden" name="item_number" value="schmuck-profile-fix">
+      <input type="hidden" name="amount" [value]="price">
+      <input type="hidden" name="currency_code" value="USD">
+      <button type="submit">Pay ${{price}} with PayPal</button>
+    </form>
+    <p *ngIf="!checkoutEnabled" class="soon">Checkout opening soon — grab the free sample now:</p>
+    <a class="cta" routerLink="/" [queryParams]="{utm_source:'schmuck_fix',utm_medium:'seo',utm_campaign:slug||'home'}"
+       (click)="cta('join_free')">Join Ugly Schmucks free → free AI sample</a>
+  </section>
+
+  <section class="card">
+    <h2>Before / after</h2>
+    <p class="before">{{page.example}}</p>
+    <p class="after">{{page.fix}}</p>
+  </section>
+
+  <nav class="seo">
+    <a routerLink="/profile-fix">Dating bio generator</a>
+    <a *ngFor="let s of slugs" [routerLink]="['/profile-fix',s]">{{s.replace('-',' ')}}</a>
+  </nav>
+  <p class="fine">AI-generated suggestions — edit them to sound like you. Personality &gt; looks.</p>
+</main>
