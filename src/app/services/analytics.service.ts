@@ -61,6 +61,9 @@ export class AnalyticsService {
         this.track('checkout_started', params);
     }
 
+    aiProfileViewed(): void { this.track('ai_profile_viewed', {}); }
+    aiProfileGenerated(kind:string): void { this.track('ai_profile_generated', {kind}); }
+    aiProfilePaywall(): void { this.track('ai_profile_paywall', {trigger:'ai_profile'}); this.track('paywall_viewed',{trigger:'ai_profile'}); }
     emailOptInPromptViewed(): void { this.track('email_optin_prompt_viewed', {source: 'popup'}); }
     emailOptInAccepted(source: string): void { this.track('email_optin_accepted', {source}); }
     emailOptInDeclined(): void { this.track('email_optin_declined', {source: 'popup'}); }

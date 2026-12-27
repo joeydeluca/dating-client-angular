@@ -1,0 +1,14 @@
+<div class="wrap" *ngIf="enabledFlag">
+ <h1>AI Profile Fix ✨</h1>
+ <p>Funny, honest bio + prompt rewrite. Free teaser, full version with membership.</p>
+ <textarea [(ngModel)]="text" rows="6" maxlength="4000" placeholder="Paste your current bio…"></textarea>
+ <button (click)="rewrite()" [disabled]="loading||text.length<10">Fix my profile</button>
+ <div *ngIf="preview" class="teaser"><p>{{preview}}</p><p class="blur">The rest of your shiny new bio is hiding here…</p><a routerLink="/upgrade">Upgrade to unlock</a></div>
+ <pre *ngIf="result">{{result}}</pre>
+ <h2>First-message help (paid)</h2>
+ <textarea [(ngModel)]="recipient" rows="4" maxlength="4000" placeholder="Paste their profile text…"></textarea>
+ <button (click)="first()" [disabled]="loading||recipient.length<10">Suggest openers</button>
+ <pre *ngIf="messages">{{messages}}</pre>
+ <p class="err" *ngIf="error">{{error}}</p>
+</div>
+<div class="wrap" *ngIf="!enabledFlag"><h1>AI Profile Fix</h1><p>Coming soon.</p></div>
