@@ -1,17 +1,22 @@
 <main class="fix">
-  <p class="brand">💘 SCHMUCK PROFILE FIX</p>
-  <h1>{{page.h1}}</h1>
-  <p class="sub">{{page.sub}}</p>
+  <header class="hero">
+    <p class="brand">💘 SCHMUCK PROFILE FIX</p>
+    <span class="sticker">Free score + roast</span><span class="sticker alt">No subscription</span>
+    <h1>{{page.h1}}</h1>
+    <p class="sub">{{page.sub}}</p>
+    <p class="proof">Built for regular-looking people. Personality &gt; looks, always.</p>
+  </header>
 
-  <section class="card">
-    <label for="bio">Paste your current bio / prompt answer</label>
+  <section class="card tool">
+    <label for="bio"><strong>Paste your current bio / prompt answer</strong></label>
     <textarea id="bio" [(ngModel)]="text" rows="4" maxlength="1200"
       placeholder="e.g. I like travel and good vibes. Just ask."></textarea>
     <div class="row">
-      <div class="score"><strong>{{score}}</strong><span>/100</span></div>
+      <div class="gauge"><strong>{{score}}</strong><span>/100<br>profile score</span></div>
+      <div class="bar"><i [style.width.%]="score"></i></div>
       <button type="button" (click)="run()">Roast my profile 🔥</button>
     </div>
-    <p class="roast" *ngIf="roasted">{{roast}}</p>
+    <p class="roast" *ngIf="roasted">🔥 {{roast}}</p>
     <div class="teaser" *ngIf="roasted">
       <p><strong>Sample fix:</strong> {{page.fix}}</p>
       <p class="blur">Your full rewrite: 3 bio options, 3 prompt answers, photo-order tips and 3 openers, tuned to what you pasted…</p>
@@ -20,38 +25,72 @@
 
   <section class="card offer">
     <h2>Unlock the full fix — ${{price}} one-off</h2>
-    <ul>
-      <li>3 rewritten bios (funny / warm / bold)</li>
-      <li>3 Hinge/Bumble prompt answers with hooks</li>
-      <li>Photo-order tips + 3 first-message openers</li>
-      <li>No subscription. Or get it included with Ugly Schmucks membership.</li>
+    <ul class="ticks">
+      <li>✅ 3 rewritten bios (funny / warm / bold)</li>
+      <li>✅ 3 Hinge/Bumble prompt answers with hooks</li>
+      <li>✅ Photo-order tips + 3 first-message openers</li>
+      <li>✅ Yours in about a minute. No subscription.</li>
     </ul>
-    <!-- PayPal one-off: gated OFF until Joey approves IPN product + fulfilment.
-         Enabling = set schmuckFixCheckoutEnabled:true in both environments
-         AND wire item_number/custom verification server-side first. -->
-    <form *ngIf="checkoutEnabled" action="https://www.paypal.com/cgi-bin/webscr" method="post" (submit)="cta('paypal')">
-      <input type="hidden" name="cmd" value="_xclick">
-      <input type="hidden" name="business" value="joeydeluca@hotmail.com">
-      <input type="hidden" name="item_name" value="Schmuck Profile Fix">
-      <input type="hidden" name="item_number" value="schmuck-profile-fix">
-      <input type="hidden" name="amount" [value]="price">
-      <input type="hidden" name="currency_code" value="USD">
-      <button type="submit">Pay ${{price}} with PayPal</button>
-    </form>
-    <p *ngIf="!checkoutEnabled" class="soon">Checkout opening soon — grab the free sample now:</p>
+    <button *ngIf="checkoutEnabled" type="button" class="pay" (click)="pay()" [disabled]="paying">{{paying?'Opening PayPal…':'Pay $'+price+' with PayPal'}}</button>
+    <p *ngIf="payError" class="soon">{{payError}}</p>
+    <p *ngIf="orderStatus==='pending'" class="soon">Waiting for PayPal to confirm… keep this page open.</p>
+    <p *ngIf="orderStatus==='paid'" class="soon">Payment confirmed ✅ Writing your full fix…</p>
+    <p *ngIf="orderStatus==='refunded'" class="soon">This order was refunded.</p>
+    <div *ngIf="result" class="result">
+      <h3>Your full fix 🎉</h3>
+      <p><strong>Bios:</strong></p><p *ngFor="let b of result.bios">{{b}}</p>
+      <p><strong>Prompt answers:</strong></p><p *ngFor="let b of result.prompts">{{b}}</p>
+      <p><strong>Photo tips:</strong></p><p *ngFor="let b of result.photoTips">{{b}}</p>
+      <p><strong>Openers:</strong></p><p *ngFor="let b of result.openers">{{b}}</p>
+      <p class="fine">Bookmark this page — your fix lives at this link.</p>
+    </div>
+    <p *ngIf="orderStatus==='fulfilled' && !result">{{resultRaw}}</p>
+    <p class="or">— or —</p>
     <a class="cta" routerLink="/" [queryParams]="{utm_source:'schmuck_fix',utm_medium:'seo',utm_campaign:slug||'home'}"
        (click)="cta('join_free')">Join Ugly Schmucks free → free AI sample</a>
+    <p class="fine">Full AI Profile Fix is included with membership.</p>
   </section>
 
   <section class="card">
     <h2>Before / after</h2>
-    <p class="before">{{page.example}}</p>
-    <p class="after">{{page.fix}}</p>
+    <p class="before">❌ {{page.example}}</p>
+    <p class="after">✅ {{page.fix}}</p>
+    <h3>What makes a dating bio actually work?</h3>
+    <ul>
+      <li><strong>Specifics beat adjectives.</strong> “Taco critic” &gt; “funny”. One real detail gives them something to reply to.</li>
+      <li><strong>End with a hook.</strong> A question they can answer in five seconds doubles your odds of a first message.</li>
+      <li><strong>Own the obvious.</strong> Bald, short, dad, over 40 — joke about it first and it stops being a filter.</li>
+      <li><strong>Kill the clichés.</strong> “Just ask”, “good vibes”, “fluent in sarcasm” and “partner in crime” say nothing.</li>
+    </ul>
   </section>
 
-  <nav class="seo">
+  <section class="card">
+    <h2>Real people, real profiles</h2>
+    <div class="samples">
+      <figure><img src="assets/img/sample-profiles/sample-1.jpg" alt="Sample dating profile photo, average-looking man smiling" width="160" height="160" loading="lazy"><figcaption>“Part-time taco critic…”</figcaption></figure>
+      <figure><img src="assets/img/sample-profiles/sample-2.jpg" alt="Sample dating profile photo, average-looking woman laughing" width="160" height="160" loading="lazy"><figcaption>“Bookstore, coffee, home by nine…”</figcaption></figure>
+      <figure><img src="assets/img/sample-profiles/sample-3.jpg" alt="Sample dating profile photo, bald man grinning" width="160" height="160" loading="lazy"><figcaption>“Aerodynamic and unbothered…”</figcaption></figure>
+      <figure><img src="assets/img/sample-profiles/sample-4.jpg" alt="Sample dating profile photo, dad with pancakes" width="160" height="160" loading="lazy"><figcaption>“Dad of two tiny bosses…”</figcaption></figure>
+    </div>
+    <p class="fine">Sample profiles with AI-generated photos — not real members.</p>
+  </section>
+
+  <section class="card faq">
+    <h2>Frequently asked questions</h2>
+    <h3>Is the dating bio score free?</h3>
+    <p>Yes. Paste your bio and get a score out of 100, a roast, and a sample rewrite free. The full fix — 3 bios, 3 prompt answers, photo tips and 3 openers — is ${{price}} one-off, or included with Ugly Schmucks membership.</p>
+    <h3>Does it work for Tinder, Bumble and Hinge?</h3>
+    <p>Yes. Bios are written for Tinder/Bumble length, and prompt answers are tuned for Hinge-style prompts with a reply hook.</p>
+    <h3>Is it a subscription?</h3>
+    <p>No. The full fix is a one-time ${{price}} PayPal payment. No recurring charges, ever.</p>
+    <h3>How fast do I get my rewrite?</h3>
+    <p>About a minute after PayPal confirms. Your fix appears on this page — bookmark the link to keep it.</p>
+  </section>
+
+  <nav class="seo" aria-label="More profile help">
     <a routerLink="/profile-fix">Dating bio generator</a>
     <a *ngFor="let s of slugs" [routerLink]="['/profile-fix',s]">{{s.replace('-',' ')}}</a>
+    <a href="https://poorschmucks.com/?utm_source=schmuck_fix&utm_medium=funnel&utm_campaign=cheap_dates">Cheap date ideas</a>
   </nav>
   <p class="fine">AI-generated suggestions — edit them to sound like you. Personality &gt; looks.</p>
 </main>

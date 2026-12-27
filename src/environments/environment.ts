@@ -10,6 +10,6 @@ export const environment = {
   // approves AND the API serves the proposed prices (see common/paywall.ts).
   paywallV2Enabled: true,
   aiProfileEnabled: true,
-  schmuckFixCheckoutEnabled: false
+  schmuckFixCheckoutEnabled: true
   //apiUrl: 'http://localhost:8080/api'
 };
