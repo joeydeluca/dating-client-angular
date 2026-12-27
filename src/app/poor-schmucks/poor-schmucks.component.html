@@ -50,6 +50,11 @@
   </section>
 
   <section class="content">
+    <h2>12 cheap date plans, with real costs</h2>
+    <ul class="tips"><li *ngFor="let p of allPlans"><strong>{{p.emoji}} {{p.name}}</strong> — {{p.cost}} for two, about {{p.mins}} minutes. {{p.steps[0]}}; {{p.steps[1]}}.</li></ul>
+  </section>
+
+  <section class="content">
     <h2>How it could go</h2>
     <p class="fine">Illustrative examples — the kind of date these plans are built for, not real member testimonials.</p>
     <div class="examples"><blockquote *ngFor="let e of examples">{{e.text}}</blockquote></div>
@@ -59,7 +64,7 @@
     <h2>Still need someone to take?</h2>
     <p>That's the other half of the problem. Ugly Schmucks is dating for real people, not models — personality &gt; looks, and nobody there expects a steakhouse. Free to join, one free intro to make it count.</p>
     <div class="samples">
-      <figure *ngFor="let s of samples"><img [src]="s.photo" [alt]="'Sample profile photo (AI-generated): '+s.name" loading="lazy">
+      <figure *ngFor="let s of samples"><img [src]="s.photo" [alt]="'Sample profile photo (AI-generated): '+s.name" loading="lazy" width="600" height="600">
         <figcaption><strong>{{s.name}}, {{s.age}}</strong> · {{s.city}}<br>{{s.tag}}</figcaption></figure>
     </div>
     <p class="fine">Sample profiles with AI-generated photos — not real members.</p>
@@ -76,5 +81,5 @@
     <a [href]="homeLink">Cheap date ideas</a>
     <a *ngFor="let s of slugs" [href]="slugLink(s)">{{slugTitle(s)}}</a>
   </nav>
-  <footer class="foot">Poor Schmucks · a free toy by <a href="https://www.uglyschmucks.com/?utm_source=poor_schmucks&utm_medium=footer">Ugly Schmucks</a> · Personality &gt; looks. Wallet intact.</footer>
+  <footer class="foot">Poor Schmucks · a free toy by <a href="https://www.uglyschmucks.com/?utm_source=poor_schmucks&utm_medium=footer">Ugly Schmucks</a> · Personality &gt; looks. Wallet intact. · <a href="https://www.uglyschmucks.com/support">Support / contact</a></footer>
 </main>
