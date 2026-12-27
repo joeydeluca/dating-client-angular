@@ -2,14 +2,16 @@ import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {Title, Meta} from '@angular/platform-browser';
 import {AnalyticsService} from '../services/analytics.service';
+import {HttpClient} from '@angular/common/http';
 import {environment} from '../../environments/environment';
 
 /**
  * Schmuck Profile Fix — public SEO funnel (MVP, 2026-12-27).
  * Free client-side score/roast; full AI rewrite reuses the existing
  * authenticated AI Profile backend (free teaser after join, full for paid).
- * One-off PayPal checkout is flag-gated OFF until Joey approves an IPN
- * product/fulfilment path — do not enable without that (protects live IPN).
+ * One-off PayPal checkout (Joey approved 2026-12-27): server creates an
+ * order token, PayPal _xclick with custom=pf_<token>, IPN fulfils the
+ * order in isolation — never touches subscription paid state.
  */
 export const PROFILE_FIX_PAGES: any = {
   '': {h1:'Your dating profile, but funnier.', kw:'dating bio generator',
@@ -44,7 +46,8 @@ export class SchmuckProfileFixComponent implements OnInit {
   checkoutEnabled=(environment as any).schmuckFixCheckoutEnabled===true;
   price='9.99';
   slugs=Object.keys(PROFILE_FIX_PAGES).filter(s=>s);
-  constructor(private route:ActivatedRoute, private title:Title, private meta:Meta, private analytics:AnalyticsService){}
+  paying=false; payError=''; orderStatus=''; result:any=null; resultRaw='';
+  constructor(private route:ActivatedRoute, private title:Title, private meta:Meta, private analytics:AnalyticsService, private http:HttpClient){}
   ngOnInit(){
     this.route.paramMap.subscribe(p=>{
       this.slug=p.get('slug')||''; this.page=PROFILE_FIX_PAGES[this.slug]||PROFILE_FIX_PAGES[''];
@@ -52,8 +55,20 @@ export class SchmuckProfileFixComponent implements OnInit {
       this.meta.updateTag({name:'description',content:this.page.sub+' Free score + roast. Full AI rewrite $'+this.price+' one-off or free sample with Ugly Schmucks membership.'});
       const url='https://www.uglyschmucks.com/profile-fix'+(this.slug?'/'+this.slug:'');
       this.meta.updateTag({property:'og:title',content:this.page.h1});this.meta.updateTag({property:'og:description',content:this.page.sub});this.meta.updateTag({property:'og:url',content:url});
+      this.meta.updateTag({property:'og:type',content:'website'});
+      this.meta.updateTag({name:'twitter:card',content:'summary_large_image'});
+      let ld=document.getElementById('pf-jsonld'); if(!ld){ld=document.createElement('script');ld.id='pf-jsonld';(ld as any).type='application/ld+json';document.head.appendChild(ld);}
+      ld.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[
+        {'@type':'WebApplication',name:'Schmuck Profile Fix',url:url,applicationCategory:'LifestyleApplication',offers:{'@type':'Offer',price:this.price,priceCurrency:'USD'}},
+        {'@type':'FAQPage',mainEntity:[
+          {'@type':'Question',name:'Is the dating bio score free?',acceptedAnswer:{'@type':'Answer',text:'Yes. Paste your bio for a free score, roast and sample rewrite. The full fix is $'+this.price+' one-off or included with membership.'}},
+          {'@type':'Question',name:'Does it work for Tinder, Bumble and Hinge?',acceptedAnswer:{'@type':'Answer',text:'Yes, bios for Tinder/Bumble and prompt answers tuned for Hinge.'}},
+          {'@type':'Question',name:'Is it a subscription?',acceptedAnswer:{'@type':'Answer',text:'No, one-time PayPal payment, no recurring charges.'}}]}]});
       let link=document.querySelector('link[rel=canonical]') as HTMLLinkElement; if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link);} link.href=url;
       this.analytics.schmuckFix('schmuck_fix_viewed',{slug:this.slug||'home'});
+      const q=new URLSearchParams(window.location.search);
+      const token=q.get('order')||localStorage.getItem('pf_order')||'';
+      if(token) this.pollOrder(token,0);
     });
   }
   get score():number{
@@ -75,4 +90,36 @@ export class SchmuckProfileFixComponent implements OnInit {
   }
   run(){ this.roasted=true; this.analytics.schmuckFix('schmuck_fix_roasted',{slug:this.slug||'home',score:this.score}); }
   cta(kind:string){ this.analytics.schmuckFix('schmuck_fix_cta',{slug:this.slug||'home',kind}); }
+  pay(){
+    if(this.paying) return;
+    if(!this.text || this.text.trim().length<10){ this.payError='Paste your bio above first — that\'s what we rewrite.'; return; }
+    this.paying=true; this.payError=''; this.cta('paypal');
+    this.analytics.schmuckFix('begin_checkout',{currency:'USD',value:9.99,items:[{item_id:'schmuck-profile-fix',item_name:'Schmuck Profile Fix',price:9.99,quantity:1}]});
+    this.http.post<any>(environment.apiUrl+'/profile-fix/orders',{text:this.text}).subscribe(o=>{
+      try{localStorage.setItem('pf_order',o.token);}catch(e){}
+      const ret='https://www.uglyschmucks.com/profile-fix'+(this.slug?'/'+this.slug:'')+'?order='+o.token;
+      const f=document.createElement('form'); f.method='post'; f.action='https://www.paypal.com/cgi-bin/webscr';
+      const fields:any={cmd:'_xclick',business:'joeydeluca@hotmail.com',item_name:'Schmuck Profile Fix',
+        item_number:'schmuck-profile-fix',amount:this.price,currency_code:'USD',custom:o.custom,
+        notify_url:'https://d2vsxmtba5ou2b.cloudfront.net/api/payment/ipn',return:ret,cancel_return:ret,no_shipping:'1'};
+      Object.keys(fields).forEach(k=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=fields[k];f.appendChild(i);});
+      document.body.appendChild(f); f.submit();
+    },err=>{ this.paying=false; this.payError=(err&&err.error&&err.error.error)||'Checkout hiccup — try again in a minute.'; });
+  }
+  pollOrder(token:string,tries:number){
+    this.http.get<any>(environment.apiUrl+'/profile-fix/orders/'+token).subscribe(o=>{
+      this.orderStatus=o.status;
+      if(o.status==='fulfilled'){
+        this.resultRaw=o.result||'';
+        try{this.result=JSON.parse(o.result);}catch(e){this.result=null;}
+        if(!localStorage.getItem('pf_purchased_'+token)){
+          try{localStorage.setItem('pf_purchased_'+token,'1');}catch(e){}
+          this.analytics.schmuckFix('purchase',{transaction_id:token,currency:'USD',value:9.99,items:[{item_id:'schmuck-profile-fix',item_name:'Schmuck Profile Fix',price:9.99,quantity:1}]});
+        }
+        this.cta('fulfilled');
+      } else if((o.status==='pending'||o.status==='paid') && tries<40){
+        setTimeout(()=>this.pollOrder(token,tries+1),3000);
+      }
+    },()=>{ if(tries<10) setTimeout(()=>this.pollOrder(token,tries+1),3000); });
+  }
 }
