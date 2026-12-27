@@ -61,6 +61,10 @@ export class AnalyticsService {
         this.track('checkout_started', params);
     }
 
+    emailOptInPromptViewed(): void { this.track('email_optin_prompt_viewed', {source: 'popup'}); }
+    emailOptInAccepted(source: string): void { this.track('email_optin_accepted', {source}); }
+    emailOptInDeclined(): void { this.track('email_optin_declined', {source: 'popup'}); }
+
     joinStart(): void {
         this.track('join_start', {});
     }
