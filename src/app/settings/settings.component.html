@@ -128,6 +128,30 @@
             </div>
         </div>
     </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">Optional testimonial</div>
+                <div class="card-body">
+                    <p class="text-muted small">If Ugly Schmucks helped you, you can submit a short note. Nothing is published unless you consent and the owner approves it.</p>
+                    <div class="form-group">
+                        <label for="testimonial-name">Name to show</label>
+                        <input id="testimonial-name" class="form-control" [(ngModel)]="testimonialName" maxlength="40">
+                    </div>
+                    <div class="form-group">
+                        <label for="testimonial-body">Your note</label>
+                        <textarea id="testimonial-body" class="form-control" rows="3" [(ngModel)]="testimonialBody" maxlength="500"></textarea>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="testimonial-consent" [(ngModel)]="testimonialConsent">
+                        <label class="form-check-label" for="testimonial-consent">I consent to this note being published on Ugly Schmucks if approved.</label>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="testimonialSubmitting" (click)="submitTestimonial()">Submit for review</button>
+                    <p class="text-muted small mt-2" *ngIf="testimonialMessage">{{testimonialMessage}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="text-right"><button (click)="logout()" class="btn btn-secondary">Logout</button></div>
   </div>
 </div>

@@ -157,6 +157,8 @@ footer { padding: 1.5rem 0 calc(7.5rem + env(safe-area-inset-bottom)); }
   .press-strip img { height: 60px; max-width: 100%; }
 }
 .price-terms { color: #444; font-size: 0.85rem; margin-bottom: 1rem; }
+.join-error { color: #8b1038; font-size: 0.9rem; margin-top: 0.75rem; }
+.join-error a { font-weight: 700; }
 
 .optin-backdrop{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
 .optin-modal{background:#fff;border-radius:1rem;padding:1.75rem;max-width:380px;width:100%;text-align:center;box-shadow:0 1rem 3rem rgba(0,0,0,.3)}

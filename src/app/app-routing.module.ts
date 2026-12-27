@@ -21,6 +21,8 @@ import {SupportComponent} from './support/support.component';
 import {AiProfileComponent} from './ai-profile/ai-profile.component';
 import {SchmuckProfileFixComponent} from './schmuck-profile-fix/schmuck-profile-fix.component';
 import {PoorSchmucksComponent} from './poor-schmucks/poor-schmucks.component';
+import {NotFoundComponent} from './not-found/not-found.component';
+import {AdminModerationComponent} from './admin-moderation/admin-moderation.component';
 
 import {AuthGuard} from './guards/auth.guard';
 import {PaidGuard} from './guards/paid.guard';
@@ -72,6 +74,9 @@ const routes: Routes = [
   { path: 'settings', component: SettingsComponent, canActivate: [AuthGuard]},
 
   { path: 'testchat', component: TestChatComponent, canActivate: [AuthGuard]},
+  { path: 'admin/moderation', component: AdminModerationComponent},
+  { path: '404', component: NotFoundComponent},
+  { path: '**', component: NotFoundComponent},
 
 ];
 

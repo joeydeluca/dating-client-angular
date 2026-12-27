@@ -1,14 +1,50 @@
 // CloudFront Function (viewer-request) for distribution E3SP3XCFM7I566.
-// Attach once UI-account (510473972944) CLI/browser access is available:
-//  - www.poorschmucks.com -> 301 https://poorschmucks.com<uri>
-//  - poorschmucks.com/    -> rewrite to /poor-home (prerendered poor home)
-//  - poorschmucks.com/<slug> served as-is (prerendered objects exist)
+// Poor Schmucks host rewrites stay in place. Unknown Ugly Schmucks URLs
+// return 404 instead of the homepage shell. Known SPA routes still pass
+// through so deep links keep working.
 function handler(event) {
-  var req = event.request, host = req.headers.host.value;
+  var req = event.request, host = req.headers.host.value, uri = req.uri || '/';
   if (host === 'www.poorschmucks.com') {
     return {statusCode:301, statusDescription:'Moved Permanently',
-      headers:{location:{value:'https://poorschmucks.com' + req.uri}}};
+      headers:{location:{value:'https://poorschmucks.com' + uri}}};
   }
-  if (host === 'poorschmucks.com' && req.uri === '/') req.uri = '/poor-home';
-  return req;
+  if (host === 'poorschmucks.com') {
+    if (uri === '/') req.uri = '/poor-home';
+    return req;
+  }
+
+  if (allowed(uri)) return req;
+  return {
+    statusCode: 404,
+    statusDescription: 'Not Found',
+    headers: {
+      'content-type': { value: 'text/html; charset=utf-8' },
+      'cache-control': { value: 'no-cache' }
+    },
+    body: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page not found | Ugly Schmucks</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://www.uglyschmucks.com/404"></head><body><h1>Page not found</h1><p>That URL is not a page on Ugly Schmucks.</p><p><a href="https://www.uglyschmucks.com/">Go to the homepage</a></p></body></html>'
+  };
+}
+
+function allowed(uri) {
+  if (uri === '/' || uri === '/index.html' || uri === '/404.html' || uri === '/404') return true;
+  if (uri.indexOf('/assets/') === 0) return true;
+  if (/\.(js|css|map|ico|png|jpg|jpeg|gif|svg|webp|xml|txt|json|woff|woff2|ttf)$/i.test(uri)) return true;
+  var exact = {
+    '/login':1,'/doc':1,'/forgot-password':1,'/password-reset':1,'/support':1,
+    '/join-completion':1,'/join-upload-photo':1,'/search':1,'/update-profile':1,
+    '/messages':1,'/favorites':1,'/flirts':1,'/profile-views':1,'/upgrade':1,
+    '/verify-payment':1,'/ai-profile':1,'/settings':1,'/testchat':1,
+    '/profile-fix':1,'/poor-schmucks':1,'/poor-home':1,'/admin/moderation':1,
+    '/under-20':1,'/first-date-on-a-budget':1,'/dating-when-broke':1,'/free-date-ideas':1
+  };
+  if (exact[uri]) return true;
+  if (uri.indexOf('/view-profile/') === 0) return true;
+  if (uri.indexOf('/messages/') === 0) return true;
+  if (uri.indexOf('/poor-schmucks/') === 0) return true;
+  var fix = {
+    '/profile-fix/bald-men':1,'/profile-fix/short-guys':1,'/profile-fix/single-dads':1,
+    '/profile-fix/over-40':1,'/profile-fix/introverts':1,'/profile-fix/hinge-prompts':1,
+    '/profile-fix/roast-my-profile':1
+  };
+  return !!fix[uri];
 }

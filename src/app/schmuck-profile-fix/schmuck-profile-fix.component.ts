@@ -2,6 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {Title, Meta} from '@angular/platform-browser';
 import {AnalyticsService} from '../services/analytics.service';
+import {Router} from '@angular/router';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../environments/environment';
 
@@ -48,10 +49,12 @@ export class SchmuckProfileFixComponent implements OnInit {
   slugs=Object.keys(PROFILE_FIX_PAGES).filter(s=>s);
   paying=false; payError=''; orderStatus=''; result:any=null; resultRaw='';
   sample=''; sampleLoading=false; sampleError=''; sampleSource='';
-  constructor(private route:ActivatedRoute, private title:Title, private meta:Meta, private analytics:AnalyticsService, private http:HttpClient){}
+  constructor(private route:ActivatedRoute, private title:Title, private meta:Meta, private analytics:AnalyticsService, private http:HttpClient, private router:Router){}
   ngOnInit(){
     this.route.paramMap.subscribe(p=>{
-      this.slug=p.get('slug')||''; this.page=PROFILE_FIX_PAGES[this.slug]||PROFILE_FIX_PAGES[''];
+      this.slug=p.get('slug')||'';
+      if(this.slug && !PROFILE_FIX_PAGES[this.slug]){ this.router.navigate(['/404']); return; }
+      this.page=PROFILE_FIX_PAGES[this.slug]||PROFILE_FIX_PAGES[''];
       this.title.setTitle(this.page.h1+' | Schmuck Profile Fix');
       this.meta.updateTag({name:'description',content:this.page.sub+' Free score + roast. Full AI rewrite $'+this.price+' one-off or free sample with Ugly Schmucks membership.'});
       const url='https://www.uglyschmucks.com/profile-fix'+(this.slug?'/'+this.slug:'');

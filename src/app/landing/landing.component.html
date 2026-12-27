@@ -10,7 +10,7 @@
         <p class="lead">Ugly Schmucks is the dating site for people who'd rather be judged on personality than looks. Join free, search singles, and only pay when you're ready to message.</p>
         <ul class="hero-points">
           <li>Free to join &amp; search</li>
-          <li>Paid plans from $6.50/mo via PayPal</li>
+          <li>Paid plans from $8.33/mo via PayPal</li>
           <li>No beauty-contest filters</li>
         </ul>
         <div class="press-strip" aria-label="Featured in">
@@ -70,6 +70,9 @@
               </label>
             </div>
             <button type="submit" class="btn btn-join btn-lg btn-block" [disabled]="submitting">Join Now — It's Free</button>
+            <p class="join-error" *ngIf="joinError">{{joinError}}
+              <span *ngIf="joinErrorNeedsHelp"> <a routerLink="/login">Log in</a> or <a routerLink="/forgot-password">reset your password</a>.</span>
+            </p>
             <p class="join-fine">18+ only. Already a member? <a routerLink="/login">Log in</a></p>
           </form>
         </div>
@@ -87,6 +90,28 @@
     <button type="button" class="btn btn-optin-no btn-lg btn-block" (click)="answerOptInPrompt(false)">No thanks</button>
   </div>
 </div>
+
+<!-- Privacy-safe activity: hidden unless the API returns a real count -->
+<section class="section section-alt" *ngIf="recentlyActiveMembers" aria-labelledby="activity-heading">
+  <div class="container text-center">
+    <h2 id="activity-heading" class="section-title">People are using Ugly Schmucks</h2>
+    <p class="section-sub">{{recentlyActiveMembers}} members were active in the last {{activityWindowDays}} days. Counts are totals only — no names or profiles.</p>
+  </div>
+</section>
+
+<section class="section" *ngIf="testimonials.length" aria-labelledby="testimonials-heading">
+  <div class="container">
+    <h2 id="testimonials-heading" class="section-title">What members say</h2>
+    <div class="row">
+      <div class="col-md-4" *ngFor="let t of testimonials">
+        <blockquote class="sample-card">
+          <p>“{{t.body}}”</p>
+          <footer>{{t.displayName}}</footer>
+        </blockquote>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- Sample profiles -->
 <section class="section" aria-labelledby="samples-heading">
@@ -128,7 +153,7 @@
       <div class="col-md-4 step">
         <div class="step-num" aria-hidden="true">3</div>
         <h3>Message with Plus</h3>
-        <p>When you find someone worth talking to, upgrade via PayPal and start messaging.</p>
+        <p>Read replies for free. Upgrade via PayPal when you want to keep the conversation going.</p>
       </div>
     </div>
   </div>
@@ -138,7 +163,7 @@
 <section class="section" aria-labelledby="free-paid-heading">
   <div class="container">
     <h2 id="free-paid-heading" class="section-title">Free vs. paid — no surprises</h2>
-    <p class="section-sub">You only pay at the point of contact: when you're ready to actually message someone.</p>
+    <p class="section-sub">You only pay when you want to keep a conversation going after your free intro.</p>
     <div class="row justify-content-center">
       <div class="col-md-5">
         <div class="compare-card">
@@ -148,6 +173,8 @@
             <li>Search singles</li>
             <li>Favorite profiles</li>
             <li>Send &amp; receive flirts</li>
+            <li>Read messages you receive</li>
+            <li>1 free intro message</li>
           </ul>
           <button type="button" class="btn btn-outline-join btn-block" (click)="scrollToJoin('free_card')">Join free</button>
         </div>
@@ -156,8 +183,7 @@
         <div class="compare-card compare-paid">
           <h3>Paid membership</h3>
           <ul>
-            <li>Send messages</li>
-            <li>Read messages</li>
+            <li>Keep messaging after your free intro</li>
             <li>See who's viewed your profile</li>
             <li>Rank higher in search results</li>
           </ul>
@@ -254,7 +280,7 @@
     <details>
       <summary>Is Ugly Schmucks free?</summary>
       <p *ngIf="!paywallV2">Joining, searching, favoriting, and flirting are free. Sending and reading messages requires a paid membership: $19 for 1 month, $29 for 3 months, or $39 for 6 months (USD), paid via PayPal.</p>
-      <p *ngIf="paywallV2">Joining, searching, favoriting, and flirting are free, and you get 1 free intro message. Paid membership is $19.99 for 1 month, $49.99 for 3 months, $79.99 for 6 months, or $99.99 for 12 months (USD), paid via PayPal. It renews automatically until you cancel — cancel anytime from your PayPal account and keep access until the end of your paid period. Existing subscribers keep renewing at their current price.</p>
+      <p *ngIf="paywallV2">Joining, searching, favoriting, flirting, and reading messages are free, and you get 1 free intro message. Paid membership is $19.99 for 1 month, $49.99 for 3 months, $79.99 for 6 months, or $99.99 for 12 months (USD), paid via PayPal. It renews automatically until you cancel — cancel anytime from your PayPal account and keep access until the end of your paid period. Existing subscribers keep renewing at their current price.</p>
     </details>
     <details>
       <summary>How do I pay?</summary>

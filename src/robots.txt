@@ -3,6 +3,7 @@ Allow: /
 Disallow: /search
 Disallow: /messages
 Disallow: /settings
+Disallow: /admin
 Disallow: /update-profile
 Sitemap: https://www.uglyschmucks.com/sitemap.xml
 Sitemap: https://poorschmucks.com/sitemap-poor.xml

@@ -8,6 +8,9 @@ import {Router} from '@angular/router';
 import {SharedService} from '../services/shared.service';
 import {AnalyticsService} from '../services/analytics.service';
 import {PAYWALL_V2_ENABLED, PROPOSED_PLANS, formatMoney} from '../common/paywall';
+import {HttpClient} from '@angular/common/http';
+import {environment} from '../../environments/environment';
+import {Title, Meta} from '@angular/platform-browser';
 
 @Component({
   selector: 'landing',
@@ -37,6 +40,11 @@ export class LandingComponent implements OnInit, OnDestroy {
   paywallV2 = PAYWALL_V2_ENABLED;
   proposedPlans = PROPOSED_PLANS;
   currentYear = new Date().getFullYear();
+  joinError = '';
+  joinErrorNeedsHelp = false;
+  recentlyActiveMembers: number = null;
+  activityWindowDays = 7;
+  testimonials: Array<{displayName: string, body: string}> = [];
   private joinStarted = false;
   private pricingObserver: IntersectionObserver;
 
@@ -44,7 +52,10 @@ export class LandingComponent implements OnInit, OnDestroy {
               private userService: UserService,
               private snackBar: MatSnackBar,
               private router: Router,
-              private analytics: AnalyticsService) {
+              private analytics: AnalyticsService,
+              private http: HttpClient,
+              private title: Title,
+              private meta: Meta) {
     this.joinForm = this.fb.group({
       'gender': ['', [Validators.required]],
       'genderSeeking': ['', [Validators.required]],
@@ -64,6 +75,28 @@ export class LandingComponent implements OnInit, OnDestroy {
       const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
     }
     this.visibleSamples = pool.slice(0, 3);
+    this.title.setTitle('Ugly Schmucks | Ugly Dating Community');
+    this.meta.updateTag({name: 'description', content: 'Ugly dating for people who want to be judged on personality, not looks. Join free, search, flirt, and read messages. Paid plans from $8.33/mo.'});
+    let canonical = document.querySelector('link[rel=canonical]') as HTMLLinkElement;
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = 'https://www.uglyschmucks.com/';
+    this.http.get<any>(environment.apiUrl + '/public/site-activity').subscribe(
+      (res) => {
+        if (res && typeof res.recentlyActiveMembers === 'number') {
+          this.recentlyActiveMembers = res.recentlyActiveMembers;
+          this.activityWindowDays = res.windowDays || 7;
+        }
+      },
+      () => { this.recentlyActiveMembers = null; }
+    );
+    this.http.get<any>(environment.apiUrl + '/public/testimonials').subscribe(
+      (res) => { this.testimonials = (res && res.testimonials) ? res.testimonials : []; },
+      () => { this.testimonials = []; }
+    );
     // Fire pricing_view once when the pricing section scrolls into view.
     const pricing = document.getElementById('pricing');
     if (pricing && typeof IntersectionObserver !== 'undefined') {
@@ -149,6 +182,8 @@ export class LandingComponent implements OnInit, OnDestroy {
       SharedService.showLoader.next(true);
       this.user = this.joinForm.value;
       this.user.marketingOptIn = !!this.joinForm.value.marketingOptIn;
+      this.joinError = '';
+      this.joinErrorNeedsHelp = false;
       this.userService.createUser(this.user)
         .subscribe(
         (result) => {
@@ -160,8 +195,11 @@ export class LandingComponent implements OnInit, OnDestroy {
         (error) => {
           this.submitting = false;
           SharedService.showLoader.next(false);
-          this.snackBar.open(error, null, {
-            duration: 4000,
+          const message = (typeof error === 'string') ? error : 'Could not create your account. Please try again.';
+          this.joinError = message;
+          this.joinErrorNeedsHelp = /already associated|already has an account|must be unique|log in or reset/i.test(message);
+          this.snackBar.open(message, null, {
+            duration: 6000,
             panelClass: ['bg-danger', 'snackbar']
           });
         }

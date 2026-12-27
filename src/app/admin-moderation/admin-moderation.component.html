@@ -1,0 +1,34 @@
+<div class="container mt-4">
+  <h1>Moderation</h1>
+  <p class="text-muted">Owner-only queue for reported profiles and pending testimonials.</p>
+  <div class="form-inline mb-3">
+    <input class="form-control mr-2" type="password" [(ngModel)]="token" placeholder="Admin token">
+    <button class="btn btn-primary" type="button" (click)="saveToken()">Load queue</button>
+  </div>
+  <div class="alert alert-danger" *ngIf="error">{{error}}</div>
+  <p *ngIf="loading">Loading…</p>
+
+  <h2>Open reports</h2>
+  <p *ngIf="!loading && reports.length === 0" class="text-muted">No open reports.</p>
+  <div class="card mb-3" *ngFor="let report of reports">
+    <div class="card-body">
+      <p class="mb-1"><strong>{{report.reason}}</strong> · reported user {{report.reportedUsername || report.reportedId}} (id {{report.reportedId}})</p>
+      <p class="mb-1" *ngIf="report.details">{{report.details}}</p>
+      <p class="text-muted small">Reporter {{report.reporterId}} · {{report.createdAt}}</p>
+      <button class="btn btn-outline-secondary btn-sm mr-2" type="button" (click)="resolve(report, 'dismiss')">Dismiss</button>
+      <button class="btn btn-outline-warning btn-sm mr-2" type="button" (click)="resolve(report, 'delete')">Delete profile</button>
+      <button class="btn btn-outline-danger btn-sm" type="button" (click)="resolve(report, 'ban')">Ban user</button>
+    </div>
+  </div>
+
+  <h2 class="mt-4">Pending testimonials</h2>
+  <p *ngIf="testimonials.length === 0" class="text-muted">No pending testimonials.</p>
+  <div class="card mb-3" *ngFor="let item of testimonials">
+    <div class="card-body">
+      <p>“{{item.body}}”</p>
+      <p class="text-muted small">{{item.displayName}} · consent {{item.consent ? 'yes' : 'no'}}</p>
+      <button class="btn btn-success btn-sm mr-2" type="button" (click)="review(item, true)">Approve</button>
+      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="review(item, false)">Reject</button>
+    </div>
+  </div>
+</div>
