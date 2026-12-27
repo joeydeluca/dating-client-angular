@@ -26,8 +26,6 @@ import {DiscourseSSOGuard} from './guards/discourse-sso-redirect.guard';
 import { DocComponent } from './doc/doc.component';
 
 import {TestChatComponent} from './testchat/search.component';
-import {FrendUpgradeComponent} from './frend-upgrade/upgrade.component';
-import {FrendVerifyPaymentComponent} from './frend-upgrade/verify-payment.component';
 
 
 
@@ -53,8 +51,6 @@ const routes: Routes = [
   { path: 'settings', component: SettingsComponent, canActivate: [AuthGuard]},
 
   { path: 'testchat', component: TestChatComponent, canActivate: [AuthGuard]},
-  { path: 'frend-upgrade', component: FrendUpgradeComponent, canActivate: [AuthGuard]},
-  { path: 'frend-verify-payment', component: FrendVerifyPaymentComponent, canActivate: [AuthGuard]},
 
 ];
 
