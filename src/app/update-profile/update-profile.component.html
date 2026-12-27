@@ -6,8 +6,7 @@
         </div>
         <div class="card-body">
             
-<ai-teaser source="own_profile" [initialText]="user?.profile?.aboutMe"></ai-teaser>
-            <div class="mt-3">
+<div class="mt-3">
                 <ul ngbNav #nav="ngbNav" class="nav-tabs">
                     <li [ngbNavItem]="1">
                       <a ngbNavLink>Details</a>
@@ -215,6 +214,7 @@
                                     <h6>Tell us about yourself</h6>
                                     <prompt-answers #promptAnswers *ngIf="profileLoaded && user?.profile"
                                                     [initialValue]="user.profile.aboutMe"></prompt-answers>
+                                    <ai-teaser source="own_profile" [useExternal]="true" [externalText]="promptAnswers?.serialize()"></ai-teaser>
                                 </div>
                             </div>
                             <div class="row pt-3">
