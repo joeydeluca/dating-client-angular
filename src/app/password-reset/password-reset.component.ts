@@ -16,6 +16,7 @@ import {finalize} from 'rxjs/operators';
 export class PasswordResetComponent implements OnInit {
   form: any;
   requestId: string;
+  restore = false;
 
   constructor(private fb: FormBuilder,
               private supportService: SupportService,
@@ -30,6 +31,7 @@ export class PasswordResetComponent implements OnInit {
   ngOnInit() {
     this.route.queryParams.subscribe((params: Params) => {
       this.requestId = params['requestId'];
+      this.restore = params['restore'] === '1';
 
       if (!this.requestId) {
         this.showError('Invalid password reset link');
@@ -45,7 +47,7 @@ export class PasswordResetComponent implements OnInit {
     .pipe(finalize(() => SharedService.showLoader.next(false)))
     .subscribe(
       () => {
-        this.snackBar.open('Password updated. Please enter your new password to login', null, {
+        this.snackBar.open(this.restore ? 'Account restored. Please log in with your new password' : 'Password updated. Please enter your new password to login', null, {
             duration: 5000,
             panelClass: ['bg-success', 'snackbar']
         });

@@ -17,7 +17,7 @@ jobs:
             - "node_modules"
       - run:
           name: Build (all branches)
-          command: npx ng build --configuration production
+          command: npx ng build --configuration production && node scripts/prerender-poor.js && node scripts/prerender-ugly.js
       - aws-cli/setup
       - run:
           name: Deploy (master only)
@@ -41,6 +41,27 @@ jobs:
             else
               echo "CLOUDFRONT_DISTRIBUTION_ID not set; skipping invalidation"
             fi
+      - run:
+          name: Publish CloudFront 404 function (master only)
+          command: |
+            if [ "$CIRCLE_BRANCH" != "master" ]; then
+              echo "Branch $CIRCLE_BRANCH is not master; skipping CloudFront function publish."
+              exit 0
+            fi
+            DIST_ID="${CLOUDFRONT_DISTRIBUTION_ID:-E3SP3XCFM7I566}"
+            FUNC_NAME="ugly-poor-host-and-404"
+            if ! aws cloudfront describe-function --name "$FUNC_NAME" >/tmp/cf-func.json 2>/tmp/cf-func.err; then
+              echo "CloudFront function $FUNC_NAME is not available to this deploy role; 404 handling stays on the current distribution behavior."
+              cat /tmp/cf-func.err || true
+              exit 0
+            fi
+            ETAG=$(python -c "import json; print(json.load(open('/tmp/cf-func.json'))['ETag'])")
+            aws cloudfront update-function --name "$FUNC_NAME" --if-match "$ETAG" \
+              --function-config Comment="Poor host rewrites + Ugly 404s",Runtime=cloudfront-js-1.0 \
+              --function-code fileb://scripts/cloudfront-poor-host.js
+            ETAG=$(aws cloudfront describe-function --name "$FUNC_NAME" --query ETag --output text)
+            aws cloudfront publish-function --name "$FUNC_NAME" --if-match "$ETAG"
+            echo "Published $FUNC_NAME on distribution $DIST_ID if already associated."
 workflows:
   build-and-deploy:
     jobs:

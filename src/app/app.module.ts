@@ -69,6 +69,8 @@ import {DPhotoUploadComponent} from './components/d-photo-upload/d-photo-upload.
 import {RoundPipe} from './pipes/round.pipe';
 import { AdsenseModule } from 'ng2-adsense';
 import { DocComponent } from './doc/doc.component';
+import { NotFoundComponent } from './not-found/not-found.component';
+import { AdminModerationComponent } from './admin-moderation/admin-moderation.component';
 
 
 
@@ -116,6 +118,8 @@ import { DocComponent } from './doc/doc.component';
     DocComponent,
 
     TestChatComponent,
+    NotFoundComponent,
+    AdminModerationComponent,
   ],
   imports: [
     AdsenseModule.forRoot({

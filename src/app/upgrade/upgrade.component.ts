@@ -19,7 +19,7 @@ export class UpgradeComponent implements OnInit {
     paymentPageData: PaymentPageData;
     loading = true;
     userId: number;
-    features: string[] = ['Send messages', 'Read messages', 'Who\'s viewed your profile', 'Rank higher in search results', 'AI Profile Fix + first-message help'];
+    features: string[] = ['Continue conversations after your free intro', 'Who\'s viewed your profile', 'Rank higher in search results', 'AI Profile Fix + first-message help'];
 
     /** Phase 2 contextual paywall; all new UI is behind this flag. */
     paywallV2 = PAYWALL_V2_ENABLED;

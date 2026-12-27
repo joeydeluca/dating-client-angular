@@ -10,6 +10,8 @@ import {PaymentPageData} from '../models/PaymentPageData';
 import {User, EmailSubscription} from '../models/User';
 import {BlockService} from '../services/block.service';
 import {BlockedUser} from '../models/Block';
+import {HttpClient, HttpHeaders} from '@angular/common/http';
+import {environment} from '../../environments/environment';
 
 
 @Component({
@@ -30,6 +32,11 @@ export class SettingsComponent implements OnInit {
     savingNotifications = false;
     marketingOptedIn = false;
     savingMarketing = false;
+    testimonialName = '';
+    testimonialBody = '';
+    testimonialConsent = false;
+    testimonialSubmitting = false;
+    testimonialMessage = '';
 
     constructor(
         private authService: AuthService,
@@ -37,7 +44,8 @@ export class SettingsComponent implements OnInit {
         private paymentService: PaymentService,
         private blockService: BlockService,
         private snackBar: MatSnackBar,
-        private router: Router) {
+        private router: Router,
+        private http: HttpClient) {
     }
 
     ngOnInit() {
@@ -205,6 +213,34 @@ export class SettingsComponent implements OnInit {
                 this.router.navigate(['/']);
             },
             () => {this.showError('Request failed'); SharedService.showLoader.next(false); }
+        );
+    }
+
+    submitTestimonial(): void {
+        if (!this.testimonialConsent) {
+            this.testimonialMessage = 'Please confirm consent before submitting.';
+            return;
+        }
+        this.testimonialSubmitting = true;
+        this.testimonialMessage = '';
+        const auth = this.authService.getAuthContextFromLocal();
+        const headers = new HttpHeaders({
+            'Content-Type': 'application/json',
+            'authorization': auth ? auth.token : ''
+        });
+        this.http.post(environment.apiUrl + '/testimonials', {
+            displayName: this.testimonialName,
+            body: this.testimonialBody,
+            consent: true
+        }, {headers}).subscribe(
+            () => {
+                this.testimonialSubmitting = false;
+                this.testimonialMessage = 'Thanks. Your note is waiting for owner review and is not public yet.';
+            },
+            () => {
+                this.testimonialSubmitting = false;
+                this.testimonialMessage = 'Could not submit that note right now.';
+            }
         );
     }
 

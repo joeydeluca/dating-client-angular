@@ -22,7 +22,6 @@ import {PaywallTrigger} from '../../common/paywall';
         <p>{{body}}</p>
         <ul class="paywall-features">
           <li>Keep messaging without the free limit</li>
-          <li>Read every message you receive</li>
           <li>See who's viewed your profile</li>
           <li>Rank higher in search results</li>
         </ul>
