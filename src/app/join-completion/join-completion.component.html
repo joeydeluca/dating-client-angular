@@ -89,7 +89,7 @@
 
   <!-- Step 3: Prompts -->
   <div *ngIf="step === 3">
-<div class="alert alert-info mt-3"><strong>✨ AI Profile Fix</strong> — get help rewriting your bio and first messages. <a routerLink="/ai-profile">Try it</a></div>
+<ai-teaser source="join_prompts"></ai-teaser>
     <prompt-answers #promptAnswers></prompt-answers>
     <button type="button" class="btn btn-primary btn-lg btn-block mt-3"
             [disabled]="submitting" (click)="onSubmitPrompts()">
