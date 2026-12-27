@@ -66,9 +66,9 @@ export class PoorSchmucksComponent implements OnInit {
     {name:'Greg', age:52, city:'Nashville', photo:'assets/img/sample-profiles/sample-6.jpg', tag:'Dad jokes, professionally delivered. Coffee first.'},
     {name:'Grace', age:34, city:'Seattle', photo:'assets/img/sample-profiles/sample-7.jpg', tag:'Noodle critic. Hiking novice. Trail dates > dinners.'}];
   examples=[
-    {who:'Illustrative example', text:'"$14 bookstore date. She picked me a terrible sci-fi novel, I defended it for an hour, second date booked itself."'},
-    {who:'Illustrative example', text:'"Thrift-store challenge. He came out in a velvet blazer and I have never laughed that hard for $8."'},
-    {who:'Illustrative example', text:'"Sunset picnic, grocery edition. The cheese was good. The company was better. Total damage: $16."'}];
+    {text:'"$14 bookstore date. She picked me a terrible sci-fi novel, I defended it for an hour, second date booked itself."'},
+    {text:'"Thrift-store challenge. He came out in a velvet blazer and I have never laughed that hard for $8."'},
+    {text:'"Sunset picnic, grocery edition. The cheese was good. The company was better. Total damage: $16."'}];
   isPoorHost = typeof window!=='undefined' && /(^|\.)poorschmucks\.com$/.test(window.location.hostname);
   get joinUrl(){ return 'https://www.uglyschmucks.com/?utm_source=poor_schmucks&utm_medium=funnel&utm_campaign='+(this.slug||'home'); }
   get homeLink(){ return this.isPoorHost ? '/' : '/poor-schmucks'; }
