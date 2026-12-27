@@ -70,7 +70,7 @@ function page(slug) {
     .replace(/<meta name="twitter:card"[^>]*>/, '<meta name="twitter:card" content="summary_large_image">')
     .replace(/<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${esc(p.title)}">`)
     .replace(/<meta name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${esc(p.desc)}">\n  <meta name="twitter:image" content="${OG}">`)
-    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json" id="poor-jsonld">${ld}</script>`)
+    .replace(/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/, `<script type="application/ld+json" id="poor-jsonld">${ld}</script>`)
     .replace(/<app-root>[\s\S]*?<\/app-root>/, `<app-root>${body}</app-root>`);
   return html;
 }
