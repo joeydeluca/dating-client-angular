@@ -7,8 +7,11 @@ import {AnalyticsService} from '../services/analytics.service';
  * Poor Schmucks — public cheap-date planner funnel (MVP, 2026-12-27).
  * Funnel: SEO/social -> free instant date plan (budget/vibe) -> shareable
  * result -> free Ugly Schmucks join (UTM) -> membership upsell.
- * Client-side only; no payment, no domain purchase. poorschmucks.com was
- * RDAP-404 (unregistered) on 2026-12-27 — launch on uglyschmucks.com first.
+ * Client-side only; no payment. Direct hosting (2026-12-27): the same SPA
+ * is served on poorschmucks.com (CloudFront alternate domain) with the
+ * planner at the root; canonical/OG/share URLs are hostname-aware so each
+ * host self-canonicalises until DNS/ACM cutover, after which the ugly host
+ * copy should canonicalise/redirect to poorschmucks.com.
  */
 export const POOR_PAGES: any = {
   '': {h1:'Cheap date ideas that don\'t feel cheap', kw:'cheap date ideas',
@@ -39,31 +42,38 @@ export class PoorSchmucksComponent implements OnInit {
   slug=''; page:any=POOR_PAGES[''];
   budget=20; vibe='cozy'; planned=false; plan:any=null; copied=false;
   slugs=Object.keys(POOR_PAGES).filter(s=>s);
+  isPoorHost = typeof window!=='undefined' && /(^|\.)poorschmucks\.com$/.test(window.location.hostname);
+  get joinUrl(){ return 'https://www.uglyschmucks.com/?utm_source=poor_schmucks&utm_medium=funnel&utm_campaign='+(this.slug||'home'); }
+  get homeLink(){ return this.isPoorHost ? '/' : '/poor-schmucks'; }
+  slugLink(s:string){ return this.isPoorHost ? '/'+s : '/poor-schmucks/'+s; }
+  canonicalUrl(){ return this.isPoorHost
+    ? 'https://poorschmucks.com'+(this.slug?'/'+this.slug:'')
+    : 'https://www.uglyschmucks.com/poor-schmucks'+(this.slug?'/'+this.slug:''); }
   constructor(private route:ActivatedRoute, private title:Title, private meta:Meta, private analytics:AnalyticsService){}
   ngOnInit(){
     this.route.paramMap.subscribe(p=>{
-      this.slug=p.get('slug')||''; this.page=POOR_PAGES[this.slug]||POOR_PAGES[''];
+      this.slug=p.get('slug')||this.route.snapshot.data['slug']||''; this.page=POOR_PAGES[this.slug]||POOR_PAGES[''];
       if(this.slug==='under-20') this.budget=20;
       if(this.slug==='free-date-ideas') this.budget=0;
       this.title.setTitle(this.page.h1+' | Poor Schmucks');
       this.meta.updateTag({name:'description',content:this.page.sub+' Free instant cheap-date planner by Ugly Schmucks.'});
-      const url='https://www.uglyschmucks.com/poor-schmucks'+(this.slug?'/'+this.slug:'');
+      const url=this.canonicalUrl();
       this.meta.updateTag({property:'og:title',content:this.page.h1});this.meta.updateTag({property:'og:description',content:this.page.sub});this.meta.updateTag({property:'og:url',content:url});
       let link=document.querySelector('link[rel=canonical]') as HTMLLinkElement; if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link);} link.href=url;
-      this.analytics.schmuckFix('poor_schmucks_viewed',{slug:this.slug||'home'});
+      this.analytics.schmuckFix('poor_schmucks_viewed',{slug:this.slug||'home',host:window.location.hostname});
     });
   }
   run(){
     const options=PLANS[this.vibe]||PLANS.cozy;
     this.plan=options[Math.floor(Math.random()*options.length)];
     this.planned=true; this.copied=false;
-    this.analytics.schmuckFix('poor_schmucks_planned',{slug:this.slug||'home',budget:this.budget,vibe:this.vibe,plan:this.plan.name});
+    this.analytics.schmuckFix('poor_schmucks_planned',{slug:this.slug||'home',host:window.location.hostname,budget:this.budget,vibe:this.vibe,plan:this.plan.name});
   }
   share(){
-    const text='My $'+this.budget+' date plan: '+this.plan.name+' — '+this.plan.cost+'. Get yours free: https://www.uglyschmucks.com/poor-schmucks?utm_source=share&utm_medium=social&utm_campaign=poor_schmucks';
+    const text='My $'+this.budget+' date plan: '+this.plan.name+' — '+this.plan.cost+'. Get yours free: '+this.canonicalUrl()+'?utm_source=share&utm_medium=social&utm_campaign=poor_schmucks';
     if((navigator as any).share){ (navigator as any).share({text}).catch(()=>{}); }
     else if(navigator.clipboard){ navigator.clipboard.writeText(text); this.copied=true; }
-    this.analytics.schmuckFix('poor_schmucks_share',{slug:this.slug||'home'});
+    this.analytics.schmuckFix('poor_schmucks_share',{slug:this.slug||'home',host:window.location.hostname});
   }
-  cta(kind:string){ this.analytics.schmuckFix('poor_schmucks_cta',{slug:this.slug||'home',kind}); }
+  cta(kind:string){ this.analytics.schmuckFix('poor_schmucks_cta',{slug:this.slug||'home',host:window.location.hostname,kind}); }
 }

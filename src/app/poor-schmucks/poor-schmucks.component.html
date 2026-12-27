@@ -28,13 +28,13 @@
   <section class="card">
     <h2>Still need someone to take?</h2>
     <p>Ugly Schmucks is dating for real people, not models — personality &gt; looks, and your wallet stays intact. Free to join, one free intro.</p>
-    <a class="cta" routerLink="/" [queryParams]="{utm_source:'poor_schmucks',utm_medium:'funnel',utm_campaign:slug||'home'}" (click)="cta('join')">Join free</a>
+    <a class="cta" [href]="joinUrl" (click)="cta('join')">Join free</a>
     <p class="fine">Members get AI Profile Fix and unlimited messaging. No fake urgency, cancel anytime, keep access to period end.</p>
   </section>
 
   <nav class="seo">
-    <a routerLink="/poor-schmucks">Cheap date ideas</a>
-    <a *ngFor="let s of slugs" [routerLink]="['/poor-schmucks',s]">{{s.split('-').join(' ')}}</a>
-    <a routerLink="/profile-fix">Fix your dating bio free</a>
+    <a [href]="homeLink">Cheap date ideas</a>
+    <a *ngFor="let s of slugs" [href]="slugLink(s)">{{s.split('-').join(' ')}}</a>
+    <a href="https://www.uglyschmucks.com/profile-fix?utm_source=poor_schmucks&utm_medium=funnel&utm_campaign=profile_fix">Fix your dating bio free</a>
   </nav>
 </main>
