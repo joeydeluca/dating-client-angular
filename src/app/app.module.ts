@@ -25,6 +25,7 @@ import {SharedService} from './services/shared.service';
 import {PaymentService} from './services/payment.service';
 import {AiProfileService} from './services/ai-profile.service';
 import {AiProfileComponent} from './ai-profile/ai-profile.component';
+import {AiTeaserComponent} from './components/ai-teaser/ai-teaser.component';
 import {AnalyticsService} from './services/analytics.service';
 import {BlockService} from './services/block.service';
 import {PromptAnswersComponent} from './components/prompt-answers/prompt-answers.component';
@@ -91,6 +92,7 @@ import { DocComponent } from './doc/doc.component';
     ProfileViewsComponent,
     UpgradeComponent,
     AiProfileComponent,
+    AiTeaserComponent,
     VerifyPaymentComponent,
     SettingsComponent,
     SupportComponent,

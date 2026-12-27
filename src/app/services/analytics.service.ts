@@ -65,7 +65,9 @@ export class AnalyticsService {
 
     aiProfileViewed(): void { this.track('ai_profile_viewed', {}); }
     aiProfileGenerated(kind:string): void { this.track('ai_profile_generated', {kind}); }
-    aiProfilePaywall(): void { this.track('ai_profile_paywall', {trigger:'ai_profile'}); }
+    aiProfilePaywall(source?:string): void { this.track('ai_profile_paywall', {trigger:'ai_profile', source:source||'ai_profile_page'}); }
+    aiEmbedViewed(source:string): void { this.track('ai_embed_viewed', {source}); }
+    aiEmbedClicked(source:string): void { this.track('ai_embed_clicked', {source}); }
     emailOptInPromptViewed(): void { this.track('email_optin_prompt_viewed', {source: 'popup'}); }
     emailOptInAccepted(source: string): void { this.track('email_optin_accepted', {source}); }
     emailOptInDeclined(): void { this.track('email_optin_declined', {source: 'popup'}); }
