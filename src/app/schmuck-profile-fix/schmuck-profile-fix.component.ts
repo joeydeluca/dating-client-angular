@@ -15,7 +15,7 @@ import {environment} from '../../environments/environment';
  */
 export const PROFILE_FIX_PAGES: any = {
   '': {h1:'Your dating profile, but funnier.', kw:'dating bio generator',
-    sub:'Paste your bio. Get a free score, an honest roast, and a sample rewrite — built for regular-looking people, not models.',
+    sub:'Paste your bio, get a free score and a sample rewrite written from YOUR words — built for regular-looking people, not models.',
     example:'"I like travel and good vibes. Just ask."', fix:'"Part-time taco critic, full-time overthinker. I will lose at mini golf and buy the winner a coffee. What\'s your most controversial food opinion?"'},
   'bald-men': {h1:'Dating bio for bald men', kw:'dating bio for bald men',
     sub:'Own the chrome dome. Funny, confident bios that turn bald into a feature, not a disclaimer.',
@@ -47,6 +47,7 @@ export class SchmuckProfileFixComponent implements OnInit {
   price='9.99';
   slugs=Object.keys(PROFILE_FIX_PAGES).filter(s=>s);
   paying=false; payError=''; orderStatus=''; result:any=null; resultRaw='';
+  sample=''; sampleLoading=false; sampleError=''; sampleSource='';
   constructor(private route:ActivatedRoute, private title:Title, private meta:Meta, private analytics:AnalyticsService, private http:HttpClient){}
   ngOnInit(){
     this.route.paramMap.subscribe(p=>{
@@ -88,7 +89,51 @@ export class SchmuckProfileFixComponent implements OnInit {
     if(!/\?/.test(t)) return 'Decent raw material, but no hook. Give them a question they can actually answer.';
     return 'Okay, there\'s a person in there. Now let\'s make them impossible to ignore.';
   }
-  run(){ this.roasted=true; this.analytics.schmuckFix('schmuck_fix_roasted',{slug:this.slug||'home',score:this.score}); }
+  onTextChange(){ this.roasted=false; this.sample=''; this.sampleError=''; this.sampleSource=''; }
+  run(){
+    if(!this.text || this.text.trim().length<10){ this.sampleError='Paste a bit more first — a sentence or two about you.'; this.roasted=true; return; }
+    this.roasted=true; this.sample=''; this.sampleError=''; this.sampleLoading=true;
+    this.analytics.schmuckFix('schmuck_fix_roasted',{slug:this.slug||'home',score:this.score});
+    // Personalized AI teaser from the visitor's own text (was: static page.fix).
+    this.http.post<any>(environment.apiUrl+'/profile-fix/teaser',{text:this.text}).subscribe(r=>{
+      this.sampleLoading=false;
+      if(r && r.sample){ this.sample=r.sample; this.sampleSource='ai'; }
+      else { this.sample=this.instantSample(); this.sampleSource='instant'; }
+      this.analytics.schmuckFix('schmuck_fix_sample',{slug:this.slug||'home',source:this.sampleSource});
+    },err=>{
+      this.sampleLoading=false;
+      if(err && err.status===400 && err.error && err.error.error){ this.sampleError=err.error.error; }
+      else { this.sample=this.instantSample(); this.sampleSource='instant'; }
+      this.analytics.schmuckFix('schmuck_fix_sample',{slug:this.slug||'home',source:this.sampleSource||'error'});
+    });
+  }
+  /** Instant fallback sample built from the visitor's own words — never the
+   *  static example. Pulls their real interests/details into a hook. */
+  instantSample():string{
+    const t=(this.text||'').trim();
+    const topics:[RegExp,string,string][]=[
+      [/\bdog|puppy\b/i,'dog person','What does your dog think of your dating choices?'],
+      [/\bcat\b/i,'cat staff','Does your cat approve of visitors, or is that a whole process?'],
+      [/coffee/i,'coffee-powered','What is your usual coffee order — no judgement, some judgement?'],
+      [/taco|pizza|burger|food|cook|baking/i,'serious about good food','What is your most controversial food opinion?'],
+      [/hike|hiking|trail|outdoors|camping/i,'happiest outside','Best trail you have done lately?'],
+      [/travel|trip|flight/i,'always planning the next trip','Where are you going next, and can I steal the itinerary?'],
+      [/music|concert|guitar|vinyl/i,'music on constantly','What song is on repeat for you right now?'],
+      [/movie|film|netflix|tv show/i,'movie-night loyalist','What film do you quote way too often?'],
+      [/book|reading|novel/i,'book in hand','What are you reading right now?'],
+      [/gym|run|running|lift|fitness|bjj|jiu/i,'gym regular','Morning workout or evening workout person?'],
+      [/game|gaming|board game|trivia/i,'competitive at games','What game are you weirdly good at?'],
+      [/dad|father|kid|kids|son|daughter/i,'dad, tiny-boss manager','What is your best dad joke? I will rate it honestly.'],
+      [/bald/i,'aerodynamic and unbothered','Team hat or team shiny?'],
+      [/introvert|homebody|quiet/i,'low-key by design','Ideal quiet night in: what are we watching?'],
+      [/sarcas/i,'fluent in sarcasm','Sarcasm aside, what are you actually into?']];
+    const found=topics.filter(x=>x[0].test(t));
+    const bits=found.slice(0,2).map(x=>x[1]);
+    const hook=found.length?found[0][2]:'What is something small that instantly makes your day better?';
+    const first=t.replace(/just ask\.?/i,'').replace(/good vibes\.?/i,'').split(/[.!\n]/)[0].trim();
+    const lead=bits.length?bits.join(', ')+'. ':(first&&first.length>12&&first.length<90?first.replace(/\s+/g,' ')+'. ':'Regular person, good conversation. ');
+    return lead.charAt(0).toUpperCase()+lead.slice(1)+'Easy first date, no pressure. '+hook;
+  }
   cta(kind:string){ this.analytics.schmuckFix('schmuck_fix_cta',{slug:this.slug||'home',kind}); }
   pay(){
     if(this.paying) return;

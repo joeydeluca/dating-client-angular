@@ -30,3 +30,10 @@ button[disabled]{opacity:.6}
 .seo{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}.seo a{color:#d81b60;text-transform:capitalize;font-weight:600}
 .fine{color:#777;font-size:.85rem}.soon{font-weight:700}
 @media(max-width:560px){h1{font-size:2rem}.hero{padding:28px 18px 24px}}
+.steps{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px;font-size:1.05rem}
+.steps li{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px}
+.tool h2,.step2 h2{margin:.2em 0 .5em}
+.step2{border-top:2px dashed #e5c9d8;margin-top:18px;padding-top:14px}
+.teaser{background:#fff5f9;border:2px solid #ffd1e3;border-radius:14px;padding:14px 16px;margin-top:12px}
+.sample-label{font-weight:800;color:#d81b60;margin:0 0 6px}
+.sample-text{font-size:1.12rem;font-weight:600;margin:0 0 8px}
