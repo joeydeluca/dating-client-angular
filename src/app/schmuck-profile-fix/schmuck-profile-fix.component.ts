@@ -50,6 +50,9 @@ export class SchmuckProfileFixComponent implements OnInit {
       this.slug=p.get('slug')||''; this.page=PROFILE_FIX_PAGES[this.slug]||PROFILE_FIX_PAGES[''];
       this.title.setTitle(this.page.h1+' | Schmuck Profile Fix');
       this.meta.updateTag({name:'description',content:this.page.sub+' Free score + roast. Full AI rewrite $'+this.price+' one-off or free sample with Ugly Schmucks membership.'});
+      const url='https://www.uglyschmucks.com/profile-fix'+(this.slug?'/'+this.slug:'');
+      this.meta.updateTag({property:'og:title',content:this.page.h1});this.meta.updateTag({property:'og:description',content:this.page.sub});this.meta.updateTag({property:'og:url',content:url});
+      let link=document.querySelector('link[rel=canonical]') as HTMLLinkElement; if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link);} link.href=url;
       this.analytics.schmuckFix('schmuck_fix_viewed',{slug:this.slug||'home'});
     });
   }

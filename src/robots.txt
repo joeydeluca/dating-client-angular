@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /search
+Disallow: /messages
+Disallow: /settings
+Disallow: /update-profile
+Sitemap: https://www.uglyschmucks.com/sitemap.xml
