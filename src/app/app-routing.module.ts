@@ -18,6 +18,7 @@ import {UpgradeComponent} from './upgrade/upgrade.component';
 import {VerifyPaymentComponent} from './upgrade/verify-payment.component';
 import {SettingsComponent} from './settings/settings.component';
 import {SupportComponent} from './support/support.component';
+import {AiProfileComponent} from './ai-profile/ai-profile.component';
 
 import {AuthGuard} from './guards/auth.guard';
 import {PaidGuard} from './guards/paid.guard';
@@ -48,6 +49,7 @@ const routes: Routes = [
   { path: 'profile-views', component: ProfileViewsComponent, canActivate: [AuthGuard, PaidGuard]},
   { path: 'upgrade', component: UpgradeComponent, canActivate: [AuthGuard]},
   { path: 'verify-payment', component: VerifyPaymentComponent, canActivate: [AuthGuard]},
+  { path: 'ai-profile', component: AiProfileComponent, canActivate: [AuthGuard]},
   { path: 'settings', component: SettingsComponent, canActivate: [AuthGuard]},
 
   { path: 'testchat', component: TestChatComponent, canActivate: [AuthGuard]},

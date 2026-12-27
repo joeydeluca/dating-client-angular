@@ -23,6 +23,8 @@ import {AuthService} from './services/auth.service';
 import {PhotoService} from './services/photo.service';
 import {SharedService} from './services/shared.service';
 import {PaymentService} from './services/payment.service';
+import {AiProfileService} from './services/ai-profile.service';
+import {AiProfileComponent} from './ai-profile/ai-profile.component';
 import {AnalyticsService} from './services/analytics.service';
 import {BlockService} from './services/block.service';
 import {PromptAnswersComponent} from './components/prompt-answers/prompt-answers.component';
@@ -88,6 +90,7 @@ import { DocComponent } from './doc/doc.component';
     FlirtsComponent,
     ProfileViewsComponent,
     UpgradeComponent,
+    AiProfileComponent,
     VerifyPaymentComponent,
     SettingsComponent,
     SupportComponent,
@@ -141,6 +144,7 @@ import { DocComponent } from './doc/doc.component';
     PhotoService,
     RecipientProfileService,
     PaymentService,
+    AiProfileService,
     AnalyticsService,
     BlockService,
     SupportService,
