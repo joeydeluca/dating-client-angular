@@ -4,31 +4,47 @@
     <span class="sticker">Free score + roast</span><span class="sticker alt">No subscription</span>
     <h1>{{page.h1}}</h1>
     <p class="sub">{{page.sub}}</p>
+    <ol class="steps">
+      <li><strong>1.</strong> Paste your bio</li>
+      <li><strong>2.</strong> Get your free score + sample rewrite</li>
+      <li><strong>3.</strong> Unlock the full fix if you like it</li>
+    </ol>
     <p class="proof">Built for regular-looking people. Personality &gt; looks, always.</p>
   </header>
 
   <section class="card tool">
-    <label for="bio"><strong>Paste your current bio / prompt answer</strong></label>
-    <textarea id="bio" [(ngModel)]="text" rows="4" maxlength="1200"
-      placeholder="e.g. I like travel and good vibes. Just ask."></textarea>
+    <h2>Step 1 — Paste your bio</h2>
+    <label for="bio">Your current dating bio or prompt answer (Tinder, Bumble, Hinge — any of them)</label>
+    <textarea id="bio" [(ngModel)]="text" (ngModelChange)="onTextChange()" rows="4" maxlength="1200"
+      placeholder="e.g. I like hiking, my dog, and bad puns."></textarea>
     <div class="row">
-      <div class="gauge"><strong>{{score}}</strong><span>/100<br>profile score</span></div>
-      <div class="bar"><i [style.width.%]="score"></i></div>
-      <button type="button" (click)="run()">Roast my profile 🔥</button>
+      <button type="button" (click)="run()" [disabled]="sampleLoading">{{sampleLoading?'Writing your sample…':'Step 2 — Show my free score + sample'}}</button>
     </div>
-    <p class="roast" *ngIf="roasted">🔥 {{roast}}</p>
-    <div class="teaser" *ngIf="roasted">
-      <p><strong>Sample fix:</strong> {{page.fix}}</p>
-      <p class="blur">Your full rewrite: 3 bio options, 3 prompt answers, photo-order tips and 3 openers, tuned to what you pasted…</p>
+    <div *ngIf="roasted" class="step2">
+      <h2>Step 2 — Your free result</h2>
+      <div class="row">
+        <div class="gauge"><strong>{{score}}</strong><span>/100<br>your profile score</span></div>
+        <div class="bar"><i [style.width.%]="score"></i></div>
+      </div>
+      <p class="roast">🔥 <strong>What is not working:</strong> {{roast}}</p>
+      <p *ngIf="sampleLoading" class="soon">✍️ Writing a sample rewrite from what you pasted…</p>
+      <p *ngIf="sampleError" class="soon">{{sampleError}}</p>
+      <div class="teaser" *ngIf="sample">
+        <p class="sample-label">✨ Your free sample rewrite — written from what you pasted:</p>
+        <p class="sample-text">“{{sample}}”</p>
+        <p class="fine">That is 1 sample. The full fix gives you 3 full bios, 3 prompt answers (short answers to app questions like “Two truths and a lie”), photo-order tips (which photo to put first, second and last), and 3 openers.</p>
+      </div>
     </div>
   </section>
 
   <section class="card offer">
-    <h2>Unlock the full fix — ${{price}} one-off</h2>
+    <h2>Step 3 — Unlock the full fix (${{price}}, one time)</h2>
+    <p>Like your sample? Get the rest. One payment, no subscription.</p>
     <ul class="ticks">
       <li>✅ 3 rewritten bios (funny / warm / bold)</li>
-      <li>✅ 3 Hinge/Bumble prompt answers with hooks</li>
-      <li>✅ Photo-order tips + 3 first-message openers</li>
+      <li>✅ 3 prompt answers — short answers to Hinge/Bumble questions (like “Two truths and a lie”), each ending with something easy to reply to</li>
+      <li>✅ Photo-order tips — which of your photos to put first, second and last, and which to drop</li>
+      <li>✅ 3 first-message openers you can copy and send</li>
       <li>✅ Yours in about a minute. No subscription.</li>
     </ul>
     <button *ngIf="checkoutEnabled" type="button" class="pay" (click)="pay()" [disabled]="paying">{{paying?'Opening PayPal…':'Pay $'+price+' with PayPal'}}</button>
@@ -39,8 +55,8 @@
     <div *ngIf="result" class="result">
       <h3>Your full fix 🎉</h3>
       <p><strong>Bios:</strong></p><p *ngFor="let b of result.bios">{{b}}</p>
-      <p><strong>Prompt answers:</strong></p><p *ngFor="let b of result.prompts">{{b}}</p>
-      <p><strong>Photo tips:</strong></p><p *ngFor="let b of result.photoTips">{{b}}</p>
+      <p><strong>Prompt answers</strong> (short answers to app questions):</p><p *ngFor="let b of result.prompts">{{b}}</p>
+      <p><strong>Photo order</strong> (which photo to put first, second, last):</p><p *ngFor="let b of result.photoTips">{{b}}</p>
       <p><strong>Openers:</strong></p><p *ngFor="let b of result.openers">{{b}}</p>
       <p class="fine">Bookmark this page — your fix lives at this link.</p>
     </div>
@@ -52,9 +68,10 @@
   </section>
 
   <section class="card">
-    <h2>Before / after</h2>
-    <p class="before">❌ {{page.example}}</p>
-    <p class="after">✅ {{page.fix}}</p>
+    <h2>Example — how a fix works (not your bio)</h2>
+    <p class="fine">Just an example so you can see the idea. Your sample above is written from your own words.</p>
+    <p class="before">❌ Example weak bio: {{page.example}}</p>
+    <p class="after">✅ Example fixed bio: {{page.fix}}</p>
     <h3>What makes a dating bio actually work?</h3>
     <ul>
       <li><strong>Specifics beat adjectives.</strong> “Taco critic” &gt; “funny”. One real detail gives them something to reply to.</li>
@@ -78,7 +95,7 @@
   <section class="card faq">
     <h2>Frequently asked questions</h2>
     <h3>Is the dating bio score free?</h3>
-    <p>Yes. Paste your bio and get a score out of 100, a roast, and a sample rewrite free. The full fix — 3 bios, 3 prompt answers, photo tips and 3 openers — is ${{price}} one-off, or included with Ugly Schmucks membership.</p>
+    <p>Yes. Paste your bio and get a score out of 100, honest feedback, and a sample rewrite written from your own bio, free. The full fix — 3 bios, 3 prompt answers (short answers to app questions), photo-order tips (which photo goes first) and 3 openers — is ${{price}} one-off, or included with Ugly Schmucks membership.</p>
     <h3>Does it work for Tinder, Bumble and Hinge?</h3>
     <p>Yes. Bios are written for Tinder/Bumble length, and prompt answers are tuned for Hinge-style prompts with a reply hook.</p>
     <h3>Is it a subscription?</h3>
