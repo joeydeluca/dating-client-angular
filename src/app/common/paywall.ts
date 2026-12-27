@@ -23,7 +23,8 @@ export type PaywallTrigger =
     | 'profile_views'    // PaidGuard redirect from /profile-views
     | 'paid_feature'     // PaidGuard redirect, other paid routes
     | 'upgrade_page'     // direct visit to /upgrade
-    | 'landing_pricing'; // landing pricing section viewed
+    | 'landing_pricing'
+    | 'ai_profile'; // landing pricing section viewed
 
 export interface PaywallError {
     paywall: true;
@@ -47,7 +48,7 @@ const PAYWALL_CODES = [
 function asTrigger(value: any, fallback: PaywallTrigger): PaywallTrigger {
     const known: PaywallTrigger[] = [
         'message_limit', 'message_send', 'profile_views',
-        'paid_feature', 'upgrade_page', 'landing_pricing'
+        'paid_feature', 'upgrade_page', 'landing_pricing', 'ai_profile'
     ];
     return known.indexOf(value) >= 0 ? value : fallback;
 }
