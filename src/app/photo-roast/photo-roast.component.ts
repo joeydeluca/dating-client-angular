@@ -16,7 +16,7 @@ import {environment} from '../../environments/environment';
 })
 export class PhotoRoastComponent implements OnInit, OnDestroy {
   readonly titleText = 'Roast my photo';
-  readonly desc = 'Upload a photo for a free silly roast and an entertainment score. Personality still beats the picture.';
+  readonly desc = 'Upload a photo for a free comedy roast and a joke score. Sharp, silly, and personality still beats the picture.';
   previewUrl: SafeUrl | string = '';
   private previewObjectUrl = '';
   file: File = null;
@@ -164,7 +164,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   share() {
     if (!this.result) return;
     const score = this.result.score;
-    const text = 'I got a ' + score + '/100 on the Ugly Schmucks silly photo roast. Entertainment only — personality > looks. Try yours: https://www.uglyschmucks.com/photo-roast?score=' + score + '&utm_source=share&utm_medium=referral&utm_campaign=photo_roast';
+    const text = 'I got roasted ' + score + '/100 on the Ugly Schmucks photo roast. Comedy only — personality > looks. Try yours: https://www.uglyschmucks.com/photo-roast?score=' + score + '&utm_source=share&utm_medium=referral&utm_campaign=photo_roast';
     if ((navigator as any).share) {
       (navigator as any).share({text: text, title: 'My Ugly Schmucks photo roast'}).catch(() => {});
       this.analytics.featureShare(this.feature, 'native', {score: score});

@@ -5,8 +5,8 @@
     <span class="sticker alt">No signup</span>
     <span class="sticker">18+</span>
     <h1>Roast my photo</h1>
-    <p class="sub">Upload a photo. Get a playful score and jokes about the pose, face, background, lighting, and framing. This is entertainment, not science — and not a beauty contest.</p>
-    <p class="proof">Personality &gt; looks. The roast is about the snapshot, not your worth.</p>
+    <p class="sub">Upload a photo. Get roasted for the pose, the face, the outfit, the background, and the lighting. Sharp, silly, and not a beauty contest.</p>
+    <p class="proof">Personality &gt; looks. We roast the photo choices, not your worth.</p>
   </header>
 
   <section class="card" *ngIf="sharedScore && !result">
@@ -31,11 +31,11 @@
   </section>
 
   <section class="card result" *ngIf="result">
-    <p class="kicker">Entertainment score</p>
-    <div class="gauge"><strong>{{result.score}}</strong><span>/100<br>silly roast score</span></div>
-    <p class="fine">Not a scientific measurement. Not a rating of you as a person.</p>
+    <p class="kicker">Roast score</p>
+    <div class="gauge"><strong>{{result.score}}</strong><span>/100<br>comedy roast score</span></div>
+    <p class="fine">Low scores are part of the bit. Not science. Not a rating of you as a person.</p>
     <h2>{{result.headline}}</h2>
-    <p *ngIf="result.faceFound === false" class="soon">No clear face showed up, so the roast went after the scene instead.</p>
+    <p *ngIf="result.faceFound === false" class="soon">No clear face showed up, so the roast went after the scene that chickened out.</p>
     <ul class="jokes">
       <li *ngFor="let j of result.jokes">{{j}}</li>
     </ul>
@@ -56,6 +56,17 @@
       <span *ngIf="copied">Copied! The photo is not in the share.</span>
     </div>
     <p class="fine">Sharing sends the score and a link back here. Your photo is not included.</p>
+  </section>
+
+  <section class="card">
+    <h2>Example roast, not your photo</h2>
+    <p class="fine">Just the tone. Your roast is written from the photo you upload.</p>
+    <p><strong>22/100 — Kitchen lighting filed a complaint</strong></p>
+    <ul class="jokes">
+      <li>That smile practiced in the bathroom mirror, and the mirror asked for a retake.</li>
+      <li>The pose heard “act natural” and chose yearbook-committee stillness.</li>
+      <li>The sink behind you has more personality than this crop, and the sink is a sink.</li>
+    </ul>
   </section>
 
   <section class="card faq">
