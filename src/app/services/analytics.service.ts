@@ -241,37 +241,55 @@ export class AnalyticsService {
             }]
         };
         this.attachStoredFeature(checkoutParams);
+        this.postAttribution(checkoutParams['trigger']);
         this.track('begin_checkout', checkoutParams);
     }
 
     purchase(): void {
-        let pending: any = null;
+        // Purchase is now tracked SERVER-SIDE from the PayPal IPN
+        // (GaPurchaseTracker -> GA4 Measurement Protocol, deduped by
+        // real txn_id). Firing here too would double-count with a
+        // different transaction_id, and this path missed buyers who
+        // never returned from PayPal (2026-12-28). Just clear the stash.
+        try { sessionStorage.removeItem(AnalyticsService.CHECKOUT_KEY); } catch (e) {}
+        try { localStorage.removeItem('paywall_attribution'); } catch (e) {}
+    }
+
+    /** GA user_id = internal numeric id only, never email/PII. */
+    setUserId(userId: any): void {
         try {
-            const raw = sessionStorage.getItem(AnalyticsService.CHECKOUT_KEY);
-            if (raw) {
-                pending = JSON.parse(raw);
-                sessionStorage.removeItem(AnalyticsService.CHECKOUT_KEY);
+            if (typeof gtag === 'function' && userId != null) {
+                gtag('set', {user_id: String(userId)});
             }
         } catch (e) {}
-        const params: {[key: string]: any} = {
-            // No PayPal txn id is exposed to the client; timestamp+product
-            // is the best available dedupe key. Server-side purchase
-            // tracking (IPN -> GA4 MP) is the Phase 2 upgrade.
-            transaction_id: 'web-' + Date.now()
-        };
-        const src=(pending&&pending.source)||this.attribution(); if(src){params['source']=src;params['trigger']=src; try{localStorage.removeItem('paywall_attribution');}catch(e){}}
-        if (pending) {
-            params['currency'] = pending.currency;
-            params['value'] = pending.price;
-            params['items'] = [{
-                item_id: String(pending.id),
-                item_name: pending.durationText + ' Membership',
-                price: pending.price,
-                quantity: 1
-            }];
-        }
-        this.attachStoredFeature(params);
-        this.track('purchase', params);
+    }
+
+    /**
+     * Persist attribution + paywall trigger server-side (authenticated)
+     * so the IPN purchase event carries them. Fire-and-forget.
+     */
+    postAttribution(trigger?: string): void {
+        try {
+            const raw = localStorage.getItem('authContext');
+            if (!raw) { return; }
+            const ctx = JSON.parse(raw);
+            if (!ctx || !ctx.token) { return; }
+            const first = this.readJson(AnalyticsService.FIRST_KEY) || this.readCurrentAcquisition();
+            const body: any = {
+                utm_source: first.acquisition_source || '',
+                utm_medium: first.acquisition_medium || '',
+                utm_campaign: first.acquisition_campaign || '',
+                referrer: first.referrer || '',
+                landing_page: (typeof window !== 'undefined' ? window.location.pathname : '')
+            };
+            const t = trigger || this.attribution();
+            if (t) { body.paywall_trigger = t; }
+            fetch('https://d2vsxmtba5ou2b.cloudfront.net/api/analytics/attribution', {
+                method: 'POST', keepalive: true,
+                headers: {'Content-Type': 'application/json', 'authorization': ctx.token},
+                body: JSON.stringify(body)
+            }).catch(() => {});
+        } catch (e) {}
     }
 
     private attachStoredFeature(params: {[key: string]: any}): void {

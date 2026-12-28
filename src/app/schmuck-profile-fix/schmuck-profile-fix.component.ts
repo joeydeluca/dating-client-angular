@@ -164,10 +164,8 @@ export class SchmuckProfileFixComponent implements OnInit, OnDestroy {
       if(o.status==='fulfilled'){
         this.resultRaw=o.result||'';
         try{this.result=JSON.parse(o.result);}catch(e){this.result=null;}
-        if(!localStorage.getItem('pf_purchased_'+token)){
-          try{localStorage.setItem('pf_purchased_'+token,'1');}catch(e){}
-          this.analytics.schmuckFix('purchase',{transaction_id:token,currency:'USD',value:9.99,items:[{item_id:'schmuck-profile-fix',item_name:'Schmuck Profile Fix',price:9.99,quantity:1}]});
-        }
+        // Purchase tracked server-side from IPN (deduped by txn_id);
+        // client firing would double-count.
         this.cta('fulfilled');
       } else if((o.status==='pending'||o.status==='paid') && tries<40){
         setTimeout(()=>this.pollOrder(token,tries+1),3000);
