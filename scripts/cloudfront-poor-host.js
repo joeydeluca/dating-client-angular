@@ -13,6 +13,11 @@ function handler(event) {
     return req;
   }
 
+  // This distribution serves "/" through the error fallback when the
+  // default root object is not applied. After the fallback became the
+  // neutral shell, "/" has to request index.html explicitly.
+  if (uri === '/') req.uri = '/index.html';
+
   // S3 treats ?restore= as RestoreObject and returns 405. Rewrite old
   // restore emails onto a harmless query key before the origin request.
   if (req.querystring && req.querystring.restore) {
