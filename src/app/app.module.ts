@@ -28,6 +28,7 @@ import {AiProfileComponent} from './ai-profile/ai-profile.component';
 import {SchmuckProfileFixComponent} from './schmuck-profile-fix/schmuck-profile-fix.component';
 import {PhotoRatingComponent} from './photo-rating/photo-rating.component';
 import {PoorSchmucksComponent} from './poor-schmucks/poor-schmucks.component';
+import {DatingPersonalityComponent} from './dating-personality/dating-personality.component';
 import {AiTeaserComponent} from './components/ai-teaser/ai-teaser.component';
 import {AnalyticsService} from './services/analytics.service';
 import {BlockService} from './services/block.service';
@@ -100,6 +101,7 @@ import { AdminModerationComponent } from './admin-moderation/admin-moderation.co
     SchmuckProfileFixComponent,
     PhotoRatingComponent,
     PoorSchmucksComponent,
+    DatingPersonalityComponent,
     AiTeaserComponent,
     VerifyPaymentComponent,
     SettingsComponent,

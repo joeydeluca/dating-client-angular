@@ -1,0 +1,82 @@
+<main class="quiz">
+  <header class="hero">
+    <p class="brand">💘 UGLY SCHMUCKS</p>
+    <span class="sticker">Free · no signup</span>
+    <span class="sticker alt">About a minute</span>
+    <h1 *ngIf="view !== 'result'">What’s your dating personality?</h1>
+    <h1 *ngIf="view === 'result'">{{result.emoji}} {{result.name}}</h1>
+    <p class="sub" *ngIf="view === 'intro'">Six quick questions. A funny, friendly result. Personality first — looks can wait their turn.</p>
+    <p class="sub" *ngIf="view === 'quiz'">{{progressLabel}}. Pick the answer that sounds most like you.</p>
+    <p class="sub" *ngIf="view === 'result'">{{result.tagline}}</p>
+  </header>
+
+  <section class="card intro" *ngIf="view === 'intro'">
+    <h2>A tiny quiz for people who date with their personality</h2>
+    <p>Ugly Schmucks is for adults who’d rather be known for how they think, joke, and show up. This quiz is just for fun — it does not match you with anyone, and you do not need an account to see your result.</p>
+    <ol class="how">
+      <li>Answer six questions</li>
+      <li>Get your dating personality</li>
+      <li>Share it, or go meet people who value the same thing</li>
+    </ol>
+    <button type="button" class="primary" (click)="start('intro')">Start the quiz</button>
+    <p class="fine">Takes about a minute. No email required.</p>
+  </section>
+
+  <section class="card quiz-q" *ngIf="view === 'quiz'">
+    <p class="progress" aria-live="polite">{{progressLabel}}</p>
+    <div class="bar" aria-hidden="true"><i [style.width.%]="((step + 1) / questions.length) * 100"></i></div>
+    <h2>{{question.prompt}}</h2>
+    <div class="answers" role="group" [attr.aria-label]="question.prompt">
+      <button type="button" *ngFor="let answer of question.answers; let i = index" (click)="pick(i)">{{answer.text}}</button>
+    </div>
+    <button type="button" class="ghost" (click)="back()">Back</button>
+  </section>
+
+  <section class="card result" *ngIf="view === 'result' && result">
+    <p class="kicker" *ngIf="ownResult">Your dating personality</p>
+    <p class="kicker" *ngIf="!ownResult">A shared dating personality</p>
+    <p class="blurb">{{result.blurb}}</p>
+    <ul class="traits">
+      <li *ngFor="let trait of result.traits">{{trait}}</li>
+    </ul>
+    <p class="date-idea"><strong>Date energy:</strong> {{result.dateIdea}}</p>
+
+    <div class="share-row" *ngIf="ownResult">
+      <button type="button" class="primary" (click)="share()">Share this result</button>
+      <span class="copied" *ngIf="copied">Link copied</span>
+      <button type="button" class="ghost" (click)="retake()">Retake the quiz</button>
+    </div>
+
+    <div class="invite" *ngIf="!ownResult">
+      <h2>Take the quiz yourself</h2>
+      <p>Someone shared {{result.name}}. Your result might be completely different — that’s half the fun.</p>
+      <button type="button" class="primary" (click)="start('shared')">Take the quiz</button>
+    </div>
+
+    <div class="join">
+      <h2>Meet people who value personality</h2>
+      <p>Ugly Schmucks is a dating site for adults who care more about personality than appearance. Join free to search singles, send flirts, and see who’s here. This quiz does not match you with similar types — it just gives you a fun label and a place to start.</p>
+      <a *ngIf="!loggedIn" class="cta" [href]="joinUrl" (click)="cta('join')">Join Ugly Schmucks free</a>
+      <a *ngIf="loggedIn" class="cta" routerLink="/search" (click)="cta('search')">Search singles</a>
+      <p class="fine">18+ only. Joining is free.</p>
+    </div>
+  </section>
+
+  <section class="card types" *ngIf="view !== 'quiz'">
+    <h2>The six dating personalities</h2>
+    <ul>
+      <li *ngFor="let item of results">
+        <a [routerLink]="['/dating-personality', item.slug]">{{item.emoji}} {{item.name}}</a>
+        — {{item.tagline}}
+      </li>
+    </ul>
+  </section>
+
+  <nav class="seo" aria-label="More from Ugly Schmucks">
+    <a routerLink="/dating-personality">Dating personality quiz</a>
+    <a routerLink="/profile-fix">Free dating profile fix</a>
+    <a routerLink="/poor-schmucks">Cheap date ideas</a>
+    <a routerLink="/">Ugly Schmucks home</a>
+  </nav>
+  <footer class="foot">Ugly Schmucks · Personality &gt; looks · <a routerLink="/support">Support</a></footer>
+</main>

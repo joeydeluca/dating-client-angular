@@ -9,10 +9,26 @@ declare let gtag: Function;
  * All calls are guarded: if gtag is blocked/absent, this is a no-op.
  * Every event carries `variant` from localStorage 'exp_variant' when set,
  * so experiment splits can be read in GA4 without a new vendor.
+ *
+ * Shared free-tool funnel tracking for personality_quiz and photo_roast.
+ * Event names stay the same across tools; `feature` identifies the tool.
+ * Acquisition is first-touch and stored without personal information.
  */
+export interface AcquisitionSnapshot {
+    acquisition_source: string;
+    acquisition_medium: string;
+    acquisition_campaign: string;
+    acquisition_channel: string;
+    referrer: string;
+}
+
 @Injectable()
 export class AnalyticsService {
     private static readonly CHECKOUT_KEY = 'pending_checkout';
+    private static readonly FIRST_KEY = 'us_acq_first';
+    private static readonly FEATURE_KEY = 'us_acq_feature';
+    private static readonly SEARCH_HOSTS = ['google.', 'bing.', 'yahoo.', 'duckduckgo.', 'baidu.', 'yandex.'];
+    private static readonly SOCIAL_HOSTS = ['facebook.', 'instagram.', 'twitter.', 't.co', 'x.com', 'tiktok.', 'reddit.', 'linkedin.', 'pinterest.', 'youtube.', 'snapchat.'];
 
     private track(event: string, params: {[key: string]: any} = {}): void {
         try {
@@ -29,8 +45,83 @@ export class AnalyticsService {
         }
     }
 
+    /** Record first-touch acquisition once. Safe to call on every page. */
+    captureAcquisition(): void {
+        try {
+            const current = this.readCurrentAcquisition();
+            if (!this.readJson(AnalyticsService.FIRST_KEY)) {
+                this.writeJson(AnalyticsService.FIRST_KEY, current);
+            }
+        } catch (e) {}
+    }
+
+    /** Record how the visitor entered a free tool. Share/UTM visits replace the tool entry, not first touch. */
+    captureFeatureEntry(feature: string): void {
+        this.captureAcquisition();
+        try {
+            const current: any = this.readCurrentAcquisition();
+            const stored = this.readJson(AnalyticsService.FEATURE_KEY);
+            const incoming = current.acquisition_channel !== 'direct' && current.acquisition_channel !== 'internal';
+            if (!stored || stored.feature !== feature || incoming) {
+                current.feature = feature;
+                this.writeJson(AnalyticsService.FEATURE_KEY, current);
+            }
+        } catch (e) {}
+    }
+
+    featureParams(feature: string, extra: {[key: string]: any} = {}): {[key: string]: any} {
+        const first = this.readJson(AnalyticsService.FIRST_KEY) || this.readCurrentAcquisition();
+        const entry = this.readJson(AnalyticsService.FEATURE_KEY);
+        const active = (entry && (!feature || entry.feature === feature)) ? entry : first;
+        const params: {[key: string]: any} = {
+            feature: feature || (entry && entry.feature) || '',
+            acquisition_source: active.acquisition_source || '(direct)',
+            acquisition_medium: active.acquisition_medium || '(none)',
+            acquisition_campaign: active.acquisition_campaign || '(none)',
+            acquisition_channel: active.acquisition_channel || 'direct',
+            referrer: active.referrer || '',
+            first_acquisition_source: first.acquisition_source || '(direct)',
+            first_acquisition_medium: first.acquisition_medium || '(none)',
+            first_acquisition_campaign: first.acquisition_campaign || '(none)',
+            first_acquisition_channel: first.acquisition_channel || 'direct'
+        };
+        Object.keys(extra || {}).forEach(key => { params[key] = extra[key]; });
+        return params;
+    }
+
+    featureLanding(feature: string, extra: {[key: string]: any} = {}): void {
+        this.captureFeatureEntry(feature);
+        this.track('feature_landing', this.featureParams(feature, extra));
+    }
+
+    featureStart(feature: string, extra: {[key: string]: any} = {}): void {
+        this.track('feature_start', this.featureParams(feature, extra));
+    }
+
+    featureComplete(feature: string, extra: {[key: string]: any} = {}): void {
+        this.track('feature_complete', this.featureParams(feature, extra));
+    }
+
+    featureShare(feature: string, method: string, extra: {[key: string]: any} = {}): void {
+        const params = this.featureParams(feature, extra);
+        params['share_method'] = method;
+        this.track('feature_share', params);
+    }
+
+    featureSignupClick(feature: string, extra: {[key: string]: any} = {}): void {
+        this.captureFeatureEntry(feature);
+        this.track('feature_signup_click', this.featureParams(feature, extra));
+    }
+
+    storedFeature(): string {
+        const entry = this.readJson(AnalyticsService.FEATURE_KEY);
+        return (entry && entry.feature) || '';
+    }
+
     signUp(method: string = 'email'): void {
-        this.track('sign_up', {method});
+        const feature = this.storedFeature();
+        const params = feature ? this.featureParams(feature, {method}) : {method};
+        this.track('sign_up', params);
     }
 
     /** Landing CTA click; `location` is a fixed label, never user input. */
@@ -60,6 +151,7 @@ export class AnalyticsService {
             params['value'] = product.price;
             params['plan_months'] = product.durationMonths;
         }
+        this.attachStoredFeature(params);
         this.track('checkout_started', params);
     }
 
@@ -74,7 +166,8 @@ export class AnalyticsService {
     emailOptInDeclined(): void { this.track('email_optin_declined', {source: 'popup'}); }
 
     joinStart(): void {
-        this.track('join_start', {});
+        const feature = this.storedFeature();
+        this.track('join_start', feature ? this.featureParams(feature) : {});
     }
 
     /** Onboarding step viewed; `step` is a fixed label (basics/photo/prompts), never user input. */
@@ -131,7 +224,7 @@ export class AnalyticsService {
                 durationText: product.durationText, source: source||this.attribution()||'upgrade_page'
             }));
         } catch (e) {}
-        this.track('begin_checkout', {
+        const checkoutParams: {[key: string]: any} = {
             source: source||this.attribution()||'upgrade_page', trigger: source||this.attribution()||'upgrade_page',
             currency: product.currency,
             value: product.price,
@@ -141,7 +234,9 @@ export class AnalyticsService {
                 price: product.price,
                 quantity: 1
             }]
-        });
+        };
+        this.attachStoredFeature(checkoutParams);
+        this.track('begin_checkout', checkoutParams);
     }
 
     purchase(): void {
@@ -170,6 +265,129 @@ export class AnalyticsService {
                 quantity: 1
             }];
         }
+        this.attachStoredFeature(params);
         this.track('purchase', params);
+    }
+
+    private attachStoredFeature(params: {[key: string]: any}): void {
+        const feature = this.storedFeature();
+        if (!feature) {
+            return;
+        }
+        const extra = this.featureParams(feature);
+        Object.keys(extra).forEach(key => {
+            if (params[key] == null) {
+                params[key] = extra[key];
+            }
+        });
+    }
+
+    private readCurrentAcquisition(): AcquisitionSnapshot {
+        const empty: AcquisitionSnapshot = {
+            acquisition_source: '(direct)',
+            acquisition_medium: '(none)',
+            acquisition_campaign: '(none)',
+            acquisition_channel: 'direct',
+            referrer: ''
+        };
+        if (typeof window === 'undefined') {
+            return empty;
+        }
+        const query = this.parseQuery(window.location.search || '');
+        const referrer = this.cleanReferrer(typeof document !== 'undefined' ? document.referrer : '');
+        const source = query.utm_source || '';
+        const medium = query.utm_medium || '';
+        const campaign = query.utm_campaign || '';
+        let channel = 'direct';
+        if (source === 'share' || (medium === 'referral' && (campaign === 'personality_quiz' || campaign === 'photo_roast'))) {
+            channel = 'share';
+        } else if (medium === 'organic' || (!source && this.hostMatches(referrer, AnalyticsService.SEARCH_HOSTS))) {
+            channel = 'organic';
+        } else if (medium === 'social' || this.hostMatches(referrer, AnalyticsService.SOCIAL_HOSTS)) {
+            channel = 'social';
+        } else if (source || medium || campaign) {
+            channel = medium || 'campaign';
+        } else if (referrer && this.isInternalReferrer(referrer)) {
+            channel = 'internal';
+        } else if (referrer) {
+            channel = 'referral';
+        }
+        return {
+            acquisition_source: source || (channel === 'organic' ? this.referrerHost(referrer) : (channel === 'direct' || channel === 'internal' ? '(direct)' : this.referrerHost(referrer) || '(direct)')),
+            acquisition_medium: medium || (channel === 'organic' ? 'organic' : (channel === 'social' ? 'social' : (channel === 'share' ? 'referral' : (channel === 'referral' ? 'referral' : '(none)')))),
+            acquisition_campaign: campaign || '(none)',
+            acquisition_channel: channel,
+            referrer: referrer
+        };
+    }
+
+    private parseQuery(search: string): {[key: string]: string} {
+        const out: {[key: string]: string} = {};
+        const raw = (search || '').replace(/^\?/, '');
+        if (!raw) {
+            return out;
+        }
+        raw.split('&').forEach(part => {
+            const bits = part.split('=');
+            const key = decodeURIComponent(bits[0] || '').slice(0, 80);
+            const value = decodeURIComponent((bits[1] || '').replace(/\+/g, ' ')).slice(0, 120);
+            if (key) {
+                out[key] = value;
+            }
+        });
+        return out;
+    }
+
+    private cleanReferrer(raw: string): string {
+        if (!raw) {
+            return '';
+        }
+        try {
+            const parsed = new URL(raw);
+            return (parsed.origin + parsed.pathname).slice(0, 180);
+        } catch (e) {
+            return '';
+        }
+    }
+
+    private referrerHost(referrer: string): string {
+        try {
+            return new URL(referrer).hostname.replace(/^www\./, '');
+        } catch (e) {
+            return '';
+        }
+    }
+
+    private hostMatches(referrer: string, needles: string[]): boolean {
+        const host = this.referrerHost(referrer);
+        if (!host) {
+            return false;
+        }
+        for (let i = 0; i < needles.length; i++) {
+            if (host === needles[i] || host.indexOf(needles[i]) !== -1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private isInternalReferrer(referrer: string): boolean {
+        const host = this.referrerHost(referrer);
+        return host === 'uglyschmucks.com' || host === 'poorschmucks.com' || host === 'localhost' || host === '127.0.0.1';
+    }
+
+    private readJson(key: string): any {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    private writeJson(key: string, value: any): void {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
     }
 }
