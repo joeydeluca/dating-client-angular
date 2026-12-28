@@ -36,6 +36,7 @@ var EXACT = {
   '/404': '404.html',
   '/404.html': '404.html',
   '/profile-fix': 'profile-fix-home',
+  '/photo-roast': 'photo-roast',
   '/poor-schmucks': 'poor-schmucks-home',
   '/poor-home': 'poor-home',
   '/spa-shell.html': 'spa-shell.html',

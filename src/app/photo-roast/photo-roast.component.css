@@ -1,0 +1,36 @@
+:host{display:block;background:#fff7fa}
+.roast{max-width:760px;margin:0 auto;padding:0 16px 64px;font-family:system-ui,sans-serif;color:#241428}
+.hero{background:linear-gradient(135deg,#3b1032,#6d1448 55%,#d81b60);color:#fff;border-radius:0 0 28px 28px;padding:36px 24px 30px;margin:0 -16px 8px}
+.brand{letter-spacing:.14em;font-weight:900;color:#ffd1e3;margin:0 0 10px}
+.sticker{display:inline-block;background:#ffd54f;color:#241428;font-weight:800;border-radius:999px;padding:4px 12px;margin:0 6px 12px 0;transform:rotate(-2deg);font-size:.85rem}
+.sticker.alt{background:#fff;transform:rotate(1.5deg)}
+h1{font-size:2.5rem;line-height:1.05;margin:.15em 0}
+.sub{font-size:1.15rem;color:#ffe3ef}
+.proof{font-weight:700;color:#ffd54f}
+.card{background:#fff;border:2px solid #241428;border-radius:18px;padding:22px;margin:20px 0;box-shadow:6px 6px 0 #ffd1e3}
+.drop{display:flex;align-items:center;justify-content:center;min-height:180px;border:2px dashed #d81b60;border-radius:16px;background:#fff5f9;cursor:pointer;padding:12px;text-align:center;font-weight:700;position:relative;overflow:hidden}
+.drop.over{background:#ffe3ef}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop img{max-width:100%;max-height:320px;border-radius:12px}
+.row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+button,.cta,.share{background:#d81b60;color:#fff;border:0;border-radius:999px;padding:14px 24px;font-weight:800;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:#fff;color:#d81b60;border:2px solid #d81b60}
+button[disabled]{opacity:.6}
+.cta{background:#241428}
+.gauge{display:flex;align-items:center;gap:8px;margin:8px 0}
+.gauge strong{font-size:3rem;color:#d81b60;line-height:1}
+.gauge span{font-size:.8rem;color:#777;line-height:1.2}
+.kicker{letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#d81b60;margin:0}
+.jokes{padding-left:18px;font-size:1.05rem}
+.jokes li{margin:8px 0}
+.notes{display:grid;gap:8px}
+.notes div{background:#fff5f9;border-radius:12px;padding:10px 12px}
+.notes dt{font-weight:800;color:#d81b60}
+.notes dd{margin:4px 0 0}
+.fit{background:#fff5f9;border:2px solid #ffd1e3;border-radius:14px;padding:16px;margin-top:16px}
+.seo{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+.seo a{color:#d81b60;font-weight:600}
+.fine{color:#777;font-size:.85rem}
+.soon{font-weight:700}
+.err{color:#8b1038;font-weight:700}
+@media(max-width:560px){h1{font-size:2rem}.hero{padding:28px 18px 24px}}
