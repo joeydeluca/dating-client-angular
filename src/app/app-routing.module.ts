@@ -20,6 +20,7 @@ import {SettingsComponent} from './settings/settings.component';
 import {SupportComponent} from './support/support.component';
 import {AiProfileComponent} from './ai-profile/ai-profile.component';
 import {SchmuckProfileFixComponent} from './schmuck-profile-fix/schmuck-profile-fix.component';
+import {PhotoRatingComponent} from './photo-rating/photo-rating.component';
 import {PoorSchmucksComponent} from './poor-schmucks/poor-schmucks.component';
 import {DatingPersonalityComponent} from './dating-personality/dating-personality.component';
 import {NotFoundComponent} from './not-found/not-found.component';
@@ -70,6 +71,7 @@ const routes: Routes = [
   { path: 'ai-profile', component: AiProfileComponent, canActivate: [AuthGuard]},
   { path: 'profile-fix', component: SchmuckProfileFixComponent},
   { path: 'profile-fix/:slug', component: SchmuckProfileFixComponent},
+  { path: 'photo-rating', component: PhotoRatingComponent},
   { path: 'poor-schmucks', component: PoorSchmucksComponent},
   { path: 'poor-schmucks/:slug', component: PoorSchmucksComponent},
   { path: 'dating-personality', component: DatingPersonalityComponent},

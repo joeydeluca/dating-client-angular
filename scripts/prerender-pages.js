@@ -268,6 +268,8 @@ async function main() {
   writeHtml('404.html', notFound);
   n++;
 
+  writeHtml('photo-rating', await capture(browser, ugly + '/photo-rating', 'photo-rating h1'));
+  n++;
   writeHtml('profile-fix-home', await capture(browser, ugly + '/profile-fix', 'schmuck-profile-fix h1'));
   n++;
   for (var i = 0; i < FIX_SLUGS.length; i++) {

@@ -1,0 +1,69 @@
+<main class="rate">
+  <header class="hero">
+    <p class="brand">💘 UGLY SCHMUCKS</p>
+    <span class="sticker">Free photo rating</span>
+    <span class="sticker alt">Entertainment only</span>
+    <h1>A playful photo score. Personality still wins.</h1>
+    <p class="sub">Upload a photo and get a fun score plus a kind comment about lighting, framing, and expression. This is not a beauty contest and not a scientific measurement.</p>
+    <ol class="steps">
+      <li><strong>1.</strong> Choose a JPEG or PNG photo</li>
+      <li><strong>2.</strong> Get a score and friendly tips</li>
+      <li><strong>3.</strong> Join Ugly Schmucks, where personality matters more</li>
+    </ol>
+    <p class="proof">18+ only. No signup required to try it.</p>
+  </header>
+
+  <section class="card tool">
+    <h2>Rate my photo</h2>
+    <p class="fine">We look at the photo you upload — light, sharpness, crop, and expression — then throw the file away. We do not store it.</p>
+    <label class="drop" [class.over]="dragOver" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+      <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" (change)="onFile($event)" [disabled]="scoring">
+      <span *ngIf="!previewUrl">Drop a photo here, or tap to choose one</span>
+      <img *ngIf="previewUrl" [src]="previewUrl" alt="Preview of the photo you selected. It stays on this device except for scoring.">
+    </label>
+    <p *ngIf="scoring" class="soon">Scoring your photo…</p>
+    <p *ngIf="error" class="error" role="alert">{{error}}</p>
+
+    <div *ngIf="result" class="result">
+      <h2>Your playful score</h2>
+      <div class="score-row">
+        <div class="gauge"><strong>{{result.score}}</strong><span>/100<br>for fun</span></div>
+        <div class="bar"><i [style.width.%]="result.score"></i></div>
+      </div>
+      <p class="comment">{{result.comment}}</p>
+      <p *ngIf="result.note" class="fine">{{result.note}}</p>
+      <ul class="tips">
+        <li *ngFor="let tip of result.tips">{{tip}}</li>
+      </ul>
+      <p class="fine">{{result.disclaimer}}</p>
+      <div class="actions">
+        <button type="button" (click)="share()">Share this score</button>
+        <button type="button" class="ghost" (click)="reset()">Try another photo</button>
+      </div>
+      <p *ngIf="shareNote" class="soon">{{shareNote}}</p>
+      <p class="fine">Sharing sends the score and a link. It never includes your photo.</p>
+    </div>
+  </section>
+
+  <section class="card offer">
+    <h2>Looks are a lousy ranking system</h2>
+    <p>Ugly Schmucks is a dating site for adults who would rather be known for personality. Join free, search singles, and skip the beauty-contest filters.</p>
+    <a class="cta" routerLink="/" [queryParams]="{utm_source:'photo_rating',utm_medium:'seo',utm_campaign:'join'}" (click)="signup()">Join Ugly Schmucks free</a>
+    <p class="or">— or —</p>
+    <a class="cta dark" routerLink="/profile-fix" [queryParams]="{utm_source:'photo_rating',utm_medium:'funnel',utm_campaign:'profile_fix'}" (click)="profileFix()">Fix the parts you can change with Profile Fix</a>
+    <p class="fine">Profile Fix helps with bios, prompts, and photo-order tips. The photo rating above already covers lighting, framing, and expression.</p>
+  </section>
+
+  <section class="card faq">
+    <h2>Privacy, plainly</h2>
+    <p>Your photo is sent to Ugly Schmucks servers and Amazon Rekognition so we can score lighting, framing, and expression. The file is deleted immediately after scoring. We do not store uploaded photos, and we do not put them in analytics.</p>
+    <p>The score is entertainment. It is not a scientific measurement of attractiveness, and comments stay friendly. We do not comment on sensitive traits.</p>
+    <p>This tool is for adults 18 and over.</p>
+  </section>
+
+  <nav class="seo" aria-label="More from Ugly Schmucks">
+    <a routerLink="/">Ugly Schmucks home</a>
+    <a routerLink="/profile-fix">Profile Fix</a>
+    <a routerLink="/poor-schmucks">Cheap date ideas</a>
+  </nav>
+</main>
