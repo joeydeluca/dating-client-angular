@@ -13,6 +13,13 @@ function handler(event) {
     return req;
   }
 
+  // S3 treats ?restore= as RestoreObject and returns 405. Rewrite old
+  // restore emails onto a harmless query key before the origin request.
+  if (req.querystring && req.querystring.restore) {
+    req.querystring.closedAccount = req.querystring.restore;
+    delete req.querystring.restore;
+  }
+
   if (allowed(uri)) return req;
   return {
     statusCode: 404,
