@@ -16,6 +16,19 @@ jobs:
           paths:
             - "node_modules"
       - run:
+          name: Ensure Chrome for prerender
+          command: |
+            if command -v google-chrome >/dev/null 2>&1 || command -v google-chrome-stable >/dev/null 2>&1; then
+              command -v google-chrome || command -v google-chrome-stable
+              exit 0
+            fi
+            echo "Chrome not on PATH; installing google-chrome-stable"
+            curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
+            echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
+            sudo apt-get update
+            sudo apt-get install -y google-chrome-stable
+            command -v google-chrome-stable
+      - run:
           name: Build (all branches)
           command: npx ng build --configuration production && node scripts/prerender-pages.js
       - aws-cli/setup
