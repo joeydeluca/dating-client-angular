@@ -7,7 +7,8 @@ import {environment} from '../../environments/environment';
 
 /**
  * Public photo roast. Distinct from the text-based Profile Fix
- * "Roast my profile" tool. Photos are posted for scoring and are not kept.
+ * "Roast my profile" tool. Scoring does not keep the photo. A photo is
+ * stored only if the user chooses to share it.
  */
 @Component({
   selector: 'photo-roast',
@@ -21,16 +22,28 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   private previewObjectUrl = '';
   file: File = null;
   loading = false;
+  preparing = false;
   error = '';
   result: any = null;
   sharedScore: number = null;
+  sharedView = false;
+  sharedPhotoUrl: SafeUrl | string = '';
+  shareToken = '';
+  shareMode: '' | 'photo' | 'score' = '';
+  confirmPhotoShare = false;
+  sharing = false;
+  shareEnabled = false;
+  shareRetentionDays = 30;
   copied = false;
   canNativeShare = false;
+  isMobile = typeof navigator !== 'undefined' && this.detectMobile();
   provider = 'our AI provider';
   scoringEnabled = true;
   dragOver = false;
   private started = false;
+  private pickSeq = 0;
   readonly feature = 'photo_roast';
+  readonly maxBytes = 5 * 1024 * 1024;
   readonly shareNetworks = [
     {id: 'x', label: 'X'},
     {id: 'facebook', label: 'Facebook'},
@@ -76,7 +89,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
           {'@type': 'Question', name: 'Is the photo roast free?',
             acceptedAnswer: {'@type': 'Answer', text: 'Yes. Upload a photo for a free silly roast and entertainment score. No signup required.'}},
           {'@type': 'Question', name: 'Do you keep my photo?',
-            acceptedAnswer: {'@type': 'Answer', text: 'No. The photo is sent to our server and AI provider only to write the roast, then deleted immediately.'}},
+            acceptedAnswer: {'@type': 'Answer', text: 'Scoring does not keep the photo. It is stored only if you choose to share it. Anyone with that link can view it for 30 days, then it is deleted.'}},
           {'@type': 'Question', name: 'Is the score scientific?',
             acceptedAnswer: {'@type': 'Answer', text: 'No. The score is entertainment, not a measurement of looks or worth.'}}
         ]}
@@ -89,10 +102,14 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
       const raw = q.get('score');
       const n = raw ? parseInt(raw, 10) : NaN;
       this.sharedScore = (!isNaN(n) && n >= 1 && n <= 100) ? n : null;
+      const token = q.get('share') || '';
+      if (/^[A-Za-z0-9_-]{32}$/.test(token)) this.loadShare(token);
     });
     this.http.get<any>(environment.apiUrl + '/photo-roast/status').subscribe(s => {
       if (s && s.provider && String(s.provider).indexOf('mock') === -1) this.provider = s.provider;
       this.scoringEnabled = !s || s.enabled !== false;
+      this.shareEnabled = !!(s && s.shareEnabled);
+      if (s && s.shareRetentionDays) this.shareRetentionDays = s.shareRetentionDays;
     }, () => {});
   }
 
@@ -102,8 +119,10 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   }
 
   onFile(ev: any) {
-    const f = ev && ev.target && ev.target.files && ev.target.files[0];
+    const input = ev && ev.target;
+    const f = input && input.files && input.files[0];
     this.takeFile(f);
+    if (input) input.value = '';
   }
 
   onDrop(ev: DragEvent) {
@@ -113,38 +132,43 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
     this.takeFile(f);
   }
 
+  openGallery(input: HTMLInputElement) {
+    if (input) input.click();
+  }
+
   takeFile(f: File) {
     this.error = '';
     this.result = null;
     this.copied = false;
+    this.shareMode = '';
+    this.shareToken = '';
+    this.confirmPhotoShare = false;
     if (!f) return;
-    const name = (f.name || '').toLowerCase();
-    const type = (f.type || '').toLowerCase();
-    const okType = type === 'image/jpeg' || type === 'image/png' || /\.jpe?g$/.test(name) || /\.png$/.test(name);
-    if (!okType) {
-      this.error = 'Please upload a JPEG or PNG photo.';
+    const seq = ++this.pickSeq;
+    this.preparing = true;
+    this.preparePhoto(f).then(prepared => {
+      if (seq !== this.pickSeq) return;
+      this.preparing = false;
+      this.file = prepared;
+      this.clearPreview();
+      this.previewObjectUrl = URL.createObjectURL(prepared);
+      this.previewUrl = this.sanitizer.bypassSecurityTrustUrl(this.previewObjectUrl);
+      const type = (prepared.type || '').toLowerCase();
+      if (!this.started) {
+        this.started = true;
+        this.analytics.featureStart(this.feature, {file_kind: type === 'image/png' ? 'png' : 'jpeg'});
+      }
+    }).catch(err => {
+      if (seq !== this.pickSeq) return;
+      this.preparing = false;
       this.file = null;
       this.clearPreview();
-      return;
-    }
-    if (f.size > 5 * 1024 * 1024) {
-      this.error = 'That photo is too large. Please use a JPEG or PNG under 5 MB.';
-      this.file = null;
-      this.clearPreview();
-      return;
-    }
-    this.file = f;
-    this.clearPreview();
-    this.previewObjectUrl = URL.createObjectURL(f);
-    this.previewUrl = this.sanitizer.bypassSecurityTrustUrl(this.previewObjectUrl);
-    if (!this.started) {
-      this.started = true;
-      this.analytics.featureStart(this.feature, {file_kind: type === 'image/png' ? 'png' : 'jpeg'});
-    }
+      this.error = (err && err.message) || 'Please upload a JPEG or PNG photo.';
+    });
   }
 
   roast() {
-    if (!this.file || this.loading) return;
+    if (!this.file || this.loading || this.preparing) return;
     if (!this.started) {
       this.started = true;
       this.analytics.featureStart(this.feature, {file_kind: 'jpeg'});
@@ -171,9 +195,95 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   }
 
   shareUrl(): string {
+    const origin = (typeof location !== 'undefined' && location.origin) ? location.origin : 'https://www.uglyschmucks.com';
+    const utm = '&utm_source=share&utm_medium=referral&utm_campaign=photo_roast';
+    if (this.shareMode === 'photo' && this.shareToken) {
+      return origin + '/photo-roast?share=' + this.shareToken + utm;
+    }
     const score = this.result && this.result.score ? this.result.score : '';
-    return 'https://www.uglyschmucks.com/photo-roast?score=' + score
-      + '&utm_source=share&utm_medium=referral&utm_campaign=photo_roast';
+    return origin + '/photo-roast?score=' + score + utm;
+  }
+
+  chooseScoreShare() {
+    this.shareMode = 'score';
+    this.confirmPhotoShare = false;
+    this.shareToken = '';
+    this.copied = false;
+  }
+
+  askPhotoShare() {
+    if (!this.shareEnabled || !this.file || !this.result) return;
+    this.confirmPhotoShare = true;
+    this.error = '';
+  }
+
+  cancelPhotoShare() {
+    this.confirmPhotoShare = false;
+  }
+
+  confirmSharePhoto() {
+    if (!this.file || !this.result || this.sharing) return;
+    if (!this.result.shareProof) {
+      this.error = 'This roast can no longer be shared with the photo. Roast it again.';
+      return;
+    }
+    this.sharing = true;
+    this.error = '';
+    const body = new FormData();
+    body.append('file', this.file, this.file.name || 'photo.jpg');
+    body.append('shareProof', this.result.shareProof);
+    body.append('result', JSON.stringify(this.shareResultPayload()));
+    body.append('consent', 'true');
+    this.http.post<any>(environment.apiUrl + '/photo-roast/share', body).subscribe(r => {
+      this.sharing = false;
+      this.confirmPhotoShare = false;
+      this.shareToken = r && r.token ? r.token : '';
+      this.shareMode = this.shareToken ? 'photo' : '';
+      if (!this.shareToken) this.error = 'Photo sharing is unavailable right now. You can still share the score.';
+    }, err => {
+      this.sharing = false;
+      const msg = err && err.error && (err.error.message || err.error.error);
+      this.error = msg || 'Photo sharing is unavailable right now. You can still share the score.';
+    });
+  }
+
+  private shareResultPayload() {
+    const r = this.result || {};
+    return {
+      score: r.score,
+      headline: r.headline,
+      jokes: r.jokes,
+      pose: r.pose,
+      expression: r.expression,
+      background: r.background,
+      lighting: r.lighting,
+      framing: r.framing,
+      faceFound: r.faceFound
+    };
+  }
+
+  private loadShare(token: string) {
+    this.http.get<any>(environment.apiUrl + '/photo-roast/share/' + token).subscribe(share => {
+      if (!share) return;
+      this.sharedView = true;
+      this.result = share;
+      this.sharedScore = null;
+      this.sharedPhotoUrl = environment.apiUrl + '/photo-roast/share/' + token + '/photo';
+      const title = 'Photo roast ' + share.score + '/100 | Ugly Schmucks';
+      const desc = (share.headline || 'A shared photo roast') + ' Comedy only. Personality still beats the picture.';
+      const page = ((typeof location !== 'undefined' && location.origin) ? location.origin : 'https://www.uglyschmucks.com')
+        + '/photo-roast?share=' + token;
+      this.title.setTitle(title);
+      this.meta.updateTag({name: 'description', content: desc});
+      this.meta.updateTag({property: 'og:title', content: title});
+      this.meta.updateTag({property: 'og:description', content: desc});
+      this.meta.updateTag({property: 'og:url', content: page});
+      this.meta.updateTag({property: 'og:image', content: environment.apiUrl + '/photo-roast/share/' + token + '/photo'});
+      this.meta.updateTag({name: 'twitter:card', content: 'summary_large_image'});
+      this.meta.updateTag({name: 'twitter:image', content: environment.apiUrl + '/photo-roast/share/' + token + '/photo'});
+    }, () => {
+      this.error = 'That roast link is gone or expired.';
+    });
   }
 
   shareText(): string {
@@ -229,12 +339,146 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   }
 
   reset() {
+    this.pickSeq++;
     this.result = null;
     this.error = '';
     this.file = null;
     this.copied = false;
     this.started = false;
+    this.preparing = false;
+    this.shareMode = '';
+    this.shareToken = '';
+    this.confirmPhotoShare = false;
+    this.sharing = false;
     this.clearPreview();
+  }
+
+  private detectMobile(): boolean {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || '';
+    const iPadOs = navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1;
+    return /Android|iPhone|iPad|iPod/i.test(ua) || iPadOs;
+  }
+
+  private preparePhoto(f: File): Promise<File> {
+    const name = (f.name || '').toLowerCase();
+    const type = (f.type || '').toLowerCase();
+    const jpegOrPng = type === 'image/jpeg' || type === 'image/jpg' || type === 'image/pjpeg'
+      || type === 'image/png' || /\.jpe?g$/.test(name) || /\.png$/.test(name);
+    if (jpegOrPng && f.size > 0 && f.size <= this.maxBytes) {
+      return Promise.resolve(f);
+    }
+    const looksLikeImage = jpegOrPng || type.indexOf('image/') === 0
+      || /\.(heic|heif|webp|gif|bmp|jfif)$/.test(name) || (!type && !name);
+    if (!looksLikeImage) {
+      return Promise.reject(new Error('Please upload a JPEG or PNG photo.'));
+    }
+    return this.decodeToCanvas(f).then(canvas => this.canvasToJpegFile(canvas, f.name));
+  }
+
+  private decodeToCanvas(f: File): Promise<HTMLCanvasElement> {
+    const draw = (source: CanvasImageSource, width: number, height: number) => {
+      if (!width || !height || width < 32 || height < 32) {
+        throw new Error('That photo is too small. Try a clearer photo.');
+      }
+      const maxEdge = 2048;
+      let w = width;
+      let h = height;
+      if (w > maxEdge || h > maxEdge) {
+        const scale = maxEdge / Math.max(w, h);
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('That photo could not be prepared. Please try a JPEG or PNG.');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(source, 0, 0, w, h);
+      return canvas;
+    };
+
+    const viaImage = () => new Promise<HTMLCanvasElement>((resolve, reject) => {
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          resolve(draw(img, img.naturalWidth || img.width, img.naturalHeight || img.height));
+        } catch (e) {
+          reject(e);
+        }
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('That photo could not be read. Please try a JPEG or PNG, or take a new photo.'));
+      };
+      img.src = url;
+    });
+
+    const createBitmap = (window as any).createImageBitmap;
+    if (typeof createBitmap === 'function') {
+      return createBitmap(f, {imageOrientation: 'from-image'}).then((bitmap: ImageBitmap) => {
+        try {
+          const canvas = draw(bitmap, bitmap.width, bitmap.height);
+          if (bitmap.close) bitmap.close();
+          return canvas;
+        } catch (e) {
+          if (bitmap.close) bitmap.close();
+          throw e;
+        }
+      }).catch(() => viaImage());
+    }
+    return viaImage();
+  }
+
+  private canvasToJpegFile(canvas: HTMLCanvasElement, originalName: string): Promise<File> {
+    const qualities = [0.92, 0.84, 0.76, 0.68, 0.6, 0.5];
+    const attempt = (index: number, current: HTMLCanvasElement): Promise<File> => {
+      const quality = qualities[Math.min(index, qualities.length - 1)];
+      return this.canvasToBlob(current, quality).then(blob => {
+        if (blob.size <= this.maxBytes) {
+          const base = (originalName || 'photo').replace(/\.[^.]+$/, '') || 'photo';
+          return new File([blob], base + '.jpg', {type: 'image/jpeg'});
+        }
+        if (index < qualities.length - 1) return attempt(index + 1, current);
+        if (current.width <= 640 && current.height <= 640) {
+          throw new Error('That photo is too large. Please use a JPEG or PNG under 5 MB.');
+        }
+        const next = document.createElement('canvas');
+        next.width = Math.max(1, Math.round(current.width * 0.8));
+        next.height = Math.max(1, Math.round(current.height * 0.8));
+        const ctx = next.getContext('2d');
+        if (!ctx) throw new Error('That photo could not be prepared. Please try a JPEG or PNG.');
+        ctx.drawImage(current, 0, 0, next.width, next.height);
+        return attempt(Math.max(0, qualities.length - 3), next);
+      });
+    };
+    return attempt(0, canvas);
+  }
+
+  private canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+      if (canvas.toBlob) {
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error('That photo could not be prepared. Please try a JPEG or PNG.'));
+        }, 'image/jpeg', quality);
+        return;
+      }
+      try {
+        const data = canvas.toDataURL('image/jpeg', quality);
+        const parts = data.split(',');
+        const bin = atob(parts[1] || '');
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        resolve(new Blob([arr], {type: 'image/jpeg'}));
+      } catch (e) {
+        reject(new Error('That photo could not be prepared. Please try a JPEG or PNG.'));
+      }
+    });
   }
 
   private clearPreview() {

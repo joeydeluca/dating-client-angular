@@ -9,28 +9,60 @@
     <p class="proof">Personality &gt; looks. We roast the photo choices, not your worth.</p>
   </header>
 
-  <section class="card" *ngIf="sharedScore && !result">
+  <section class="card" *ngIf="sharedScore && !result && !sharedView">
     <h2>A friend scored {{sharedScore}}/100</h2>
-    <p>Their photo stayed private. Your turn: upload a JPEG or PNG and get your own silly roast.</p>
+    <p>This link shares the score only. Your turn: take or upload a photo and get your own silly roast.</p>
   </section>
 
-  <section class="card tool">
-    <h2>Upload a photo</h2>
-    <p class="fine">JPEG or PNG, up to 5 MB. We do not store the photo. It is sent to our server and {{provider}} only to write the roast, then deleted immediately.</p>
+  <section class="card shared" *ngIf="sharedView && result">
+    <p class="kicker">Shared photo roast</p>
+    <img *ngIf="sharedPhotoUrl" class="shared-photo" [src]="sharedPhotoUrl" alt="The photo shared with this roast. Anyone with the link can view it.">
+    <div class="gauge"><strong>{{result.score}}</strong><span>/100<br>comedy roast score</span></div>
+    <h2>{{result.headline}}</h2>
+    <ul class="jokes">
+      <li *ngFor="let j of result.jokes">{{j}}</li>
+    </ul>
+    <p class="closer">{{result.closer || "You'll be a good fit for Ugly Schmucks. Join free and let personality beat the photo."}}</p>
+    <dl class="notes">
+      <div *ngIf="result.pose"><dt>Pose</dt><dd>{{result.pose}}</dd></div>
+      <div *ngIf="result.expression"><dt>Expression</dt><dd>{{result.expression}}</dd></div>
+      <div *ngIf="result.background"><dt>Background</dt><dd>{{result.background}}</dd></div>
+      <div *ngIf="result.lighting"><dt>Lighting</dt><dd>{{result.lighting}}</dd></div>
+      <div *ngIf="result.framing"><dt>Framing</dt><dd>{{result.framing}}</dd></div>
+    </dl>
+    <div class="fit">
+      <p><strong>Your turn.</strong> Roast your own photo, or join Ugly Schmucks if you would rather be known for personality.</p>
+      <a class="cta" href="/photo-roast">Roast my photo</a>
+      <a class="cta join" href="/#join" (click)="signup($event)">Join Ugly Schmucks free →</a>
+    </div>
+    <p class="fine">This shared photo stays available to anyone with the link for up to {{shareRetentionDays}} days, then it is deleted.</p>
+  </section>
+
+  <section class="card tool" *ngIf="!sharedView">
+    <h2>{{isMobile ? 'Take a photo' : 'Upload a photo'}}</h2>
+    <p class="fine" *ngIf="!isMobile">JPEG or PNG, up to 5 MB. Scoring does not store the photo. It is sent to our server and {{provider}} only to write the roast, then deleted. A photo is kept only if you later choose to share it.</p>
+    <p class="fine" *ngIf="isMobile">Take a selfie with the front camera, or choose a photo you already have. Phone photos are converted to JPEG if needed. Scoring does not store the photo. A photo is kept only if you later choose to share it.</p>
     <label class="drop" [class.over]="dragOver" (dragover)="$event.preventDefault(); dragOver=true" (dragleave)="dragOver=false" (drop)="onDrop($event)">
-      <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" (change)="onFile($event)" aria-label="Upload a JPEG or PNG photo">
-      <span *ngIf="!previewUrl">Drop a photo here, or tap to choose one</span>
-      <img *ngIf="previewUrl" [src]="previewUrl" alt="Preview of the photo you chose. It stays on this device until scoring.">
+      <input *ngIf="!isMobile" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" (change)="onFile($event)" aria-label="Upload a JPEG or PNG photo">
+      <input *ngIf="isMobile" type="file" accept="image/*" capture="user" (change)="onFile($event)" aria-label="Take a photo with the front camera">
+      <span *ngIf="!previewUrl && !preparing && !isMobile">Drop a photo here, or tap to choose one</span>
+      <span *ngIf="!previewUrl && !preparing && isMobile">Tap to take a photo</span>
+      <span *ngIf="preparing">Preparing your photo…</span>
+      <img *ngIf="previewUrl && !preparing" [src]="previewUrl" alt="Preview of the photo you chose. It stays on this device until scoring.">
     </label>
+    <div class="row" *ngIf="isMobile">
+      <button type="button" class="ghost" (click)="openGallery(galleryFile)">Choose an existing photo</button>
+      <input #galleryFile hidden type="file" accept="image/*" (change)="onFile($event)" aria-label="Choose an existing photo">
+    </div>
     <div class="row">
-      <button type="button" (click)="roast()" [disabled]="!file || loading">{{loading ? 'Roasting…' : 'Roast this photo'}}</button>
+      <button type="button" (click)="roast()" [disabled]="!file || loading || preparing">{{loading ? 'Roasting…' : 'Roast this photo'}}</button>
       <button type="button" class="ghost" *ngIf="file || result" (click)="reset()">Try another photo</button>
     </div>
     <p *ngIf="!scoringEnabled" class="soon">Scoring is warming up. You can still look around — try again shortly.</p>
     <p *ngIf="error" class="err" role="alert">{{error}}</p>
   </section>
 
-  <section class="card result" *ngIf="result">
+  <section class="card result" *ngIf="result && !sharedView">
     <p class="kicker">Roast score</p>
     <div class="gauge"><strong>{{result.score}}</strong><span>/100<br>comedy roast score</span></div>
     <p class="fine">Low scores are part of the bit. Not science. Not a rating of you as a person.</p>
@@ -39,6 +71,7 @@
     <ul class="jokes">
       <li *ngFor="let j of result.jokes">{{j}}</li>
     </ul>
+    <p class="closer">{{result.closer || "You'll be a good fit for Ugly Schmucks. Join free and let personality beat the photo."}}</p>
     <dl class="notes">
       <div *ngIf="result.pose"><dt>Pose</dt><dd>{{result.pose}}</dd></div>
       <div *ngIf="result.expression"><dt>Expression</dt><dd>{{result.expression}}</dd></div>
@@ -52,26 +85,41 @@
       <p class="fine">Want help with the words, not the photo? <a routerLink="/profile-fix">Try Profile Fix</a>.</p>
     </div>
     <div class="share-box">
-      <p class="share-label">Share this score</p>
-      <div class="share-options">
+      <p class="share-label">Share this roast</p>
+      <div class="share-options" *ngIf="!shareMode">
+        <button type="button" class="share-opt" *ngIf="shareEnabled" (click)="askPhotoShare()">Share with photo</button>
+        <button type="button" class="share-opt" (click)="chooseScoreShare()">Share score only</button>
+      </div>
+      <div class="share-confirm" *ngIf="confirmPhotoShare">
+        <p>Anyone with the link can view this photo for {{shareRetentionDays}} days. Location and other photo metadata are removed first. Continue only if you want the photo on the share link.</p>
+        <div class="share-options">
+          <button type="button" class="share-opt" (click)="confirmSharePhoto()" [disabled]="sharing">{{sharing ? 'Saving share…' : 'Yes, share the photo'}}</button>
+          <button type="button" class="share-opt" (click)="cancelPhotoShare()">Cancel</button>
+        </div>
+      </div>
+      <div class="share-options" *ngIf="shareMode">
         <a *ngFor="let network of shareNetworks" class="share-opt" [href]="shareHref(network.id)" target="_blank" rel="noopener noreferrer" (click)="trackShare(network.id)">{{network.label}}</a>
         <button type="button" class="share-opt" (click)="copyShare()">Copy link</button>
         <button type="button" class="share-opt" *ngIf="canNativeShare" (click)="nativeShare()">Share on this device</button>
       </div>
-      <span *ngIf="copied">Copied! The photo is not in the share.</span>
-      <p class="fine">Sharing sends the score and a link back here. Your photo is not included.</p>
+      <span *ngIf="copied && shareMode === 'photo'">Copied! Anyone with the link can view the photo.</span>
+      <span *ngIf="copied && shareMode === 'score'">Copied! The photo is not in the share.</span>
+      <p class="fine" *ngIf="shareMode === 'photo'">This link includes the photo, score, and roast. Anyone with the link can view it for {{shareRetentionDays}} days.</p>
+      <p class="fine" *ngIf="shareMode === 'score'">This link shares the score only. Your photo is not included.</p>
+      <p class="fine" *ngIf="!shareMode && !confirmPhotoShare">Share with the photo, or share the score only. Scoring itself does not keep the photo.</p>
     </div>
   </section>
 
   <section class="card">
     <h2>Example roast, not your photo</h2>
     <p class="fine">Just the tone. Your roast is written from the photo you upload.</p>
-    <p><strong>22/100 — Kitchen lighting filed a complaint</strong></p>
+    <p><strong>22/100 — Kitchen lighting held you hostage and the smile confessed</strong></p>
     <ul class="jokes">
-      <li>That smile practiced in the bathroom mirror, and the mirror asked for a retake.</li>
-      <li>The pose heard “act natural” and chose yearbook-committee stillness.</li>
-      <li>The sink behind you has more personality than this crop, and the sink is a sink.</li>
+      <li>That smile practiced in the bathroom mirror until the mirror asked for a retake and a witness.</li>
+      <li>The pose heard “act casual” and delivered a mannequin doing community service.</li>
+      <li>The sink behind you has more personality than this crop, and the sink is a sink with better timing.</li>
     </ul>
+    <p class="closer">You'll be a good fit for Ugly Schmucks. Join free and let personality beat the photo.</p>
   </section>
 
   <section class="card faq">
@@ -79,7 +127,7 @@
     <h3>Is this the same as Roast my profile?</h3>
     <p>No. <a routerLink="/profile-fix/roast-my-profile">Roast my profile</a> reads pasted bio text. This tool looks at a photo.</p>
     <h3>Do you keep my photo?</h3>
-    <p>No. It is used only to write the roast, then deleted. We do not put it on a profile or in analytics.</p>
+    <p>Scoring does not keep it. The photo is used only to write the roast, then deleted. If you choose to share with the photo, we store that photo and roast so anyone with the link can view them for 30 days. We remove location and other metadata first. You can share the score without the photo. We do not put the photo on a profile or send it to analytics.</p>
     <h3>Is the score real?</h3>
     <p>It is a joke score for fun. Ugly Schmucks is for adults 18+ who would rather be known for personality.</p>
   </section>
