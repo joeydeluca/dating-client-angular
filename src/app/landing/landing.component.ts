@@ -69,12 +69,18 @@ export class LandingComponent implements OnInit, OnDestroy {
 
 
   ngOnInit() {
-    const pool = this.sampleProfiles.slice();
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    const pinned = (typeof window !== 'undefined' && (window as any).__LANDING_SAMPLES) || [];
+    if (pinned.length) {
+      this.visibleSamples = pinned.map((name: string) => this.sampleProfiles.find(sample => sample.name === name)).filter(Boolean);
     }
-    this.visibleSamples = pool.slice(0, 3);
+    if (this.visibleSamples.length !== 3) {
+      const pool = this.sampleProfiles.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      this.visibleSamples = pool.slice(0, 3);
+    }
     this.title.setTitle('Ugly Schmucks | Ugly Dating Community');
     this.meta.updateTag({name: 'description', content: 'Ugly dating for people who want to be judged on personality, not looks. Join free, search, flirt, and read messages. Paid plans from $8.33/mo.'});
     let canonical = document.querySelector('link[rel=canonical]') as HTMLLinkElement;

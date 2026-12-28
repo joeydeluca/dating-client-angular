@@ -189,6 +189,13 @@ function buildShell(loginHtml) {
   var navMatch = loginHtml.match(/<nav[\s\S]*?<\/nav>/i);
   if (navMatch) nav = navMatch[0];
   var html = makeStylesBlocking(shell, readLinkedCss(shell));
+  var styles = loginHtml.match(/<style[\s\S]*?<\/style>/gi) || [];
+  styles.forEach(function (tag) {
+    if (tag.indexOf('id="prerender-css"') === -1 && html.indexOf(tag) === -1) {
+      html = html.replace('</head>', tag + '</head>');
+    }
+  });
+  html = html.replace('</head>', '<style id="spa-shell-nav">.nav-icon{width:1.15em;height:1.15em;fill:currentColor;vertical-align:-0.22em;margin-right:.3rem}</style></head>');
   var body = '<app-root>' + nav + '<main class="container mt-3"></main></app-root>';
   if (/<app-root>[\s\S]*<\/app-root>/.test(html)) {
     html = html.replace(/<app-root>[\s\S]*<\/app-root>/, body);
@@ -220,6 +227,14 @@ async function main() {
   var n = 0;
 
   var home = await capture(browser, ugly + '/', 'landing .hero');
+  var sampleNames = [];
+  home.replace(/<article[^>]*sample-card[\s\S]*?<h3[^>]*>([^<]+)<\/h3>/g, function (m, name) {
+    sampleNames.push(name.split(',')[0].trim());
+    return m;
+  });
+  if (sampleNames.length) {
+    home = home.replace('</head>', '<script>window.__LANDING_SAMPLES=' + JSON.stringify(sampleNames) + ';</script></head>');
+  }
   writeHtml('index.html', home);
   n++;
 
