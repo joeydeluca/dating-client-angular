@@ -4,6 +4,7 @@ import {SharedService} from './services/shared.service';
 import {UserService} from './services/user.service';
 import {AuthService} from './services/auth.service';
 import {ActivatedRoute} from '@angular/router';
+import {AnalyticsService} from './services/analytics.service';
 
 @Component({
   selector: 'app-root',
@@ -15,12 +16,13 @@ export class AppComponent implements OnInit {
 
   public get childRouteTransition() { return this.activatedRoute.snapshot; }
 
-  constructor(public activatedRoute: ActivatedRoute, private userService: UserService, private authService: AuthService) {
+  constructor(public activatedRoute: ActivatedRoute, private userService: UserService, private authService: AuthService, private analytics: AnalyticsService) {
     SharedService.showLoader
     .subscribe(val => this.showLoader = val);
   }
 
   ngOnInit() {
+    this.analytics.captureAcquisition();
     if (!this.authService.getAuthContext()) return;
 
     this.userService.isPaid().subscribe((isPaid: boolean) => {
