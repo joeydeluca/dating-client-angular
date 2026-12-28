@@ -37,6 +37,7 @@ var EXACT = {
   '/404.html': '404.html',
   '/profile-fix': 'profile-fix-home',
   '/poor-schmucks': 'poor-schmucks-home',
+  '/dating-personality': 'dating-personality-home',
   '/poor-home': 'poor-home',
   '/spa-shell.html': 'spa-shell.html',
   '/under-20': 'under-20',
@@ -67,6 +68,7 @@ function allowed(uri) {
   if (uri.indexOf('/messages/') === 0) return true;
   if (uri.indexOf('/poor-schmucks/') === 0) return true;
   if (uri.indexOf('/profile-fix/') === 0) return true;
+  if (uri.indexOf('/dating-personality/') === 0) return true;
   return false;
 }
 
@@ -95,7 +97,7 @@ var server = http.createServer(function (req, res) {
 
   var rel = EXACT[uri];
   if (!rel) {
-    if (uri.indexOf('/poor-schmucks/') === 0 || uri.indexOf('/profile-fix/') === 0) rel = uri.slice(1);
+    if (uri.indexOf('/poor-schmucks/') === 0 || uri.indexOf('/profile-fix/') === 0 || uri.indexOf('/dating-personality/') === 0) rel = uri.slice(1);
     else if (uri.indexOf('/view-profile/') === 0 || uri.indexOf('/messages/') === 0) rel = 'spa-shell.html';
     else rel = uri.slice(1);
   }

@@ -21,6 +21,7 @@ import {SupportComponent} from './support/support.component';
 import {AiProfileComponent} from './ai-profile/ai-profile.component';
 import {SchmuckProfileFixComponent} from './schmuck-profile-fix/schmuck-profile-fix.component';
 import {PoorSchmucksComponent} from './poor-schmucks/poor-schmucks.component';
+import {DatingPersonalityComponent} from './dating-personality/dating-personality.component';
 import {NotFoundComponent} from './not-found/not-found.component';
 import {AdminModerationComponent} from './admin-moderation/admin-moderation.component';
 
@@ -71,6 +72,8 @@ const routes: Routes = [
   { path: 'profile-fix/:slug', component: SchmuckProfileFixComponent},
   { path: 'poor-schmucks', component: PoorSchmucksComponent},
   { path: 'poor-schmucks/:slug', component: PoorSchmucksComponent},
+  { path: 'dating-personality', component: DatingPersonalityComponent},
+  { path: 'dating-personality/:slug', component: DatingPersonalityComponent},
   { path: 'settings', component: SettingsComponent, canActivate: [AuthGuard]},
 
   { path: 'testchat', component: TestChatComponent, canActivate: [AuthGuard]},

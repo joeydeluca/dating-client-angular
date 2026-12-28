@@ -1,0 +1,78 @@
+:host { display: block; background: #fff7fa; }
+.quiz {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 16px 64px;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #241428;
+}
+.hero {
+  background: linear-gradient(135deg, #3b1032, #6d1448 55%, #d81b60);
+  color: #fff;
+  border-radius: 0 0 28px 28px;
+  padding: 36px 24px 30px;
+  margin: 0 -16px 8px;
+}
+.brand { letter-spacing: .14em; font-weight: 900; color: #ffd1e3; margin: 0 0 10px; }
+.sticker {
+  display: inline-block; background: #ffd54f; color: #241428; font-weight: 800;
+  border-radius: 999px; padding: 4px 12px; margin: 0 6px 12px 0;
+  transform: rotate(-2deg); font-size: .85rem;
+}
+.sticker.alt { background: #fff; transform: rotate(1.5deg); }
+h1 { font-size: 2.4rem; line-height: 1.08; margin: .15em 0; }
+.sub { font-size: 1.12rem; color: #ffe3ef; margin: 0; }
+.card {
+  background: #fff; border: 2px solid #241428; border-radius: 18px;
+  padding: 22px; margin: 20px 0; box-shadow: 6px 6px 0 #ffd1e3;
+}
+.card h2 { font-size: 1.45rem; line-height: 1.2; margin: 0 0 .6em; }
+.how { padding-left: 1.2rem; margin: 0 0 1.1rem; }
+.how li { margin: .35rem 0; }
+.primary, .cta {
+  background: #d81b60; color: #fff; border: 0; border-radius: 999px;
+  padding: 14px 24px; font-weight: 800; font-size: 1rem; cursor: pointer;
+  text-decoration: none; display: inline-block;
+}
+.primary:hover, .cta:hover, .primary:focus, .cta:focus { background: #b0154e; color: #fff; }
+.ghost {
+  background: #fff; color: #d81b60; border: 2px solid #d81b60; border-radius: 999px;
+  padding: 10px 18px; font-weight: 800; cursor: pointer; margin-top: 14px;
+}
+.fine { color: #6b5464; font-size: .88rem; margin: .85rem 0 0; }
+.progress { font-weight: 800; color: #6d1448; margin: 0 0 8px; }
+.bar { height: 10px; background: #f6e3ee; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff8fab, #d81b60); }
+.answers { display: grid; gap: 10px; }
+.answers button {
+  text-align: left; background: #fff7fa; color: #241428; border: 2px solid #241428;
+  border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem;
+  cursor: pointer; min-height: 52px;
+}
+.answers button:hover, .answers button:focus {
+  background: #ffd1e3; box-shadow: 4px 4px 0 #241428; transform: translate(-1px, -1px);
+}
+.kicker { text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: #d81b60; margin: 0 0 8px; font-size: .82rem; }
+.blurb { font-size: 1.08rem; line-height: 1.55; }
+.traits { padding-left: 1.2rem; }
+.traits li { margin: .3rem 0; }
+.date-idea { background: #fff5f9; border-radius: 12px; padding: 12px 14px; }
+.share-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+.share-row .ghost { margin-top: 0; }
+.copied { font-weight: 800; color: #1b7a43; }
+.invite, .join { border-top: 2px dashed #e5c9d8; margin-top: 18px; padding-top: 16px; }
+.types ul { padding-left: 0; list-style: none; }
+.types li { margin: .55rem 0; line-height: 1.45; }
+.types a { color: #d81b60; font-weight: 800; text-decoration: none; }
+.seo { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+.seo a {
+  color: #d81b60; font-weight: 700; background: #fff; border: 2px solid #ffd1e3;
+  padding: 8px 14px; border-radius: 999px; text-decoration: none;
+}
+.foot { text-align: center; color: #7a5a72; margin-top: 12px; font-size: .9rem; }
+.foot a { color: #d81b60; }
+@media (max-width: 560px) {
+  h1 { font-size: 2rem; }
+  .hero { padding: 28px 18px 24px; }
+  .card { padding: 16px; }
+}
