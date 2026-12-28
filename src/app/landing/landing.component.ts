@@ -196,6 +196,7 @@ export class LandingComponent implements OnInit, OnDestroy {
           this.submitting = false;
           SharedService.showLoader.next(false);
           this.analytics.signUp();
+          this.analytics.postAttribution();
           this.router.navigate(['/join-completion']);
         },
         (error) => {

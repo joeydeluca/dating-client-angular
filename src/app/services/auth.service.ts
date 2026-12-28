@@ -55,6 +55,13 @@ export class AuthService {
   saveAuthContextToLocal(authContext: AuthContext): void {
     this.authContext = authContext;
     localStorage.setItem(this.LOCAL_STORAGE_KEY, JSON.stringify(authContext));
+    // GA user_id (internal id only) so sessions stitch to the payer.
+    try {
+      const g = (window as any).gtag;
+      if (typeof g === 'function' && authContext && (authContext as any).userId != null) {
+        g('set', {user_id: String((authContext as any).userId)});
+      }
+    } catch (e) {}
   }
 
   getAuthContextFromLocal(): AuthContext {
