@@ -50,11 +50,11 @@ jobs:
             fi
             DIST_ID="${CLOUDFRONT_DISTRIBUTION_ID:-E3SP3XCFM7I566}"
             if ! aws cloudfront get-distribution-config --id "$DIST_ID" >/tmp/cf-dist.json 2>/tmp/cf-dist.err; then
-              echo "Could not read distribution $DIST_ID; leaving the current error page in place."
+              echo "Could not read distribution $DIST_ID; refusing to leave the homepage as the fallback."
               cat /tmp/cf-dist.err || true
-              exit 0
+              exit 1
             fi
-            python3 - <<'PY'
+            python3 - \<<'PY'
             import json
             raw = json.load(open('/tmp/cf-dist.json'))
             cfg = raw['DistributionConfig']
@@ -72,6 +72,7 @@ jobs:
               echo "CloudFront now serves spa-shell.html for missing app routes."
             else
               echo "Could not update CloudFront error pages; missing routes may still use the previous fallback."
+              exit 1
             fi
       - run:
           name: Publish CloudFront 404 function (master only)
