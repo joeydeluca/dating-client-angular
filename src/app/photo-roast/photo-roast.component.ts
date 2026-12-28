@@ -222,8 +222,10 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
     this.analytics.featureShare(this.feature, 'native', {score: score});
   }
 
-  signup() {
+  signup(ev?: Event) {
+    if (ev) ev.preventDefault();
     this.analytics.featureSignupClick(this.feature, {cta: 'join'});
+    window.location.href = '/#join';
   }
 
   reset() {
