@@ -44,7 +44,21 @@ function withBody(html, body) {
 
 const homeTitle = 'Ugly Schmucks | Ugly Dating Community';
 const homeDesc = 'Ugly dating for people who want to be judged on personality, not looks. Join free, search, flirt, and read messages. Paid plans from $8.33/mo.';
-const homeBody = `<main>
+// First paint used to be unstyled SEO text on the light body background,
+// which read as a white flash until Angular replaced it. Keep the crawlable
+// copy, and paint the same dark landing shell the app shows after boot.
+const homeCriticalCss = '<style id="ugly-home-critical">' +
+  'html,body{margin:0;background:#2b061a;color:#fff;font-family:Arial,Helvetica,sans-serif}' +
+  'body{padding-top:56px}' +
+  '.ugly-boot-nav{position:fixed;top:0;left:0;right:0;height:56px;background:#c3105b;color:#fff;display:flex;align-items:center;padding:0 16px;font-weight:700;z-index:1}' +
+  '.ugly-boot-nav a{color:#fff;text-decoration:none;margin-right:16px}' +
+  '.ugly-boot-hero{min-height:calc(100vh - 56px);background:#2b061a;color:#fff;padding:40px 20px 48px;box-sizing:border-box}' +
+  '.ugly-boot-hero h1{font-size:2.2rem;line-height:1.15;margin:0 0 16px;color:#fff}' +
+  '.ugly-boot-hero p{font-size:1.05rem;line-height:1.5;color:#f7e3ee;max-width:42rem}' +
+  '.ugly-boot-hero a{color:#ffc9de}' +
+  '</style>';
+const homeBody = `<div class="ugly-boot-nav"><a href="https://www.uglyschmucks.com/">Ugly Schmucks</a><a href="https://www.uglyschmucks.com/login">Login</a><a href="https://www.uglyschmucks.com/">Sign up</a></div>
+<main class="ugly-boot-hero">
   <h1>Love isn't a beauty contest. Good thing, too.</h1>
   <p>Ugly Schmucks is the dating site for people who'd rather be judged on personality than looks. Join free, search singles, flirt, and read messages. Paid plans from $8.33/mo via PayPal.</p>
   <p>Joining, searching, favoriting, flirting, and reading messages are free, and you get 1 free intro message. Paid membership is $19.99 for 1 month, $49.99 for 3 months, $79.99 for 6 months, or $99.99 for 12 months (USD).</p>
@@ -54,6 +68,9 @@ const homeBody = `<main>
 let home = applyMeta(shell, homeTitle, homeDesc, 'https://www.uglyschmucks.com/');
 if (home.indexOf('rel="canonical"') === -1) {
   home = home.replace('</head>', '  <link rel="canonical" href="https://www.uglyschmucks.com/">\n</head>');
+}
+if (home.indexOf('id="ugly-home-critical"') === -1) {
+  home = home.replace('</head>', homeCriticalCss + '</head>');
 }
 home = withBody(home, homeBody);
 fs.writeFileSync(path.join(dist, 'index.html'), home);
