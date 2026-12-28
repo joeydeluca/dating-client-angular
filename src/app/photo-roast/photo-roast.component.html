@@ -51,11 +51,16 @@
       <a class="cta" href="/#join" (click)="signup()">Join Ugly Schmucks free →</a>
       <p class="fine">Want help with the words, not the photo? <a routerLink="/profile-fix">Try Profile Fix</a>.</p>
     </div>
-    <div class="row">
-      <button type="button" class="share" (click)="share()">Share this score</button>
+    <div class="share-box">
+      <p class="share-label">Share this score</p>
+      <div class="share-options">
+        <a *ngFor="let network of shareNetworks" class="share-opt" [href]="shareHref(network.id)" target="_blank" rel="noopener noreferrer" (click)="trackShare(network.id)">{{network.label}}</a>
+        <button type="button" class="share-opt" (click)="copyShare()">Copy link</button>
+        <button type="button" class="share-opt" *ngIf="canNativeShare" (click)="nativeShare()">Share on this device</button>
+      </div>
       <span *ngIf="copied">Copied! The photo is not in the share.</span>
+      <p class="fine">Sharing sends the score and a link back here. Your photo is not included.</p>
     </div>
-    <p class="fine">Sharing sends the score and a link back here. Your photo is not included.</p>
   </section>
 
   <section class="card">

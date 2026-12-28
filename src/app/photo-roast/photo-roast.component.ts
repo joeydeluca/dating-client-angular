@@ -25,11 +25,19 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   result: any = null;
   sharedScore: number = null;
   copied = false;
+  canNativeShare = false;
   provider = 'our AI provider';
   scoringEnabled = true;
   dragOver = false;
   private started = false;
   readonly feature = 'photo_roast';
+  readonly shareNetworks = [
+    {id: 'x', label: 'X'},
+    {id: 'facebook', label: 'Facebook'},
+    {id: 'whatsapp', label: 'WhatsApp'},
+    {id: 'reddit', label: 'Reddit'},
+    {id: 'linkedin', label: 'LinkedIn'}
+  ];
 
   constructor(
     private title: Title,
@@ -42,6 +50,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     if (typeof document !== 'undefined') document.body.classList.add('standalone-page');
+    this.canNativeShare = typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function';
     this.title.setTitle(this.titleText + ' | Ugly Schmucks');
     this.meta.updateTag({name: 'description', content: this.desc});
     const url = 'https://www.uglyschmucks.com/photo-roast';
@@ -161,19 +170,56 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
     });
   }
 
-  share() {
+  shareUrl(): string {
+    const score = this.result && this.result.score ? this.result.score : '';
+    return 'https://www.uglyschmucks.com/photo-roast?score=' + score
+      + '&utm_source=share&utm_medium=referral&utm_campaign=photo_roast';
+  }
+
+  shareText(): string {
+    const score = this.result && this.result.score ? this.result.score : '';
+    return 'I got roasted ' + score + '/100 on the Ugly Schmucks photo roast. Comedy only — personality > looks.';
+  }
+
+  shareHref(method: string): string {
+    const url = this.shareUrl();
+    const text = this.shareText();
+    const encodedUrl = encodeURIComponent(url);
+    const encodedText = encodeURIComponent(text);
+    const encodedBoth = encodeURIComponent(text + ' Try yours: ' + url);
+    if (method === 'x') return 'https://twitter.com/intent/tweet?text=' + encodedText + '&url=' + encodedUrl;
+    if (method === 'facebook') return 'https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl;
+    if (method === 'whatsapp') return 'https://wa.me/?text=' + encodedBoth;
+    if (method === 'reddit') return 'https://www.reddit.com/submit?url=' + encodedUrl + '&title=' + encodedText;
+    if (method === 'linkedin') return 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodedUrl;
+    return url;
+  }
+
+  trackShare(method: string) {
     if (!this.result) return;
-    const score = this.result.score;
-    const text = 'I got roasted ' + score + '/100 on the Ugly Schmucks photo roast. Comedy only — personality > looks. Try yours: https://www.uglyschmucks.com/photo-roast?score=' + score + '&utm_source=share&utm_medium=referral&utm_campaign=photo_roast';
-    if ((navigator as any).share) {
-      (navigator as any).share({text: text, title: 'My Ugly Schmucks photo roast'}).catch(() => {});
-      this.analytics.featureShare(this.feature, 'native', {score: score});
-      return;
-    }
+    this.analytics.featureShare(this.feature, method, {score: this.result.score});
+  }
+
+  copyShare() {
+    if (!this.result) return;
+    const text = this.shareText() + ' Try yours: ' + this.shareUrl();
+    this.trackShare('copy');
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => { this.copied = true; }).catch(() => { this.copied = false; });
+      return;
     }
-    this.analytics.featureShare(this.feature, 'copy', {score: score});
+    this.copied = false;
+  }
+
+  nativeShare() {
+    if (!this.result || !(navigator as any).share) return;
+    const score = this.result.score;
+    (navigator as any).share({
+      title: 'My Ugly Schmucks photo roast',
+      text: this.shareText(),
+      url: this.shareUrl()
+    }).catch(() => {});
+    this.analytics.featureShare(this.feature, 'native', {score: score});
   }
 
   signup() {

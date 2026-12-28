@@ -17,6 +17,11 @@ button,.cta,.share{background:#d81b60;color:#fff;border:0;border-radius:999px;pa
 button.ghost{background:#fff;color:#d81b60;border:2px solid #d81b60}
 button[disabled]{opacity:.6}
 .cta{background:#241428}
+.share-box{margin-top:16px}
+.share-label{font-weight:800;margin:0 0 8px}
+.share-options{display:flex;flex-wrap:wrap;gap:8px}
+.share-opt{background:#fff;color:#d81b60;border:2px solid #d81b60;border-radius:999px;padding:10px 14px;font-weight:800;font-size:.95rem;cursor:pointer;text-decoration:none;display:inline-block}
+.share-opt:hover,.share-opt:focus{background:#fff5f9}
 .gauge{display:flex;align-items:center;gap:8px;margin:8px 0}
 .gauge strong{font-size:3rem;color:#d81b60;line-height:1}
 .gauge span{font-size:.8rem;color:#777;line-height:1.2}
