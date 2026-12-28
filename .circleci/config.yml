@@ -17,7 +17,7 @@ jobs:
             - "node_modules"
       - run:
           name: Build (all branches)
-          command: npx ng build --configuration production && node scripts/prerender-poor.js && node scripts/prerender-ugly.js
+          command: npx ng build --configuration production && node scripts/prerender-pages.js
       - aws-cli/setup
       - run:
           name: Deploy (master only)
@@ -40,6 +40,38 @@ jobs:
                 --paths "/*"
             else
               echo "CLOUDFRONT_DISTRIBUTION_ID not set; skipping invalidation"
+            fi
+      - run:
+          name: Point missing app routes at the neutral SPA shell (master only)
+          command: |
+            if [ "$CIRCLE_BRANCH" != "master" ]; then
+              echo "Branch $CIRCLE_BRANCH is not master; skipping CloudFront error-page update."
+              exit 0
+            fi
+            DIST_ID="${CLOUDFRONT_DISTRIBUTION_ID:-E3SP3XCFM7I566}"
+            if ! aws cloudfront get-distribution-config --id "$DIST_ID" >/tmp/cf-dist.json 2>/tmp/cf-dist.err; then
+              echo "Could not read distribution $DIST_ID; leaving the current error page in place."
+              cat /tmp/cf-dist.err || true
+              exit 0
+            fi
+            python3 - <<'PY'
+            import json
+            raw = json.load(open('/tmp/cf-dist.json'))
+            cfg = raw['DistributionConfig']
+            cfg['CustomErrorResponses'] = {
+              'Quantity': 2,
+              'Items': [
+                {'ErrorCode': 403, 'ResponsePagePath': '/spa-shell.html', 'ResponseCode': '200', 'ErrorCachingMinTTL': 0},
+                {'ErrorCode': 404, 'ResponsePagePath': '/spa-shell.html', 'ResponseCode': '200', 'ErrorCachingMinTTL': 0}
+              ]
+            }
+            json.dump(cfg, open('/tmp/cf-dist-config.json', 'w'))
+            open('/tmp/cf-dist-etag.txt', 'w').write(raw['ETag'])
+            PY
+            if aws cloudfront update-distribution --id "$DIST_ID" --if-match "$(cat /tmp/cf-dist-etag.txt)" --distribution-config file:///tmp/cf-dist-config.json >/tmp/cf-dist-update.json; then
+              echo "CloudFront now serves spa-shell.html for missing app routes."
+            else
+              echo "Could not update CloudFront error pages; missing routes may still use the previous fallback."
             fi
       - run:
           name: Publish CloudFront 404 function (master only)
