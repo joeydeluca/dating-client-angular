@@ -7,7 +7,8 @@ import {environment} from '../../environments/environment';
 
 /**
  * Public photo roast. Distinct from the text-based Profile Fix
- * "Roast my profile" tool. Photos are posted for scoring and are not kept.
+ * "Roast my profile" tool. Scoring does not keep the photo. A photo is
+ * stored only if the user chooses to share it.
  */
 @Component({
   selector: 'photo-roast',
@@ -25,6 +26,14 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   error = '';
   result: any = null;
   sharedScore: number = null;
+  sharedView = false;
+  sharedPhotoUrl: SafeUrl | string = '';
+  shareToken = '';
+  shareMode: '' | 'photo' | 'score' = '';
+  confirmPhotoShare = false;
+  sharing = false;
+  shareEnabled = false;
+  shareRetentionDays = 30;
   copied = false;
   canNativeShare = false;
   isMobile = typeof navigator !== 'undefined' && this.detectMobile();
@@ -80,7 +89,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
           {'@type': 'Question', name: 'Is the photo roast free?',
             acceptedAnswer: {'@type': 'Answer', text: 'Yes. Upload a photo for a free silly roast and entertainment score. No signup required.'}},
           {'@type': 'Question', name: 'Do you keep my photo?',
-            acceptedAnswer: {'@type': 'Answer', text: 'No. The photo is sent to our server and AI provider only to write the roast, then deleted immediately.'}},
+            acceptedAnswer: {'@type': 'Answer', text: 'Scoring does not keep the photo. It is stored only if you choose to share it. Anyone with that link can view it for 30 days, then it is deleted.'}},
           {'@type': 'Question', name: 'Is the score scientific?',
             acceptedAnswer: {'@type': 'Answer', text: 'No. The score is entertainment, not a measurement of looks or worth.'}}
         ]}
@@ -93,10 +102,14 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
       const raw = q.get('score');
       const n = raw ? parseInt(raw, 10) : NaN;
       this.sharedScore = (!isNaN(n) && n >= 1 && n <= 100) ? n : null;
+      const token = q.get('share') || '';
+      if (/^[A-Za-z0-9_-]{32}$/.test(token)) this.loadShare(token);
     });
     this.http.get<any>(environment.apiUrl + '/photo-roast/status').subscribe(s => {
       if (s && s.provider && String(s.provider).indexOf('mock') === -1) this.provider = s.provider;
       this.scoringEnabled = !s || s.enabled !== false;
+      this.shareEnabled = !!(s && s.shareEnabled);
+      if (s && s.shareRetentionDays) this.shareRetentionDays = s.shareRetentionDays;
     }, () => {});
   }
 
@@ -127,6 +140,9 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
     this.error = '';
     this.result = null;
     this.copied = false;
+    this.shareMode = '';
+    this.shareToken = '';
+    this.confirmPhotoShare = false;
     if (!f) return;
     const seq = ++this.pickSeq;
     this.preparing = true;
@@ -179,9 +195,95 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   }
 
   shareUrl(): string {
+    const origin = (typeof location !== 'undefined' && location.origin) ? location.origin : 'https://www.uglyschmucks.com';
+    const utm = '&utm_source=share&utm_medium=referral&utm_campaign=photo_roast';
+    if (this.shareMode === 'photo' && this.shareToken) {
+      return origin + '/photo-roast?share=' + this.shareToken + utm;
+    }
     const score = this.result && this.result.score ? this.result.score : '';
-    return 'https://www.uglyschmucks.com/photo-roast?score=' + score
-      + '&utm_source=share&utm_medium=referral&utm_campaign=photo_roast';
+    return origin + '/photo-roast?score=' + score + utm;
+  }
+
+  chooseScoreShare() {
+    this.shareMode = 'score';
+    this.confirmPhotoShare = false;
+    this.shareToken = '';
+    this.copied = false;
+  }
+
+  askPhotoShare() {
+    if (!this.shareEnabled || !this.file || !this.result) return;
+    this.confirmPhotoShare = true;
+    this.error = '';
+  }
+
+  cancelPhotoShare() {
+    this.confirmPhotoShare = false;
+  }
+
+  confirmSharePhoto() {
+    if (!this.file || !this.result || this.sharing) return;
+    if (!this.result.shareProof) {
+      this.error = 'This roast can no longer be shared with the photo. Roast it again.';
+      return;
+    }
+    this.sharing = true;
+    this.error = '';
+    const body = new FormData();
+    body.append('file', this.file, this.file.name || 'photo.jpg');
+    body.append('shareProof', this.result.shareProof);
+    body.append('result', JSON.stringify(this.shareResultPayload()));
+    body.append('consent', 'true');
+    this.http.post<any>(environment.apiUrl + '/photo-roast/share', body).subscribe(r => {
+      this.sharing = false;
+      this.confirmPhotoShare = false;
+      this.shareToken = r && r.token ? r.token : '';
+      this.shareMode = this.shareToken ? 'photo' : '';
+      if (!this.shareToken) this.error = 'Photo sharing is unavailable right now. You can still share the score.';
+    }, err => {
+      this.sharing = false;
+      const msg = err && err.error && (err.error.message || err.error.error);
+      this.error = msg || 'Photo sharing is unavailable right now. You can still share the score.';
+    });
+  }
+
+  private shareResultPayload() {
+    const r = this.result || {};
+    return {
+      score: r.score,
+      headline: r.headline,
+      jokes: r.jokes,
+      pose: r.pose,
+      expression: r.expression,
+      background: r.background,
+      lighting: r.lighting,
+      framing: r.framing,
+      faceFound: r.faceFound
+    };
+  }
+
+  private loadShare(token: string) {
+    this.http.get<any>(environment.apiUrl + '/photo-roast/share/' + token).subscribe(share => {
+      if (!share) return;
+      this.sharedView = true;
+      this.result = share;
+      this.sharedScore = null;
+      this.sharedPhotoUrl = environment.apiUrl + '/photo-roast/share/' + token + '/photo';
+      const title = 'Photo roast ' + share.score + '/100 | Ugly Schmucks';
+      const desc = (share.headline || 'A shared photo roast') + ' Comedy only. Personality still beats the picture.';
+      const page = ((typeof location !== 'undefined' && location.origin) ? location.origin : 'https://www.uglyschmucks.com')
+        + '/photo-roast?share=' + token;
+      this.title.setTitle(title);
+      this.meta.updateTag({name: 'description', content: desc});
+      this.meta.updateTag({property: 'og:title', content: title});
+      this.meta.updateTag({property: 'og:description', content: desc});
+      this.meta.updateTag({property: 'og:url', content: page});
+      this.meta.updateTag({property: 'og:image', content: environment.apiUrl + '/photo-roast/share/' + token + '/photo'});
+      this.meta.updateTag({name: 'twitter:card', content: 'summary_large_image'});
+      this.meta.updateTag({name: 'twitter:image', content: environment.apiUrl + '/photo-roast/share/' + token + '/photo'});
+    }, () => {
+      this.error = 'That roast link is gone or expired.';
+    });
   }
 
   shareText(): string {
@@ -242,6 +344,10 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
     this.copied = false;
     this.started = false;
     this.preparing = false;
+    this.shareMode = '';
+    this.shareToken = '';
+    this.confirmPhotoShare = false;
+    this.sharing = false;
     this.clearPreview();
   }
 

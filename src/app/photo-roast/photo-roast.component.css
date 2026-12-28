@@ -33,9 +33,13 @@ button[disabled]{opacity:.6}
 .notes dt{font-weight:800;color:#d81b60}
 .notes dd{margin:4px 0 0}
 .fit{background:#fff5f9;border:2px solid #ffd1e3;border-radius:14px;padding:16px;margin-top:16px}
+.shared-photo{display:block;max-width:100%;max-height:360px;border-radius:12px;margin:8px 0 12px}
+.share-confirm{background:#fff5f9;border:2px solid #ffd1e3;border-radius:14px;padding:12px;margin:8px 0}
+.cta.join{margin-left:8px}
 .seo{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
 .seo a{color:#d81b60;font-weight:600}
 .fine{color:#777;font-size:.85rem}
+.closer{font-weight:800;margin:12px 0}
 .soon{font-weight:700}
 .err{color:#8b1038;font-weight:700}
 @media(max-width:560px){h1{font-size:2rem}.hero{padding:28px 18px 24px}}
