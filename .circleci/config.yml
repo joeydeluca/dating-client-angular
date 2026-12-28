@@ -60,7 +60,7 @@ jobs:
                 exit 0
               fi
             else
-              ETAG=$(python -c "import json; print(json.load(open('/tmp/cf-func.json'))['ETag'])")
+              ETAG=$(python3 -c "import json; print(json.load(open('/tmp/cf-func.json'))['ETag'])")
               aws cloudfront update-function --name "$FUNC_NAME" --if-match "$ETAG" \
                 --function-config Comment="Poor host rewrites + Ugly 404s",Runtime=cloudfront-js-1.0 \
                 --function-code fileb://scripts/cloudfront-poor-host.js
@@ -70,7 +70,7 @@ jobs:
             FUNC_ARN=$(aws cloudfront describe-function --name "$FUNC_NAME" --stage LIVE --query 'FunctionSummary.FunctionMetadata.FunctionARN' --output text)
             if aws cloudfront get-distribution-config --id "$DIST_ID" >/tmp/cf-dist.json 2>/tmp/cf-dist.err; then
               echo "$FUNC_ARN" >/tmp/cf-func-arn.txt
-              python scripts/attach-cloudfront-function.py
+              python3 scripts/attach-cloudfront-function.py
               if aws cloudfront update-distribution --id "$DIST_ID" --if-match "$(cat /tmp/cf-dist-etag.txt)" --distribution-config file:///tmp/cf-dist-config.json >/tmp/cf-dist-update.json; then
                 echo "Associated $FUNC_NAME with distribution $DIST_ID"
               else

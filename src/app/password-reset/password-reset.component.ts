@@ -31,7 +31,7 @@ export class PasswordResetComponent implements OnInit {
   ngOnInit() {
     this.route.queryParams.subscribe((params: Params) => {
       this.requestId = params['requestId'];
-      this.restore = params['restore'] === '1';
+      this.restore = params['closedAccount'] === '1' || params['restore'] === '1';
 
       if (!this.requestId) {
         this.showError('Invalid password reset link');
