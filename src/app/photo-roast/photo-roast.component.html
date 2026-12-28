@@ -1,0 +1,93 @@
+<main class="roast">
+  <header class="hero">
+    <p class="brand">🔥 UGLY SCHMUCKS PHOTO ROAST</p>
+    <span class="sticker">Free silly roast</span>
+    <span class="sticker alt">No signup</span>
+    <span class="sticker">18+</span>
+    <h1>Roast my photo</h1>
+    <p class="sub">Upload a photo. Get roasted for the pose, the face, the outfit, the background, and the lighting. Sharp, silly, and not a beauty contest.</p>
+    <p class="proof">Personality &gt; looks. We roast the photo choices, not your worth.</p>
+  </header>
+
+  <section class="card" *ngIf="sharedScore && !result">
+    <h2>A friend scored {{sharedScore}}/100</h2>
+    <p>Their photo stayed private. Your turn: upload a JPEG or PNG and get your own silly roast.</p>
+  </section>
+
+  <section class="card tool">
+    <h2>Upload a photo</h2>
+    <p class="fine">JPEG or PNG, up to 5 MB. We do not store the photo. It is sent to our server and {{provider}} only to write the roast, then deleted immediately.</p>
+    <label class="drop" [class.over]="dragOver" (dragover)="$event.preventDefault(); dragOver=true" (dragleave)="dragOver=false" (drop)="onDrop($event)">
+      <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" (change)="onFile($event)" aria-label="Upload a JPEG or PNG photo">
+      <span *ngIf="!previewUrl">Drop a photo here, or tap to choose one</span>
+      <img *ngIf="previewUrl" [src]="previewUrl" alt="Preview of the photo you chose. It stays on this device until scoring.">
+    </label>
+    <div class="row">
+      <button type="button" (click)="roast()" [disabled]="!file || loading">{{loading ? 'Roasting…' : 'Roast this photo'}}</button>
+      <button type="button" class="ghost" *ngIf="file || result" (click)="reset()">Try another photo</button>
+    </div>
+    <p *ngIf="!scoringEnabled" class="soon">Scoring is warming up. You can still look around — try again shortly.</p>
+    <p *ngIf="error" class="err" role="alert">{{error}}</p>
+  </section>
+
+  <section class="card result" *ngIf="result">
+    <p class="kicker">Roast score</p>
+    <div class="gauge"><strong>{{result.score}}</strong><span>/100<br>comedy roast score</span></div>
+    <p class="fine">Low scores are part of the bit. Not science. Not a rating of you as a person.</p>
+    <h2>{{result.headline}}</h2>
+    <p *ngIf="result.faceFound === false" class="soon">No clear face showed up, so the roast went after the scene that chickened out.</p>
+    <ul class="jokes">
+      <li *ngFor="let j of result.jokes">{{j}}</li>
+    </ul>
+    <dl class="notes">
+      <div *ngIf="result.pose"><dt>Pose</dt><dd>{{result.pose}}</dd></div>
+      <div *ngIf="result.expression"><dt>Expression</dt><dd>{{result.expression}}</dd></div>
+      <div *ngIf="result.background"><dt>Background</dt><dd>{{result.background}}</dd></div>
+      <div *ngIf="result.lighting"><dt>Lighting</dt><dd>{{result.lighting}}</dd></div>
+      <div *ngIf="result.framing"><dt>Framing</dt><dd>{{result.framing}}</dd></div>
+    </dl>
+    <div class="fit">
+      <p><strong>You'll be a good fit for Ugly Schmucks.</strong> Personality matters more here than a photo, a pose, or a lighting fail.</p>
+      <a class="cta" href="/#join" (click)="signup()">Join Ugly Schmucks free →</a>
+      <p class="fine">Want help with the words, not the photo? <a routerLink="/profile-fix">Try Profile Fix</a>.</p>
+    </div>
+    <div class="share-box">
+      <p class="share-label">Share this score</p>
+      <div class="share-options">
+        <a *ngFor="let network of shareNetworks" class="share-opt" [href]="shareHref(network.id)" target="_blank" rel="noopener noreferrer" (click)="trackShare(network.id)">{{network.label}}</a>
+        <button type="button" class="share-opt" (click)="copyShare()">Copy link</button>
+        <button type="button" class="share-opt" *ngIf="canNativeShare" (click)="nativeShare()">Share on this device</button>
+      </div>
+      <span *ngIf="copied">Copied! The photo is not in the share.</span>
+      <p class="fine">Sharing sends the score and a link back here. Your photo is not included.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Example roast, not your photo</h2>
+    <p class="fine">Just the tone. Your roast is written from the photo you upload.</p>
+    <p><strong>22/100 — Kitchen lighting filed a complaint</strong></p>
+    <ul class="jokes">
+      <li>That smile practiced in the bathroom mirror, and the mirror asked for a retake.</li>
+      <li>The pose heard “act natural” and chose yearbook-committee stillness.</li>
+      <li>The sink behind you has more personality than this crop, and the sink is a sink.</li>
+    </ul>
+  </section>
+
+  <section class="card faq">
+    <h2>Photo roast FAQ</h2>
+    <h3>Is this the same as Roast my profile?</h3>
+    <p>No. <a routerLink="/profile-fix/roast-my-profile">Roast my profile</a> reads pasted bio text. This tool looks at a photo.</p>
+    <h3>Do you keep my photo?</h3>
+    <p>No. It is used only to write the roast, then deleted. We do not put it on a profile or in analytics.</p>
+    <h3>Is the score real?</h3>
+    <p>It is a joke score for fun. Ugly Schmucks is for adults 18+ who would rather be known for personality.</p>
+  </section>
+
+  <nav class="seo" aria-label="More Ugly Schmucks tools">
+    <a routerLink="/">Ugly Schmucks home</a>
+    <a routerLink="/profile-fix">Profile Fix</a>
+    <a routerLink="/profile-fix/roast-my-profile">Roast my profile</a>
+    <a routerLink="/poor-schmucks">Cheap date ideas</a>
+  </nav>
+</main>
