@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 """Attach a published CloudFront Function as the default viewer-request handler."""
 from __future__ import print_function
 
