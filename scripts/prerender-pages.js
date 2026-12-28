@@ -43,12 +43,21 @@ var FIX_SLUGS = ['bald-men', 'short-guys', 'single-dads', 'over-40', 'introverts
 function chromePath() {
   var candidates = [
     process.env.CHROME_PATH,
+    process.env.GOOGLE_CHROME_BIN,
     '/usr/bin/google-chrome',
     '/usr/bin/google-chrome-stable',
     '/usr/local/bin/google-chrome',
+    '/opt/google/chrome/chrome',
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser'
   ];
+  var names = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
+  var pathEnv = (process.env.PATH || '').split(':');
+  for (var n = 0; n < names.length; n++) {
+    for (var p = 0; p < pathEnv.length; p++) {
+      if (pathEnv[p]) candidates.push(path.join(pathEnv[p], names[n]));
+    }
+  }
   for (var i = 0; i < candidates.length; i++) {
     if (candidates[i] && fs.existsSync(candidates[i])) return candidates[i];
   }
