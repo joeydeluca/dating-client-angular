@@ -39,6 +39,7 @@ var MIME = {
 
 var POOR_SLUGS = ['under-20', 'first-date-on-a-budget', 'dating-when-broke', 'free-date-ideas'];
 var FIX_SLUGS = ['bald-men', 'short-guys', 'single-dads', 'over-40', 'introverts', 'hinge-prompts', 'roast-my-profile'];
+var QUIZ_SLUGS = ['coffee-shop-philosopher', 'chaos-gremlin', 'slow-burn-romantic', 'hype-friend', 'quiet-spark', 'adventure-snack'];
 
 function chromePath() {
   var candidates = [
@@ -279,6 +280,14 @@ async function main() {
 
   writeHtml('poor-schmucks-home', await capture(browser, ugly + '/poor-schmucks', 'poor-schmucks h1'));
   n++;
+
+  // Hub page cannot share a filesystem name with dating-personality/<slug>.
+  writeHtml('dating-personality-home', await capture(browser, ugly + '/dating-personality', 'dating-personality .intro'));
+  n++;
+  for (var q = 0; q < QUIZ_SLUGS.length; q++) {
+    writeHtml(path.join('dating-personality', QUIZ_SLUGS[q]), await capture(browser, ugly + '/dating-personality/' + QUIZ_SLUGS[q], 'dating-personality .result'));
+    n++;
+  }
   for (var j = 0; j < POOR_SLUGS.length; j++) {
     writeHtml(path.join('poor-schmucks', POOR_SLUGS[j]), await capture(browser, ugly + '/poor-schmucks/' + POOR_SLUGS[j], 'poor-schmucks h1'));
     n++;
