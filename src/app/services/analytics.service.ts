@@ -30,7 +30,7 @@ export class AnalyticsService {
     private static readonly SEARCH_HOSTS = ['google.', 'bing.', 'yahoo.', 'duckduckgo.', 'baidu.', 'yandex.'];
     private static readonly SOCIAL_HOSTS = ['facebook.', 'instagram.', 'twitter.', 't.co', 'x.com', 'tiktok.', 'reddit.', 'linkedin.', 'pinterest.', 'youtube.', 'snapchat.'];
 
-    private track(event: string, params: {[key: string]: any} = {}): void {
+    private track(event: string, params: {[key: string]: any} = {}, beacon: boolean = false): void {
         try {
             if (typeof gtag !== 'function') {
                 return;
@@ -38,6 +38,11 @@ export class AnalyticsService {
             const variant = localStorage.getItem('exp_variant');
             if (variant) {
                 params['variant'] = variant;
+            }
+            // Join links leave the page immediately. Beacon keeps the event
+            // from being dropped when the browser unloads the current page.
+            if (beacon) {
+                params['transport_type'] = 'beacon';
             }
             gtag('event', event, params);
         } catch (e) {
@@ -110,7 +115,7 @@ export class AnalyticsService {
 
     featureSignupClick(feature: string, extra: {[key: string]: any} = {}): void {
         this.captureFeatureEntry(feature);
-        this.track('feature_signup_click', this.featureParams(feature, extra));
+        this.track('feature_signup_click', this.featureParams(feature, extra), true);
     }
 
     storedFeature(): string {
