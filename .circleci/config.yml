@@ -51,17 +51,35 @@ jobs:
             DIST_ID="${CLOUDFRONT_DISTRIBUTION_ID:-E3SP3XCFM7I566}"
             FUNC_NAME="ugly-poor-host-and-404"
             if ! aws cloudfront describe-function --name "$FUNC_NAME" >/tmp/cf-func.json 2>/tmp/cf-func.err; then
-              echo "CloudFront function $FUNC_NAME is not available to this deploy role; 404 handling stays on the current distribution behavior."
-              cat /tmp/cf-func.err || true
-              exit 0
+              echo "Creating CloudFront function $FUNC_NAME"
+              if ! aws cloudfront create-function --name "$FUNC_NAME" \
+                --function-config Comment="Poor host rewrites + Ugly 404s",Runtime=cloudfront-js-1.0 \
+                --function-code fileb://scripts/cloudfront-poor-host.js >/tmp/cf-func.json 2>/tmp/cf-func.err; then
+                echo "Could not create CloudFront function; 404 handling stays on the current distribution behavior."
+                cat /tmp/cf-func.err || true
+                exit 0
+              fi
+            else
+              ETAG=$(python -c "import json; print(json.load(open('/tmp/cf-func.json'))['ETag'])")
+              aws cloudfront update-function --name "$FUNC_NAME" --if-match "$ETAG" \
+                --function-config Comment="Poor host rewrites + Ugly 404s",Runtime=cloudfront-js-1.0 \
+                --function-code fileb://scripts/cloudfront-poor-host.js
             fi
-            ETAG=$(python -c "import json; print(json.load(open('/tmp/cf-func.json'))['ETag'])")
-            aws cloudfront update-function --name "$FUNC_NAME" --if-match "$ETAG" \
-              --function-config Comment="Poor host rewrites + Ugly 404s",Runtime=cloudfront-js-1.0 \
-              --function-code fileb://scripts/cloudfront-poor-host.js
             ETAG=$(aws cloudfront describe-function --name "$FUNC_NAME" --query ETag --output text)
             aws cloudfront publish-function --name "$FUNC_NAME" --if-match "$ETAG"
-            echo "Published $FUNC_NAME on distribution $DIST_ID if already associated."
+            FUNC_ARN=$(aws cloudfront describe-function --name "$FUNC_NAME" --stage LIVE --query 'FunctionSummary.FunctionMetadata.FunctionARN' --output text)
+            if aws cloudfront get-distribution-config --id "$DIST_ID" >/tmp/cf-dist.json 2>/tmp/cf-dist.err; then
+              echo "$FUNC_ARN" >/tmp/cf-func-arn.txt
+              python scripts/attach-cloudfront-function.py
+              if aws cloudfront update-distribution --id "$DIST_ID" --if-match "$(cat /tmp/cf-dist-etag.txt)" --distribution-config file:///tmp/cf-dist-config.json >/tmp/cf-dist-update.json; then
+                echo "Associated $FUNC_NAME with distribution $DIST_ID"
+              else
+                echo "Published $FUNC_NAME but distribution association failed; 404 handling stays on the current behavior."
+              fi
+            else
+              echo "Published $FUNC_NAME but could not update distribution $DIST_ID"
+              cat /tmp/cf-dist.err || true
+            fi
 workflows:
   build-and-deploy:
     jobs:
