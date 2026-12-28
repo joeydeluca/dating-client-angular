@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, OnDestroy} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {Title, Meta} from '@angular/platform-browser';
 import {AnalyticsService} from '../services/analytics.service';
@@ -56,7 +56,7 @@ const FAQS = [
 ];
 
 @Component({selector:'poor-schmucks',templateUrl:'./poor-schmucks.component.html',styleUrls:['./poor-schmucks.component.css']})
-export class PoorSchmucksComponent implements OnInit {
+export class PoorSchmucksComponent implements OnInit, OnDestroy {
   slug=''; page:any=POOR_PAGES['']; faqs=FAQS; allPlans=[].concat(PLANS.cozy,PLANS.fun,PLANS.outdoors);
   budget=20; vibe='cozy'; planned=false; plan:any=null; copied=false; openerCopied=false; spins=0;
   slugs=Object.keys(POOR_PAGES).filter(s=>s);
@@ -79,6 +79,7 @@ export class PoorSchmucksComponent implements OnInit {
   get charm(){ return this.plan ? Math.min(99, 82 + this.spins*3 + (this.budget<=20?8:0)) : 0; }
   constructor(private route:ActivatedRoute, private title:Title, private meta:Meta, private analytics:AnalyticsService){}
   ngOnInit(){
+    if (typeof document !== 'undefined') document.body.classList.add('standalone-page');
     this.route.paramMap.subscribe(p=>{
       this.slug=p.get('slug')||this.route.snapshot.data['slug']||''; this.page=POOR_PAGES[this.slug]||POOR_PAGES[''];
       if(this.slug==='under-20') this.budget=20;
@@ -97,6 +98,9 @@ export class PoorSchmucksComponent implements OnInit {
         {'@type':'FAQPage',mainEntity:FAQS.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}]});
       this.analytics.schmuckFix('poor_schmucks_viewed',{slug:this.slug||'home',host:window.location.hostname});
     });
+  }
+  ngOnDestroy(){
+    if (typeof document !== 'undefined') document.body.classList.remove('standalone-page');
   }
   setBudget(b:number){ this.budget=b; }
   run(){

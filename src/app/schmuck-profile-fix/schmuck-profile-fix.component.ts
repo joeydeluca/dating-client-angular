@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, OnDestroy} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {Title, Meta} from '@angular/platform-browser';
 import {AnalyticsService} from '../services/analytics.service';
@@ -42,7 +42,7 @@ export const PROFILE_FIX_PAGES: any = {
 };
 
 @Component({selector:'schmuck-profile-fix',templateUrl:'./schmuck-profile-fix.component.html',styleUrls:['./schmuck-profile-fix.component.css']})
-export class SchmuckProfileFixComponent implements OnInit {
+export class SchmuckProfileFixComponent implements OnInit, OnDestroy {
   slug=''; page:any=PROFILE_FIX_PAGES['']; text=''; roasted=false;
   checkoutEnabled=(environment as any).schmuckFixCheckoutEnabled===true;
   price='9.99';
@@ -51,6 +51,7 @@ export class SchmuckProfileFixComponent implements OnInit {
   sample=''; sampleLoading=false; sampleError=''; sampleSource='';
   constructor(private route:ActivatedRoute, private title:Title, private meta:Meta, private analytics:AnalyticsService, private http:HttpClient, private router:Router){}
   ngOnInit(){
+    if (typeof document !== 'undefined') document.body.classList.add('standalone-page');
     this.route.paramMap.subscribe(p=>{
       this.slug=p.get('slug')||'';
       if(this.slug && !PROFILE_FIX_PAGES[this.slug]){ this.router.navigate(['/404']); return; }
@@ -74,6 +75,9 @@ export class SchmuckProfileFixComponent implements OnInit {
       const token=q.get('order')||localStorage.getItem('pf_order')||'';
       if(token) this.pollOrder(token,0);
     });
+  }
+  ngOnDestroy(){
+    if (typeof document !== 'undefined') document.body.classList.remove('standalone-page');
   }
   get score():number{
     const t=(this.text||'').trim(); if(!t) return 12; let s=15;

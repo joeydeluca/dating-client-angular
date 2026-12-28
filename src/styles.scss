@@ -13,6 +13,12 @@ body {
   background: #F6F6F6;
 }
 
+/* Poor Schmucks and Profile Fix draw their own header. Drop the app-nav
+   offset so mobile does not show an empty gray band above that header. */
+body.standalone-page {
+  padding-top: 0;
+}
+
 .alert-sm {
   padding: .10rem 1.25rem;
 }

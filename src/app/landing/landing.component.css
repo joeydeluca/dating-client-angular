@@ -1,5 +1,5 @@
 /* Phase 1 landing — mobile-first, brand pink #c3105b */
-:host { display: block; overflow-x: hidden; background: #f6f6f6; color: #212529; }
+:host { display: block; overflow-x: hidden; }
 
 .hero {
   background: linear-gradient(rgba(43, 6, 26, 0.82), rgba(43, 6, 26, 0.88)),
@@ -70,10 +70,10 @@ a:focus-visible, summary:focus-visible {
   outline: 3px solid #ff7eb3; outline-offset: 2px;
 }
 
-.section { padding: 3rem 0; background: #fff; color: #212529; }
+.section { padding: 3rem 0; }
 section[id], .join-card, .section-title { scroll-margin-top: 84px; }
-.section-alt { background: #fdf0f5; color: #212529; }
-.section-title { text-align: center; font-weight: 800; margin-bottom: 0.5rem; color: #212529; }
+.section-alt { background: #fdf0f5; }
+.section-title { text-align: center; font-weight: 800; margin-bottom: 0.5rem; }
 .section-sub { text-align: center; color: #3d3d3d; max-width: 640px; margin: 0 auto 2rem; }
 
 .sample-card {
@@ -85,12 +85,10 @@ section[id], .join-card, .section-title { scroll-margin-top: 84px; }
   width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 22%;
   border-radius: 1rem; display: block;
 }
-.sample-disclosure { text-align: center; color: #333; font-size: 0.8rem; margin: 0.5rem auto 0; }
+.sample-disclosure { text-align: center; color: #555; font-size: 0.8rem; margin: 0.5rem auto 0; }
 .sample-tag { font-style: italic; color: #333; }
 
-.step { margin-bottom: 1.5rem; color: #212529; }
-.step h3, .safety-item h3 { color: #212529; }
-.step p, .safety-item p { color: #212529; }
+.step { margin-bottom: 1.5rem; }
 .step-num {
   width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 0.75rem;
   background: #c3105b; color: #fff; font-size: 1.4rem; font-weight: 800;
@@ -130,12 +128,11 @@ section[id], .join-card, .section-title { scroll-margin-top: 84px; }
 .faq summary { font-weight: 700; cursor: pointer; }
 .faq details p { margin: 0.75rem 0 0; color: #333; }
 
-.seo-copy { font-size: 1.05rem; color: #212529; }
-.seo h2, .seo-copy h2 { margin-top: 1.75rem; color: #212529; }
-.seo-copy p { color: #212529; }
+.seo-copy { font-size: 1.05rem; }
+.seo-copy h2 { margin-top: 1.75rem; }
 .seo-cta { margin-top: 2rem; }
 
-footer { padding: 1.5rem 0 calc(7.5rem + env(safe-area-inset-bottom)); background: #f6f6f6; color: #212529; }
+footer { padding: 1.5rem 0 calc(7.5rem + env(safe-area-inset-bottom)); }
 .copyright { color: #4d4d4d; margin-bottom: 0; }
 
 .sticky-cta {
