@@ -48,7 +48,7 @@ const homeDesc = 'Ugly dating for people who want to be judged on personality, n
 // which read as a white flash until Angular replaced it. Keep the crawlable
 // copy, and paint the same dark landing shell the app shows after boot.
 const homeCriticalCss = '<style id="ugly-home-critical">' +
-  'html,body{margin:0;background:#2b061a;color:#fff;font-family:Arial,Helvetica,sans-serif}' +
+  'html,body{margin:0;background:#2b061a;font-family:Arial,Helvetica,sans-serif}' +
   'body{padding-top:56px}' +
   '.ugly-boot-nav{position:fixed;top:0;left:0;right:0;height:56px;background:#c3105b;color:#fff;display:flex;align-items:center;padding:0 16px;font-weight:700;z-index:1}' +
   '.ugly-boot-nav a{color:#fff;text-decoration:none;margin-right:16px}' +
@@ -57,6 +57,15 @@ const homeCriticalCss = '<style id="ugly-home-critical">' +
   '.ugly-boot-hero p{font-size:1.05rem;line-height:1.5;color:#f7e3ee;max-width:42rem}' +
   '.ugly-boot-hero a{color:#ffc9de}' +
   '</style>';
+
+function withHomeCritical(html) {
+  if (html.indexOf('id="ugly-home-critical"') !== -1) return html;
+  // Keep this before the deferred stylesheet so the real landing colors win
+  // after CSS loads. A later global body color made sample-card text white.
+  const sheet = html.match(/<link rel="stylesheet" href="styles\.[^"]+\.css"/);
+  if (sheet) return html.replace(sheet[0], homeCriticalCss + sheet[0]);
+  return html.replace('</head>', homeCriticalCss + '</head>');
+}
 const homeBody = `<div class="ugly-boot-nav"><a href="https://www.uglyschmucks.com/">Ugly Schmucks</a><a href="https://www.uglyschmucks.com/login">Login</a><a href="https://www.uglyschmucks.com/">Sign up</a></div>
 <main class="ugly-boot-hero">
   <h1>Love isn't a beauty contest. Good thing, too.</h1>
@@ -69,9 +78,7 @@ let home = applyMeta(shell, homeTitle, homeDesc, 'https://www.uglyschmucks.com/'
 if (home.indexOf('rel="canonical"') === -1) {
   home = home.replace('</head>', '  <link rel="canonical" href="https://www.uglyschmucks.com/">\n</head>');
 }
-if (home.indexOf('id="ugly-home-critical"') === -1) {
-  home = home.replace('</head>', homeCriticalCss + '</head>');
-}
+home = withHomeCritical(home);
 home = withBody(home, homeBody);
 fs.writeFileSync(path.join(dist, 'index.html'), home);
 
