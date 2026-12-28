@@ -43,7 +43,13 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   private started = false;
   private pickSeq = 0;
   readonly feature = 'photo_roast';
-  readonly maxBytes = 5 * 1024 * 1024;
+  // Prepared uploads are shrunk to at most this many bytes. The API's nginx
+  // proxy historically rejected bodies over 1 MB with an HTML error page
+  // (no CORS headers, so the browser hid the real 413 behind a generic
+  // failure), which broke most full-size phone photos. Staying well under
+  // 1 MB makes the roast work regardless of proxy limits, and it is also
+  // faster on mobile data. The server re-checks at 5 MB.
+  readonly maxBytes = 900 * 1024;
   readonly shareNetworks = [
     {id: 'x', label: 'X'},
     {id: 'facebook', label: 'Facebook'},
@@ -189,8 +195,12 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
       this.loading = false;
       const msg = err && err.error && (err.error.message || err.error.error);
       if (err && err.status === 429) this.error = msg || 'Easy there. Try another roast in a bit.';
-      else if (err && err.status === 413) this.error = 'That photo is too large. Please use a JPEG or PNG under 5 MB.';
-      else this.error = msg || 'The roast booth hiccuped. Try another photo in a minute.';
+      else if (err && err.status === 413) this.error = 'That photo was too large to upload. Try a smaller photo.';
+      // Status 0 = the browser could not read the response at all (network
+      // drop, or a proxy error page without CORS headers). It is not the
+      // photo's fault, so do not tell the user to pick another one.
+      else if (!err || !err.status) this.error = 'The upload did not get through. Check your connection and tap Roast again.';
+      else this.error = msg || 'The roast booth hiccuped. Try again in a minute.';
     });
   }
 
@@ -365,15 +375,25 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
     const type = (f.type || '').toLowerCase();
     const jpegOrPng = type === 'image/jpeg' || type === 'image/jpg' || type === 'image/pjpeg'
       || type === 'image/png' || /\.jpe?g$/.test(name) || /\.png$/.test(name);
-    if (jpegOrPng && f.size > 0 && f.size <= this.maxBytes) {
-      return Promise.resolve(f);
-    }
     const looksLikeImage = jpegOrPng || type.indexOf('image/') === 0
       || /\.(heic|heif|webp|gif|bmp|jfif)$/.test(name) || (!type && !name);
     if (!looksLikeImage) {
-      return Promise.reject(new Error('Please upload a JPEG or PNG photo.'));
+      return Promise.reject(new Error('Please upload a photo (JPEG, PNG, or a phone photo).'));
     }
-    return this.decodeToCanvas(f).then(canvas => this.canvasToJpegFile(canvas, f.name));
+    // Always decode, downscale, and re-encode as JPEG -- even a JPEG/PNG
+    // that is already under the old 5 MB limit. Full-size phone photos
+    // (1-5 MB, huge dimensions, EXIF rotation, CMYK/progressive variants)
+    // used to be sent untouched and were rejected by the API proxy's
+    // 1 MB body limit. Re-encoding also strips EXIF/GPS.
+    return this.decodeToCanvas(f)
+      .then(canvas => this.canvasToJpegFile(canvas, f.name))
+      .catch(err => {
+        // If this browser cannot decode the photo (e.g. HEIC on desktop
+        // Chrome) but it is already a small JPEG/PNG, send it as-is and
+        // let the server judge it.
+        if (jpegOrPng && f.size > 0 && f.size <= this.maxBytes) return f;
+        throw err;
+      });
   }
 
   private decodeToCanvas(f: File): Promise<HTMLCanvasElement> {
@@ -381,7 +401,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
       if (!width || !height || width < 32 || height < 32) {
         throw new Error('That photo is too small. Try a clearer photo.');
       }
-      const maxEdge = 2048;
+      const maxEdge = 1600;
       let w = width;
       let h = height;
       if (w > maxEdge || h > maxEdge) {
@@ -435,7 +455,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   }
 
   private canvasToJpegFile(canvas: HTMLCanvasElement, originalName: string): Promise<File> {
-    const qualities = [0.92, 0.84, 0.76, 0.68, 0.6, 0.5];
+    const qualities = [0.85, 0.78, 0.7, 0.62, 0.54, 0.46];
     const attempt = (index: number, current: HTMLCanvasElement): Promise<File> => {
       const quality = qualities[Math.min(index, qualities.length - 1)];
       return this.canvasToBlob(current, quality).then(blob => {
@@ -445,7 +465,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
         }
         if (index < qualities.length - 1) return attempt(index + 1, current);
         if (current.width <= 640 && current.height <= 640) {
-          throw new Error('That photo is too large. Please use a JPEG or PNG under 5 MB.');
+          throw new Error('That photo could not be shrunk enough. Please try another photo.');
         }
         const next = document.createElement('canvas');
         next.width = Math.max(1, Math.round(current.width * 0.8));
