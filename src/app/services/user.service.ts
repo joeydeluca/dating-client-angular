@@ -27,7 +27,9 @@ export class UserService {
     return this.http
       .post<AuthContext>(`${this.apiUrl}`, JSON.stringify(user), {headers: this.headers})
       .pipe(map((body: AuthContext) => {
-        this.authService.saveAuthContextToLocal(body);
+        // Defer GA user_id until after sign_up fires (landing), so the
+        // identity change does not split signup session attribution.
+        this.authService.saveAuthContextToLocal(body, false);
         return body;
       }), catchError(this.handleError));
   }
