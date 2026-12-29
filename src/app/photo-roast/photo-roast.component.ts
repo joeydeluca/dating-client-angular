@@ -36,6 +36,10 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   shareRetentionDays = 30;
   copied = false;
   canNativeShare = false;
+  canShareImage = false;
+  shareImageUrl: SafeUrl | string = '';
+  private shareImageObjectUrl = '';
+  private shareImageFile: File = null;
   isMobile = typeof navigator !== 'undefined' && this.detectMobile();
   provider = 'our AI provider';
   scoringEnabled = true;
@@ -70,6 +74,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   ngOnInit() {
     if (typeof document !== 'undefined') document.body.classList.add('standalone-page');
     this.canNativeShare = typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function';
+    this.canShareImage = this.canNativeShare;
     this.title.setTitle(this.titleText + ' | Ugly Schmucks');
     this.meta.updateTag({name: 'description', content: this.desc});
     const url = 'https://www.uglyschmucks.com/photo-roast';
@@ -122,11 +127,13 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (typeof document !== 'undefined') document.body.classList.remove('standalone-page');
     this.clearPreview();
+    this.clearShareImage();
   }
 
   onFile(ev: any) {
     const input = ev && ev.target;
     const f = input && input.files && input.files[0];
+    this.clearShareImage();
     this.takeFile(f);
     if (input) input.value = '';
   }
@@ -145,6 +152,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
   takeFile(f: File) {
     this.error = '';
     this.result = null;
+    this.clearShareImage();
     this.copied = false;
     this.shareMode = '';
     this.shareToken = '';
@@ -191,6 +199,7 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
         score: r && r.score,
         face_found: r && r.faceFound === false ? 'no' : 'yes'
       });
+      this.prepareShareImage();
     }, err => {
       this.loading = false;
       const msg = err && err.error && (err.error.message || err.error.error);
@@ -288,9 +297,12 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
       this.meta.updateTag({property: 'og:title', content: title});
       this.meta.updateTag({property: 'og:description', content: desc});
       this.meta.updateTag({property: 'og:url', content: page});
-      this.meta.updateTag({property: 'og:image', content: environment.apiUrl + '/photo-roast/share/' + token + '/photo'});
+      const preview = environment.apiUrl + '/photo-roast/share/' + token + '/preview';
+      this.meta.updateTag({property: 'og:image', content: preview});
+      this.meta.updateTag({property: 'og:image:width', content: '1200'});
+      this.meta.updateTag({property: 'og:image:height', content: '630'});
       this.meta.updateTag({name: 'twitter:card', content: 'summary_large_image'});
-      this.meta.updateTag({name: 'twitter:image', content: environment.apiUrl + '/photo-roast/share/' + token + '/photo'});
+      this.meta.updateTag({name: 'twitter:image', content: preview});
     }, () => {
       this.error = 'That roast link is gone or expired.';
     });
@@ -333,6 +345,49 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
 
   nativeShare() {
     if (!this.result || !(navigator as any).share) return;
+    this.shareLink();
+  }
+
+  shareImage() {
+    if (!this.result) return;
+    const nav = navigator as any;
+    const file = this.shareImageFile;
+    if (file && nav.share && nav.canShare) {
+      try {
+        if (nav.canShare({files: [file]})) {
+          nav.share({
+            files: [file],
+            title: 'My Ugly Schmucks photo roast',
+            text: this.shareText() + ' ' + this.publicRoastUrl()
+          }).then(() => {
+            this.analytics.featureShare(this.feature, 'native_image', {score: this.result.score});
+          }).catch(() => {});
+          return;
+        }
+      } catch (e) {}
+    }
+    this.shareLink();
+  }
+
+  saveImage() {
+    if (!this.result) return;
+    this.ensureShareImage().then(file => {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ugly-schmucks-photo-roast.jpg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+      this.analytics.featureShare(this.feature, 'save_image', {score: this.result.score});
+    }).catch(() => {
+      this.error = 'The share image could not be saved. Try again in a moment.';
+    });
+  }
+
+  private shareLink() {
+    if (!this.result || !(navigator as any).share) return;
     const score = this.result.score;
     (navigator as any).share({
       title: 'My Ugly Schmucks photo roast',
@@ -340,6 +395,10 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
       url: this.shareUrl()
     }).catch(() => {});
     this.analytics.featureShare(this.feature, 'native', {score: score});
+  }
+
+  private publicRoastUrl(): string {
+    return 'https://www.uglyschmucks.com/photo-roast';
   }
 
   signup(ev?: Event) {
@@ -361,6 +420,116 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
     this.confirmPhotoShare = false;
     this.sharing = false;
     this.clearPreview();
+    this.clearShareImage();
+  }
+
+  private prepareShareImage() {
+    this.clearShareImage();
+    this.ensureShareImage().catch(() => {});
+  }
+
+  private ensureShareImage(): Promise<File> {
+    if (this.shareImageFile) return Promise.resolve(this.shareImageFile);
+    if (!this.file || !this.result) return Promise.reject(new Error('No roast image'));
+    return this.decodeToCanvas(this.file).then(photo => this.drawShareCard(photo)).then(canvas => {
+      return this.canvasToBlob(canvas, 0.9).then(blob => {
+        const file = new File([blob], 'ugly-schmucks-photo-roast.jpg', {type: 'image/jpeg'});
+        this.shareImageFile = file;
+        this.shareImageObjectUrl = URL.createObjectURL(file);
+        this.shareImageUrl = this.sanitizer.bypassSecurityTrustUrl(this.shareImageObjectUrl);
+        return file;
+      });
+    });
+  }
+
+  private drawShareCard(photo: HTMLCanvasElement): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('No canvas');
+    ctx.fillStyle = '#fff7fa';
+    ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillStyle = '#3b1032';
+    ctx.fillRect(0, 0, 1080, 150);
+    ctx.fillStyle = '#d81b60';
+    ctx.fillRect(0, 150, 1080, 14);
+    ctx.fillStyle = '#ffd1e3';
+    ctx.font = 'bold 42px sans-serif';
+    ctx.fillText('UGLY SCHMUCKS', 56, 70);
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('PHOTO ROAST', 56, 116);
+
+    const box = 760;
+    const x = 160;
+    const y = 210;
+    ctx.fillStyle = '#241428';
+    ctx.fillRect(x - 6, y - 6, box + 12, box + 12);
+    this.drawCover(ctx, photo, x, y, box, box);
+
+    const score = this.result && this.result.score != null ? String(this.result.score) : '';
+    ctx.fillStyle = '#d81b60';
+    ctx.font = 'bold 92px sans-serif';
+    ctx.fillText(score, 56, 1088);
+    const scoreW = ctx.measureText(score).width;
+    ctx.fillStyle = '#241428';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.fillText('/100', 68 + scoreW, 1080);
+    ctx.fillStyle = '#241428';
+    ctx.font = 'bold 40px sans-serif';
+    this.fillWrapped(ctx, (this.result && this.result.headline) || 'Photo roast', 56, 1150, 968, 48, 2);
+
+    ctx.fillStyle = '#3b1032';
+    ctx.fillRect(0, 1268, 1080, 82);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 32px sans-serif';
+    ctx.fillText('www.uglyschmucks.com/photo-roast', 56, 1320);
+    return canvas;
+  }
+
+  private drawCover(ctx: CanvasRenderingContext2D, photo: HTMLCanvasElement, x: number, y: number, w: number, h: number) {
+    const scale = Math.max(w / photo.width, h / photo.height);
+    const dw = photo.width * scale;
+    const dh = photo.height * scale;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.drawImage(photo, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    ctx.restore();
+  }
+
+  private fillWrapped(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines: number) {
+    const words = (text || '').split(/\s+/);
+    const lines: string[] = [];
+    let cur = '';
+    for (let i = 0; i < words.length; i++) {
+      const next = cur ? cur + ' ' + words[i] : words[i];
+      if (ctx.measureText(next).width <= maxWidth) cur = next;
+      else {
+        if (cur) lines.push(cur);
+        cur = words[i];
+      }
+    }
+    if (cur) lines.push(cur);
+    const n = Math.min(maxLines, lines.length);
+    for (let i = 0; i < n; i++) {
+      let line = lines[i];
+      if (i === maxLines - 1 && lines.length > maxLines) {
+        while (line.length > 1 && ctx.measureText(line + '...').width > maxWidth) line = line.slice(0, -1);
+        line += '...';
+      }
+      ctx.fillText(line, x, y + i * lineHeight);
+    }
+  }
+
+  private clearShareImage() {
+    this.shareImageFile = null;
+    this.shareImageUrl = '';
+    if (this.shareImageObjectUrl) {
+      try { URL.revokeObjectURL(this.shareImageObjectUrl); } catch (e) {}
+      this.shareImageObjectUrl = '';
+    }
   }
 
   private detectMobile(): boolean {
