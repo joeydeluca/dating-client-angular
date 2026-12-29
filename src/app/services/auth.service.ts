@@ -52,10 +52,11 @@ export class AuthService {
     return auth;
   }
 
-  saveAuthContextToLocal(authContext: AuthContext): void {
+  saveAuthContextToLocal(authContext: AuthContext, setGaUserId: boolean = true): void {
     this.authContext = authContext;
     localStorage.setItem(this.LOCAL_STORAGE_KEY, JSON.stringify(authContext));
     // GA user_id (internal id only) so sessions stitch to the payer.
+    if (!setGaUserId) { return; }
     try {
       const g = (window as any).gtag;
       if (typeof g === 'function' && authContext && (authContext as any).userId != null) {

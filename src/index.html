@@ -8,7 +8,12 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-EEL1578QMR', {linker:{domains:['uglyschmucks.com','poorschmucks.com']}});
+  var gaConfig = {linker:{domains:['uglyschmucks.com','poorschmucks.com']}};
+  try {
+    var storedAuth = JSON.parse(localStorage.getItem('authContext') || 'null');
+    if (storedAuth && storedAuth.userId != null) { gaConfig.user_id = String(storedAuth.userId); }
+  } catch (e) {}
+  gtag('config', 'G-EEL1578QMR', gaConfig);
 </script>
 
   <script>if(location.hostname==="www.poorschmucks.com")location.replace("https://poorschmucks.com"+location.pathname+location.search);</script>

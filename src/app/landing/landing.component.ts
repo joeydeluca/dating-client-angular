@@ -69,6 +69,7 @@ export class LandingComponent implements OnInit, OnDestroy {
 
 
   ngOnInit() {
+    this.analytics.captureAcquisition();
     const pinned = (typeof window !== 'undefined' && (window as any).__LANDING_SAMPLES) || [];
     if (pinned.length) {
       this.visibleSamples = pinned.map((name: string) => this.sampleProfiles.find(sample => sample.name === name)).filter(Boolean);
@@ -196,6 +197,9 @@ export class LandingComponent implements OnInit, OnDestroy {
           this.submitting = false;
           SharedService.showLoader.next(false);
           this.analytics.signUp();
+          if (result && (result as any).userId != null) {
+            this.analytics.setUserId((result as any).userId);
+          }
           this.analytics.postAttribution();
           this.router.navigate(['/join-completion']);
         },

@@ -27,6 +27,8 @@ export class AnalyticsService {
     private static readonly CHECKOUT_KEY = 'pending_checkout';
     private static readonly FIRST_KEY = 'us_acq_first';
     private static readonly FEATURE_KEY = 'us_acq_feature';
+    private static readonly GA_IDS_KEY = 'us_ga_ids';
+    private static readonly GA_MEASUREMENT_ID = 'G-EEL1578QMR';
     private static readonly SEARCH_HOSTS = ['google.', 'bing.', 'yahoo.', 'duckduckgo.', 'baidu.', 'yandex.'];
     private static readonly SOCIAL_HOSTS = ['facebook.', 'instagram.', 'twitter.', 't.co', 'x.com', 'tiktok.', 'reddit.', 'linkedin.', 'pinterest.', 'youtube.', 'snapchat.'];
 
@@ -52,6 +54,7 @@ export class AnalyticsService {
 
     /** Record first-touch acquisition once. Safe to call on every page. */
     captureAcquisition(): void {
+        this.primeGaIds();
         try {
             const current = this.readCurrentAcquisition();
             if (!this.readJson(AnalyticsService.FIRST_KEY)) {
@@ -124,9 +127,44 @@ export class AnalyticsService {
     }
 
     signUp(method: string = 'email'): void {
+        this.captureAcquisition();
         const feature = this.storedFeature();
-        const params = feature ? this.featureParams(feature, {method}) : {method};
+        const params = this.featureParams(feature || '', {method});
+        if (!feature) { delete params['feature']; }
         this.track('sign_up', params);
+    }
+
+    /**
+     * Cache real GA client_id/session_id early (page load, paywall view)
+     * so checkout never waits on a gtag callback before PayPal redirect.
+     * Server purchase event uses these to stitch to this session.
+     */
+    primeGaIds(done?: () => void): void {
+        try {
+            const cached = this.cachedGaIds();
+            // _ga cookie fallback for client_id: GA1.1.<id>.<ts>
+            if (!cached.client_id && typeof document !== 'undefined') {
+                const m = document.cookie.match(/(?:^|;\s*)_ga=GA\d+\.\d+\.([0-9]+\.[0-9]+)/);
+                if (m) { cached.client_id = m[1]; this.writeJson(AnalyticsService.GA_IDS_KEY, cached); }
+            }
+            if (typeof gtag !== 'function') { if (done) { done(); } return; }
+            let pending = 2;
+            const finish = () => { if (--pending <= 0 && done) { done(); } };
+            gtag('get', AnalyticsService.GA_MEASUREMENT_ID, 'client_id', (v: any) => {
+                if (v) { const c = this.cachedGaIds(); c.client_id = String(v); this.writeJson(AnalyticsService.GA_IDS_KEY, c); }
+                finish();
+            });
+            gtag('get', AnalyticsService.GA_MEASUREMENT_ID, 'session_id', (v: any) => {
+                if (v) { const c = this.cachedGaIds(); c.session_id = String(v); this.writeJson(AnalyticsService.GA_IDS_KEY, c); }
+                finish();
+            });
+            // Never let a missing callback stall attribution posting.
+            if (done) { setTimeout(() => { if (pending > 0) { pending = 0; done(); } }, 800); }
+        } catch (e) { if (done) { done(); } }
+    }
+
+    cachedGaIds(): {client_id?: string, session_id?: string} {
+        return this.readJson(AnalyticsService.GA_IDS_KEY) || {};
     }
 
     /** Landing CTA click; `location` is a fixed label, never user input. */
@@ -143,7 +181,10 @@ export class AnalyticsService {
      * common/paywall.ts (message_limit, upgrade_page, ...), never user input.
      */
     paywallViewed(trigger: string): void {
+        this.primeGaIds();
         this.track('paywall_viewed', {trigger: trigger || 'upgrade_page'});
+        // Store trigger + GA ids server-side now, not only at begin_checkout.
+        this.postAttribution(trigger || 'upgrade_page');
     }
 
     /** Phase 2 checkout started from a paywall surface, by trigger. */
@@ -157,6 +198,8 @@ export class AnalyticsService {
             params['plan_months'] = product.durationMonths;
         }
         this.attachStoredFeature(params);
+        this.primeGaIds();
+        this.postAttribution(src);
         this.track('checkout_started', params);
     }
 
@@ -241,6 +284,7 @@ export class AnalyticsService {
             }]
         };
         this.attachStoredFeature(checkoutParams);
+        this.primeGaIds();
         this.postAttribution(checkoutParams['trigger']);
         this.track('begin_checkout', checkoutParams);
     }
@@ -274,21 +318,31 @@ export class AnalyticsService {
             if (!raw) { return; }
             const ctx = JSON.parse(raw);
             if (!ctx || !ctx.token) { return; }
-            const first = this.readJson(AnalyticsService.FIRST_KEY) || this.readCurrentAcquisition();
-            const body: any = {
-                utm_source: first.acquisition_source || '',
-                utm_medium: first.acquisition_medium || '',
-                utm_campaign: first.acquisition_campaign || '',
-                referrer: first.referrer || '',
-                landing_page: (typeof window !== 'undefined' ? window.location.pathname : '')
+            const send = () => {
+                try {
+                    const first = this.readJson(AnalyticsService.FIRST_KEY) || this.readCurrentAcquisition();
+                    const ga = this.cachedGaIds();
+                    const body: any = {
+                        utm_source: first.acquisition_source || '',
+                        utm_medium: first.acquisition_medium || '',
+                        utm_campaign: first.acquisition_campaign || '',
+                        referrer: first.referrer || '',
+                        landing_page: (typeof window !== 'undefined' ? window.location.pathname : ''),
+                        ga_client_id: ga.client_id || '',
+                        ga_session_id: ga.session_id || ''
+                    };
+                    const t = trigger || this.attribution();
+                    if (t) { body.paywall_trigger = t; }
+                    fetch('https://d2vsxmtba5ou2b.cloudfront.net/api/analytics/attribution', {
+                        method: 'POST', keepalive: true,
+                        headers: {'Content-Type': 'application/json', 'authorization': ctx.token},
+                        body: JSON.stringify(body)
+                    }).catch(() => {});
+                } catch (e) {}
             };
-            const t = trigger || this.attribution();
-            if (t) { body.paywall_trigger = t; }
-            fetch('https://d2vsxmtba5ou2b.cloudfront.net/api/analytics/attribution', {
-                method: 'POST', keepalive: true,
-                headers: {'Content-Type': 'application/json', 'authorization': ctx.token},
-                body: JSON.stringify(body)
-            }).catch(() => {});
+            const ga = this.cachedGaIds();
+            if (ga.client_id && ga.session_id) { send(); }
+            else { this.primeGaIds(send); }
         } catch (e) {}
     }
 
