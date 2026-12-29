@@ -1,7 +1,8 @@
 // CloudFront Function (viewer-request) for distribution E3SP3XCFM7I566.
 // Poor Schmucks host rewrites stay in place. Unknown Ugly Schmucks URLs
 // return 404 instead of the homepage shell. Known SPA routes still pass
-// through so deep links keep working.
+// through so deep links keep working. Link-preview crawlers that open a
+// shared photo roast are sent to the API card; browsers still get the app.
 function handler(event) {
   var req = event.request, host = req.headers.host.value, uri = req.uri || '/';
   if (host === 'www.poorschmucks.com') {
@@ -25,6 +26,9 @@ function handler(event) {
     delete req.querystring.restore;
   }
 
+  var preview = sharePreviewRedirect(req, host, uri);
+  if (preview) return preview;
+
   if (allowed(uri)) return req;
   return {
     statusCode: 404,
@@ -35,6 +39,41 @@ function handler(event) {
     },
     body: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page not found | Ugly Schmucks</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://www.uglyschmucks.com/404"></head><body><h1>Page not found</h1><p>That URL is not a page on Ugly Schmucks.</p><p><a href="https://www.uglyschmucks.com/">Go to the homepage</a></p></body></html>'
   };
+}
+
+function sharePreviewRedirect(req, host, uri) {
+  if (host !== 'www.uglyschmucks.com' && host !== 'uglyschmucks.com') return null;
+  if (uri !== '/photo-roast' && uri !== '/photo-roast/') return null;
+  var share = req.querystring && req.querystring.share && req.querystring.share.value;
+  if (!share || !/^[A-Za-z0-9_-]{32}$/.test(share)) return null;
+  var ua = '';
+  if (req.headers['user-agent'] && req.headers['user-agent'].value) ua = req.headers['user-agent'].value;
+  if (!isPreviewCrawler(ua)) return null;
+  return {
+    statusCode: 302,
+    statusDescription: 'Found',
+    headers: {
+      location: { value: 'https://d2vsxmtba5ou2b.cloudfront.net/api/photo-roast/share/' + share + '/card' + querySuffix(req.querystring) },
+      'cache-control': { value: 'no-cache' }
+    }
+  };
+}
+
+function isPreviewCrawler(ua) {
+  ua = (ua || '').toLowerCase();
+  return /facebookexternalhit|facebot|meta-externalagent|twitterbot|linkedinbot|slackbot|whatsapp|telegrambot|discordbot|redditbot|pinterest|skypeuripreview|applebot|imessage|embedly|vkshare/.test(ua);
+}
+
+function querySuffix(qs) {
+  if (!qs) return '';
+  var parts = [];
+  for (var key in qs) {
+    if (!Object.prototype.hasOwnProperty.call(qs, key)) continue;
+    var item = qs[key];
+    var value = item && item.value != null ? item.value : '';
+    parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
+  }
+  return parts.length ? '?' + parts.join('&') : '';
 }
 
 function allowed(uri) {

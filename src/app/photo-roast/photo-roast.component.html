@@ -50,11 +50,11 @@
       <span *ngIf="preparing">Preparing your photo…</span>
       <img *ngIf="previewUrl && !preparing" [src]="previewUrl" alt="Preview of the photo you chose. It stays on this device until scoring.">
     </label>
-    <div class="row" *ngIf="isMobile">
+    <div class="actions" *ngIf="isMobile">
       <button type="button" class="ghost" (click)="openGallery(galleryFile)">Choose an existing photo</button>
       <input #galleryFile hidden type="file" accept="image/*" (change)="onFile($event)" aria-label="Choose an existing photo">
     </div>
-    <div class="row">
+    <div class="actions">
       <button type="button" (click)="roast()" [disabled]="!file || loading || preparing">{{loading ? 'Roasting…' : 'Roast this photo'}}</button>
       <button type="button" class="ghost" *ngIf="file || result" (click)="reset()">Try another photo</button>
     </div>
@@ -86,6 +86,12 @@
     </div>
     <div class="share-box">
       <p class="share-label">Share this roast</p>
+      <img *ngIf="shareImageUrl" class="share-card" [src]="shareImageUrl" alt="Shareable roast image with your photo, score, and headline.">
+      <div class="share-options">
+        <button type="button" class="share-opt" *ngIf="canShareImage" (click)="shareImage()">Share image</button>
+        <button type="button" class="share-opt" (click)="saveImage()">Save image</button>
+      </div>
+      <p class="fine">The share image includes your photo, score, headline, and www.uglyschmucks.com/photo-roast. Saving or sharing that image keeps the photo on your device unless you post it yourself.</p>
       <div class="share-options" *ngIf="!shareMode">
         <button type="button" class="share-opt" *ngIf="shareEnabled" (click)="askPhotoShare()">Share with photo</button>
         <button type="button" class="share-opt" (click)="chooseScoreShare()">Share score only</button>

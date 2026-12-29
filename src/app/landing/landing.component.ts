@@ -84,6 +84,18 @@ export class LandingComponent implements OnInit, OnDestroy {
     }
     this.title.setTitle('Ugly Schmucks | Ugly Dating Community');
     this.meta.updateTag({name: 'description', content: 'Ugly dating for people who want to be judged on personality, not looks. Join free, search, flirt, and read messages. Paid plans from $8.33/mo.'});
+    const homeUrl = 'https://www.uglyschmucks.com/';
+    const homeImage = 'https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg';
+    this.meta.updateTag({property: 'og:title', content: 'Ugly Schmucks | Ugly Dating Community'});
+    this.meta.updateTag({property: 'og:description', content: 'Ugly dating for people who want to be judged on personality, not looks. Join free, search, flirt, and read messages. Paid plans from $8.33/mo.'});
+    this.meta.updateTag({property: 'og:url', content: homeUrl});
+    this.meta.updateTag({property: 'og:image', content: homeImage});
+    this.meta.updateTag({property: 'og:image:width', content: '1200'});
+    this.meta.updateTag({property: 'og:image:height', content: '630'});
+    this.meta.updateTag({name: 'twitter:card', content: 'summary_large_image'});
+    this.meta.updateTag({name: 'twitter:title', content: 'Ugly Schmucks | Ugly Dating Community'});
+    this.meta.updateTag({name: 'twitter:description', content: 'Ugly dating for people who want to be judged on personality, not looks. Join free, search, flirt, and read messages. Paid plans from $8.33/mo.'});
+    this.meta.updateTag({name: 'twitter:image', content: homeImage});
     let canonical = document.querySelector('link[rel=canonical]') as HTMLLinkElement;
     if (!canonical) {
       canonical = document.createElement('link');

@@ -201,9 +201,11 @@ export class DatingPersonalityComponent implements OnInit, OnDestroy {
     this.meta.updateTag({property: 'og:url', content: url});
     this.meta.updateTag({property: 'og:type', content: 'website'});
     this.meta.updateTag({property: 'og:site_name', content: 'Ugly Schmucks'});
-    this.meta.updateTag({name: 'twitter:card', content: 'summary'});
+    this.meta.updateTag({property: 'og:image', content: 'https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg'});
+    this.meta.updateTag({name: 'twitter:card', content: 'summary_large_image'});
     this.meta.updateTag({name: 'twitter:title', content: title});
     this.meta.updateTag({name: 'twitter:description', content: desc});
+    this.meta.updateTag({name: 'twitter:image', content: 'https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg'});
     const uglyLd = document.getElementById('ugly-jsonld');
     if (uglyLd) {
       uglyLd.remove();

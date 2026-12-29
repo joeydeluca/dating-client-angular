@@ -12,12 +12,13 @@ h1{font-size:2.5rem;line-height:1.05;margin:.15em 0}
 .drop.over{background:#ffe3ef}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .drop img{max-width:100%;max-height:320px;border-radius:12px}
-.row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.actions{display:flex;align-items:center;gap:12px;margin:14px 0 0;flex-wrap:wrap}
 button,.cta,.share{background:#d81b60;color:#fff;border:0;border-radius:999px;padding:14px 24px;font-weight:800;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-block}
 button.ghost{background:#fff;color:#d81b60;border:2px solid #d81b60}
 button[disabled]{opacity:.6}
 .cta{background:#241428}
 .share-box{margin-top:16px}
+.share-card{display:block;width:100%;max-width:420px;border-radius:12px;border:2px solid #241428;margin:0 0 12px}
 .share-label{font-weight:800;margin:0 0 8px}
 .share-options{display:flex;flex-wrap:wrap;gap:8px}
 .share-opt{background:#fff;color:#d81b60;border:2px solid #d81b60;border-radius:999px;padding:10px 14px;font-weight:800;font-size:.95rem;cursor:pointer;text-decoration:none;display:inline-block}
