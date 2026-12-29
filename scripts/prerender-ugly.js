@@ -35,6 +35,9 @@ function applyMeta(html, title, desc, url) {
     .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${esc(url)}">`)
     .replace(/<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${esc(title)}">`)
     .replace(/<meta name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${esc(desc)}">`)
+    .replace(/<meta name="twitter:card"[^>]*>/, '<meta name="twitter:card" content="summary_large_image">')
+    .replace(/<meta property="og:image"[^>]*>/, '<meta property="og:image" content="https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg">')
+    .replace(/<meta name="twitter:image"[^>]*>/, '<meta name="twitter:image" content="https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg">')
     .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${esc(url)}">`);
 }
 

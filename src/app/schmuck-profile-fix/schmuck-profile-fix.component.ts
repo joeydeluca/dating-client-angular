@@ -61,7 +61,9 @@ export class SchmuckProfileFixComponent implements OnInit, OnDestroy {
       const url='https://www.uglyschmucks.com/profile-fix'+(this.slug?'/'+this.slug:'');
       this.meta.updateTag({property:'og:title',content:this.page.h1});this.meta.updateTag({property:'og:description',content:this.page.sub});this.meta.updateTag({property:'og:url',content:url});
       this.meta.updateTag({property:'og:type',content:'website'});
+      this.meta.updateTag({property:'og:image',content:'https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg'});
       this.meta.updateTag({name:'twitter:card',content:'summary_large_image'});
+      this.meta.updateTag({name:'twitter:image',content:'https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg'});
       let ld=document.getElementById('pf-jsonld'); if(!ld){ld=document.createElement('script');ld.id='pf-jsonld';(ld as any).type='application/ld+json';document.head.appendChild(ld);}
       ld.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[
         {'@type':'WebApplication',name:'Schmuck Profile Fix',url:url,applicationCategory:'LifestyleApplication',offers:{'@type':'Offer',price:this.price,priceCurrency:'USD'}},

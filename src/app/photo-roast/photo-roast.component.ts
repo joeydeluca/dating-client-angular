@@ -83,9 +83,11 @@ export class PhotoRoastComponent implements OnInit, OnDestroy {
     this.meta.updateTag({property: 'og:url', content: url});
     this.meta.updateTag({property: 'og:type', content: 'website'});
     this.meta.updateTag({property: 'og:site_name', content: 'Ugly Schmucks'});
-    this.meta.updateTag({name: 'twitter:card', content: 'summary'});
+    this.meta.updateTag({property: 'og:image', content: 'https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg'});
+    this.meta.updateTag({name: 'twitter:card', content: 'summary_large_image'});
     this.meta.updateTag({name: 'twitter:title', content: this.titleText + ' | Ugly Schmucks'});
     this.meta.updateTag({name: 'twitter:description', content: this.desc});
+    this.meta.updateTag({name: 'twitter:image', content: 'https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg'});
     let link = document.querySelector('link[rel=canonical]') as HTMLLinkElement;
     if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
     link.href = url;

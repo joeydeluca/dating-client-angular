@@ -143,13 +143,36 @@ function makeStylesBlocking(html, extraCss) {
   return html;
 }
 
+var UGLY_OG_IMAGE = 'https://www.uglyschmucks.com/assets/img/ugly-schmucks-og.jpg';
+
+function withUglyPreviewImage(html) {
+  if (html.indexOf('poor-schmucks-og') !== -1) return html;
+  var tags = ''
+    + '<meta property="og:image" content="' + UGLY_OG_IMAGE + '">'
+    + '<meta property="og:image:width" content="1200">'
+    + '<meta property="og:image:height" content="630">'
+    + '<meta property="og:image:type" content="image/jpeg">'
+    + '<meta name="twitter:card" content="summary_large_image">'
+    + '<meta name="twitter:image" content="' + UGLY_OG_IMAGE + '">';
+  html = html.replace(/<meta property="og:image"[^>]*>/g, '');
+  html = html.replace(/<meta property="og:image:width"[^>]*>/g, '');
+  html = html.replace(/<meta property="og:image:height"[^>]*>/g, '');
+  html = html.replace(/<meta property="og:image:type"[^>]*>/g, '');
+  html = html.replace(/<meta name="twitter:image"[^>]*>/g, '');
+  html = html.replace(/<meta name="twitter:card"[^>]*>/g, '');
+  return html.replace('</head>', tags + '</head>');
+}
+
 function withPublicMeta(html, title, desc, url) {
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>');
   html = html.replace(/<meta name="description"[^>]*>/, '<meta name="description" content="' + desc + '">');
   html = html.replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + url + '">');
   html = html.replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="' + url + '">');
   html = html.replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="' + title + '">');
-  return html;
+  html = html.replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="' + desc + '">');
+  html = html.replace(/<meta name="twitter:title"[^>]*>/, '<meta name="twitter:title" content="' + title + '">');
+  html = html.replace(/<meta name="twitter:description"[^>]*>/, '<meta name="twitter:description" content="' + desc + '">');
+  return withUglyPreviewImage(html);
 }
 
 function writeHtml(rel, html) {
@@ -245,6 +268,9 @@ async function main() {
   if (sampleNames.length) {
     home = home.replace('</head>', '<script>window.__LANDING_SAMPLES=' + JSON.stringify(sampleNames) + ';</script></head>');
   }
+  home = home.replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="https://www.uglyschmucks.com/">');
+  home = home.replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="https://www.uglyschmucks.com/">');
+  home = withUglyPreviewImage(home);
   writeHtml('index.html', home);
   n++;
 
@@ -258,7 +284,7 @@ async function main() {
   n++;
   writeHtml('password-reset', withPublicMeta(await capture(browser, ugly + '/password-reset', '.card-title'), 'Password Reset | Ugly Schmucks', 'Choose a new Ugly Schmucks password.', 'https://www.uglyschmucks.com/password-reset'));
   n++;
-  writeHtml('doc', await capture(browser, ugly + '/doc', 'd-nav'));
+  writeHtml('doc', withUglyPreviewImage(await capture(browser, ugly + '/doc', 'd-nav')));
   n++;
   var notFound = await capture(browser, ugly + '/404', 'h1');
   notFound = withPublicMeta(notFound, 'Page not found | Ugly Schmucks', 'This Ugly Schmucks URL does not exist.', 'https://www.uglyschmucks.com/404');
@@ -268,13 +294,13 @@ async function main() {
   writeHtml('404.html', notFound);
   n++;
 
-  writeHtml('photo-roast', await capture(browser, ugly + '/photo-roast', 'photo-roast h1'));
+  writeHtml('photo-roast', withUglyPreviewImage(await capture(browser, ugly + '/photo-roast', 'photo-roast h1')));
   n++;
 
-  writeHtml('profile-fix-home', await capture(browser, ugly + '/profile-fix', 'schmuck-profile-fix h1'));
+  writeHtml('profile-fix-home', withUglyPreviewImage(await capture(browser, ugly + '/profile-fix', 'schmuck-profile-fix h1')));
   n++;
   for (var i = 0; i < FIX_SLUGS.length; i++) {
-    writeHtml(path.join('profile-fix', FIX_SLUGS[i]), await capture(browser, ugly + '/profile-fix/' + FIX_SLUGS[i], 'schmuck-profile-fix h1'));
+    writeHtml(path.join('profile-fix', FIX_SLUGS[i]), withUglyPreviewImage(await capture(browser, ugly + '/profile-fix/' + FIX_SLUGS[i], 'schmuck-profile-fix h1')));
     n++;
   }
 
@@ -282,10 +308,10 @@ async function main() {
   n++;
 
   // Hub page cannot share a filesystem name with dating-personality/<slug>.
-  writeHtml('dating-personality-home', await capture(browser, ugly + '/dating-personality', 'dating-personality .intro'));
+  writeHtml('dating-personality-home', withUglyPreviewImage(await capture(browser, ugly + '/dating-personality', 'dating-personality .intro')));
   n++;
   for (var q = 0; q < QUIZ_SLUGS.length; q++) {
-    writeHtml(path.join('dating-personality', QUIZ_SLUGS[q]), await capture(browser, ugly + '/dating-personality/' + QUIZ_SLUGS[q], 'dating-personality .result'));
+    writeHtml(path.join('dating-personality', QUIZ_SLUGS[q]), withUglyPreviewImage(await capture(browser, ugly + '/dating-personality/' + QUIZ_SLUGS[q], 'dating-personality .result')));
     n++;
   }
   for (var j = 0; j < POOR_SLUGS.length; j++) {
