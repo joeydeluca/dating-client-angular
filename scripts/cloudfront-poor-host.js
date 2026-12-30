@@ -1,5 +1,6 @@
 // CloudFront Function (viewer-request) for distribution E3SP3XCFM7I566.
-// Poor Schmucks host rewrites stay in place. Unknown Ugly Schmucks URLs
+// Poor Schmucks host rewrites stay in place. Bare uglyschmucks.com 301s to
+// www with the same path and query string. Unknown Ugly Schmucks URLs
 // return 404 instead of the homepage shell. Known SPA routes still pass
 // through so deep links keep working. Link-preview crawlers that open a
 // shared photo roast are sent to the API card; browsers still get the app.
@@ -12,6 +13,20 @@ function handler(event) {
   if (host === 'poorschmucks.com') {
     if (uri === '/') req.uri = '/poor-home';
     return req;
+  }
+
+  // Bare uglyschmucks.com goes to www, keeping the path and query string
+  // (UTM tags, share ids). Only reached once the bare domain points at
+  // this distribution instead of GoDaddy forwarding.
+  if (host === 'uglyschmucks.com') {
+    return {
+      statusCode: 301,
+      statusDescription: 'Moved Permanently',
+      headers: {
+        location: { value: 'https://www.uglyschmucks.com' + uri + querySuffix(req.querystring) },
+        'cache-control': { value: 'no-cache' }
+      }
+    };
   }
 
   // This distribution serves "/" through the error fallback when the
