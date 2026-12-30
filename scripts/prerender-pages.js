@@ -294,6 +294,9 @@ async function main() {
   writeHtml('404.html', notFound);
   n++;
 
+  writeHtml('dating-sunday', withUglyPreviewImage(await capture(browser, ugly + '/dating-sunday', 'dating-sunday h1')));
+  n++;
+
   writeHtml('photo-roast', withUglyPreviewImage(await capture(browser, ugly + '/photo-roast', 'photo-roast h1')));
   n++;
 

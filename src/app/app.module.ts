@@ -29,6 +29,7 @@ import {SchmuckProfileFixComponent} from './schmuck-profile-fix/schmuck-profile-
 import {PhotoRoastComponent} from './photo-roast/photo-roast.component';
 import {PoorSchmucksComponent} from './poor-schmucks/poor-schmucks.component';
 import {DatingPersonalityComponent} from './dating-personality/dating-personality.component';
+import {DatingSundayComponent} from './dating-sunday/dating-sunday.component';
 import {AiTeaserComponent} from './components/ai-teaser/ai-teaser.component';
 import {AnalyticsService} from './services/analytics.service';
 import {BlockService} from './services/block.service';
@@ -102,6 +103,7 @@ import { AdminModerationComponent } from './admin-moderation/admin-moderation.co
     PhotoRoastComponent,
     PoorSchmucksComponent,
     DatingPersonalityComponent,
+    DatingSundayComponent,
     AiTeaserComponent,
     VerifyPaymentComponent,
     SettingsComponent,
