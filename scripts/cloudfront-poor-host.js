@@ -86,7 +86,7 @@ function allowed(uri) {
     '/messages':1,'/favorites':1,'/flirts':1,'/profile-views':1,'/upgrade':1,
     '/verify-payment':1,'/ai-profile':1,'/settings':1,'/testchat':1,
     '/profile-fix':1,'/photo-roast':1,'/poor-schmucks':1,'/poor-home':1,'/admin/moderation':1,
-    '/dating-personality':1,
+    '/dating-personality':1,'/dating-sunday':1,
     '/under-20':1,'/first-date-on-a-budget':1,'/dating-when-broke':1,'/free-date-ideas':1
   };
   if (exact[uri]) return true;
