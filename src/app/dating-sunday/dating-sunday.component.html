@@ -1,0 +1,83 @@
+<main class="ds">
+  <header class="hero">
+    <p class="brand">📅 DATING SUNDAY RESET <span>by Ugly Schmucks</span></p>
+    <h1>Dating Sunday is {{dsLabel}}. Get ready in 20 minutes.</h1>
+    <p class="sub">The first Sunday of January is the busiest day of the year on dating apps. More people, more likes, faster replies. {{countdownLabel}} Do the reset, grab a first message, be on in the evening.</p>
+    <div class="stickers"><span>⏱ 20-minute reset</span><span>💬 First messages included</span><span>🆓 Actually free</span><span>🚫 No signup to use this</span></div>
+  </header>
+
+  <section class="tool" aria-label="20 minute profile reset checklist">
+    <h2>1. The 20-minute reset</h2>
+    <p class="hint">Tick each step as you do it, on whatever app you use. This is the whole job.</p>
+    <div class="meter" role="progressbar" [attr.aria-valuenow]="readiness" aria-valuemin="0" aria-valuemax="100">
+      <div class="fill" [style.width.%]="readiness"></div>
+    </div>
+    <p class="ready"><strong>{{readiness}}% ready.</strong> {{readinessLabel}}</p>
+    <button type="button" class="check" *ngFor="let c of checks" [class.done]="c.done" (click)="toggle(c)" [attr.aria-pressed]="c.done">
+      <span class="box">{{c.done ? '✓' : ''}}</span>
+      <span class="check-body">
+        <strong>{{c.title}}</strong> <small class="mins">{{c.mins}}</small>
+        <span class="detail">{{c.detail}}</span>
+      </span>
+    </button>
+    <p class="fine">Stuck on the bio part? <a [href]="fixUrl" (click)="cta('profile_fix')">Get a free profile fix</a> — score, roast, and a rewrite in plain English.</p>
+  </section>
+
+  <section class="tool" aria-label="First message builder">
+    <h2>2. Your first message, written for you</h2>
+    <p class="hint">"Hey" gets ignored. Pick what their profile shows, pick a tone, copy a message that gives them something easy to answer.</p>
+    <p class="label">Their profile shows…</p>
+    <div class="chips" role="group" aria-label="What their profile shows">
+      <button type="button" *ngFor="let s of signals" [class.on]="signal===s.id" (click)="signal=s.id">{{s.label}}<small>{{s.hint}}</small></button>
+    </div>
+    <p class="label">Tone</p>
+    <div class="chips tones" role="group" aria-label="Tone">
+      <button type="button" *ngFor="let t of tones" [class.on]="tone===t.id" (click)="tone=t.id">{{t.label}}<small>{{t.hint}}</small></button>
+    </div>
+    <button type="button" class="go" (click)="generate()">{{generated ? 'Write me 3 more like these' : 'Write my first messages'}}</button>
+
+    <div class="openers" *ngIf="generated">
+      <article class="opener" *ngFor="let o of openers; let i = index">
+        <p>{{o}}</p>
+        <button type="button" class="mini" (click)="copyOpener(i)">{{copiedIdx===i ? 'Copied ✓' : 'Copy'}}</button>
+      </article>
+      <p class="fine">Make it yours before you send it. Swap in the real detail from their profile — that one specific thing is why it works.</p>
+    </div>
+  </section>
+
+  <section class="content">
+    <h2>3. Be somewhere people actually reply</h2>
+    <p>Peak season only helps if the other side is real and paying attention. Ugly Schmucks is dating for real people, not models: personality over looks, no swipe treadmill, and nobody expecting a steakhouse. Joining is free, your first intro is free, and you only pay if a conversation is worth continuing. Plans start at $19.99/month, cancel anytime and keep access to the end of your period.</p>
+    <a class="cta" [href]="joinUrl" (click)="cta('join')">Join free before Dating Sunday</a>
+    <p class="fine">Already matched somewhere? Plan the date without the $80 dinner: <a [href]="poorUrl" (click)="cta('poor_schmucks')">free cheap-date planner</a>.</p>
+    <div class="row">
+      <button type="button" class="share" (click)="share()">Share this reset</button>
+      <span *ngIf="copiedShare">Copied!</span>
+    </div>
+  </section>
+
+  <section class="content">
+    <h2>Why January, honestly</h2>
+    <p>Every January the apps report the same spike: Hinge has reported about 31% more likes and 25% more messages on Dating Sunday than an average Sunday, and Tinder has reported roughly 10–22% more messages. Those are company figures, not independent research, and a busier day does not guarantee anyone a match. What it does mean: more new and returning people, and replies that come faster, especially in the evening around 7–9 p.m. A fresh profile and one good first message go further that week than any other week of the year. Peak season runs through Valentine's Day, so if Sunday slips by, you have not missed it.</p>
+    <ul class="tips">
+      <li>Do the reset the night before, not during the rush.</li>
+      <li>Be on in the evening. That is when likes and messages peak.</li>
+      <li>Reply while it is warm. A conversation started Sunday night moves fastest Sunday night.</li>
+      <li>Cap it at about 30 minutes. Desperation swiping reads exactly like it sounds.</li>
+      <li>Meet sooner, keep it cheap and short. An hour, public, easy to extend or end kindly.</li>
+    </ul>
+  </section>
+
+  <section class="content">
+    <h2>Dating Sunday FAQ</h2>
+    <details *ngFor="let f of faqs"><summary>{{f.q}}</summary><p>{{f.a}}</p></details>
+  </section>
+
+  <nav class="seo" aria-label="More free dating tools">
+    <a href="/profile-fix">Free dating profile fix</a>
+    <a href="/poor-schmucks">Cheap date ideas</a>
+    <a href="/dating-personality">Dating personality quiz</a>
+    <a href="/photo-roast">Roast my photo</a>
+  </nav>
+  <footer class="foot">Dating Sunday Reset · a free tool by <a href="/?utm_source=dating_sunday&utm_medium=footer">Ugly Schmucks</a> · Personality &gt; looks. · <a href="/support">Support / contact</a></footer>
+</main>
