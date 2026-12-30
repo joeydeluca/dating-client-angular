@@ -11,6 +11,7 @@ import {PAYWALL_V2_ENABLED, PROPOSED_PLANS, formatMoney} from '../common/paywall
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../environments/environment';
 import {Title, Meta} from '@angular/platform-browser';
+import {DATING_SUNDAY_PROMO_HREF, isDatingSundayPromoVisible} from '../common/dating-sunday-promo';
 
 @Component({
   selector: 'landing',
@@ -45,6 +46,9 @@ export class LandingComponent implements OnInit, OnDestroy {
   recentlyActiveMembers: number = null;
   activityWindowDays = 7;
   testimonials: Array<{displayName: string, body: string}> = [];
+  /** Homepage Dating Sunday banner; hidden from 2027-01-04 00:00 America/Toronto. */
+  showDatingSundayPromo = isDatingSundayPromoVisible();
+  datingSundayPromoHref = DATING_SUNDAY_PROMO_HREF;
   private joinStarted = false;
   private pricingObserver: IntersectionObserver;
 
@@ -143,6 +147,10 @@ export class LandingComponent implements OnInit, OnDestroy {
       this.joinStarted = true;
       this.analytics.joinStart();
     }
+  }
+
+  onDatingSundayPromoClick() {
+    this.analytics.ctaClick('dating_sunday_banner');
   }
 
   scrollToJoin(location: string) {

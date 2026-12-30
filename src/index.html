@@ -17,6 +17,25 @@
 </script>
 
   <script>if(location.hostname==="www.poorschmucks.com")location.replace("https://poorschmucks.com"+location.pathname+location.search);</script>
+  <!-- Hide the prerendered homepage Dating Sunday banner after Jan 3, 2027 ET, with no redeploy. -->
+  <script>
+  (function () {
+    var hideAt = Date.parse('2027-01-04T00:00:00-05:00');
+    function hidePromo() {
+      document.documentElement.classList.add('ds-promo-expired');
+      var el = document.getElementById('dating-sunday-home-promo');
+      if (el && el.parentNode) { el.parentNode.removeChild(el); }
+    }
+    if (Date.now() >= hideAt) {
+      hidePromo();
+      document.addEventListener('DOMContentLoaded', hidePromo);
+    }
+  })();
+  </script>
+  <style>
+    html.ds-promo-expired #dating-sunday-home-promo,
+    html.ds-promo-expired .ds-home-promo { display: none !important; }
+  </style>
   <title>Ugly Schmucks | Ugly Dating Community</title>
   <meta name="description" content="Your ugly dating community. When you prefer genuine personality over outer appearance." />
   <meta name="keywords" content="ugly dating, Ugly dating service, ugly schmucks, ugly, niche, ugly dating USA, Canada, im ugly" />
