@@ -271,6 +271,9 @@ async function main() {
   home = home.replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="https://www.uglyschmucks.com/">');
   home = home.replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="https://www.uglyschmucks.com/">');
   home = withUglyPreviewImage(home);
+  if (home.indexOf('2027-01-04T00:00:00-05:00') === -1) {
+    throw new Error('homepage prerender is missing the Dating Sunday promo expiry script');
+  }
   writeHtml('index.html', home);
   n++;
 

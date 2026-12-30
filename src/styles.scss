@@ -19,6 +19,14 @@ body.standalone-page {
   padding-top: 0;
 }
 
+/* Prerendered homepage HTML still contains the Dating Sunday banner after
+   the campaign. The head script adds this class at runtime on/after
+   2027-01-04 00:00 America/Toronto so the static markup stays hidden. */
+html.ds-promo-expired #dating-sunday-home-promo,
+html.ds-promo-expired .ds-home-promo {
+  display: none !important;
+}
+
 .alert-sm {
   padding: .10rem 1.25rem;
 }

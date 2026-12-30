@@ -1,5 +1,13 @@
 <d-nav navType="NON_MEMBER"></d-nav>
 
+<!-- Seasonal Dating Sunday promo: hidden from 2027-01-04 00:00 America/Toronto. -->
+<aside *ngIf="showDatingSundayPromo" id="dating-sunday-home-promo" class="ds-home-promo" aria-label="Dating Sunday">
+  <div class="container ds-home-promo-inner">
+    <p class="ds-home-promo-copy">Dating Sunday is Jan 3: give your profile 20 minutes first.</p>
+    <a class="btn ds-home-promo-btn" [href]="datingSundayPromoHref" (click)="onDatingSundayPromoClick()">Start the 20-minute reset</a>
+  </div>
+</aside>
+
 <!-- Hero + join -->
 <header id="top" class="hero">
   <div class="container">
