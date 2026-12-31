@@ -11,8 +11,38 @@ function handler(event) {
       headers:{location:{value:'https://poorschmucks.com' + uri}}};
   }
   if (host === 'poorschmucks.com') {
-    if (uri === '/') req.uri = '/poor-home';
-    return req;
+    if (uri === '/') { req.uri = '/poor-home'; return req; }
+    if (uri === '/poor-home' || uri === '/poor-home/') {
+      return {statusCode:301, statusDescription:'Moved Permanently',
+        headers:{location:{value:'https://poorschmucks.com/' + querySuffix(req.querystring)},
+          'cache-control':{value:'no-cache'}}};
+    }
+    var poorPages = {
+      '/under-20':1,'/first-date-on-a-budget':1,
+      '/dating-when-broke':1,'/free-date-ideas':1
+    };
+    // Trailing-slash variants of real pages go to the canonical URL
+    // instead of falling through to the Ugly Schmucks shell.
+    if (uri.length > 1 && uri.charAt(uri.length - 1) === '/' &&
+        poorPages[uri.slice(0, -1)]) {
+      return {statusCode:301, statusDescription:'Moved Permanently',
+        headers:{location:{value:'https://poorschmucks.com' + uri.slice(0, -1) + querySuffix(req.querystring)},
+          'cache-control':{value:'no-cache'}}};
+    }
+    if (poorPages[uri] || uri.indexOf('/assets/') === 0 ||
+        /\.(js|css|map|ico|png|jpg|jpeg|gif|svg|webp|xml|txt|json|woff|woff2|ttf)$/i.test(uri)) {
+      return req;
+    }
+    // Unknown Poor URLs are a real 404, not the Ugly homepage shell.
+    return {
+      statusCode: 404,
+      statusDescription: 'Not Found',
+      headers: {
+        'content-type': { value: 'text/html; charset=utf-8' },
+        'cache-control': { value: 'no-cache' }
+      },
+      body: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page not found | Poor Schmucks</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://poorschmucks.com/"></head><body><h1>Page not found</h1><p>That URL is not a page on Poor Schmucks.</p><p><a href="https://poorschmucks.com/">Cheap date ideas that do not feel cheap</a></p></body></html>'
+    };
   }
 
   // Bare uglyschmucks.com goes to www, keeping the path and query string
