@@ -200,10 +200,11 @@ export class AnalyticsService {
         this.attachStoredFeature(params);
         this.primeGaIds();
         this.postAttribution(src);
-        this.track('checkout_started', params);
+        // Form submits to PayPal immediately; beacon survives unload.
+        this.track('checkout_started', params, true);
     }
 
-    schmuckFix(event:string,params:any={}):void{this.track(event,params);}
+    schmuckFix(event:string,params:any={}):void{this.track(event,params,event==='begin_checkout');}
     aiProfileViewed(): void { this.track('ai_profile_viewed', {}); }
     aiProfileGenerated(kind:string): void { this.track('ai_profile_generated', {kind}); }
     aiProfilePaywall(source?:string): void { this.track('ai_profile_paywall', {trigger:'ai_profile', source:source||'ai_profile_page'}); }
@@ -286,7 +287,8 @@ export class AnalyticsService {
         this.attachStoredFeature(checkoutParams);
         this.primeGaIds();
         this.postAttribution(checkoutParams['trigger']);
-        this.track('begin_checkout', checkoutParams);
+        // Form submits to PayPal immediately; beacon survives unload.
+        this.track('begin_checkout', checkoutParams, true);
     }
 
     purchase(): void {
