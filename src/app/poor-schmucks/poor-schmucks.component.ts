@@ -104,23 +104,27 @@ export class PoorSchmucksComponent implements OnInit, OnDestroy {
   }
   setBudget(b:number){ this.budget=b; }
   run(){
-    let options=(PLANS[this.vibe]||PLANS.cozy).filter((x:any)=>x.max<=Math.max(this.budget,0)+4);
-    if(!options.length) options=PLANS[this.vibe];
+    const cap=Math.max(this.budget,0)+4;
+    let options=(PLANS[this.vibe]||PLANS.cozy).filter((x:any)=>x.max<=cap);
+    if(!options.length) options=this.allPlans.filter((x:any)=>x.max<=cap);
+    if(!options.length) options=PLANS[this.vibe]||PLANS.cozy;
     let next=options[Math.floor(Math.random()*options.length)];
     if(this.plan && options.length>1){ let guard=0; while(next.name===this.plan.name && guard++<8) next=options[Math.floor(Math.random()*options.length)]; }
     this.plan=next; this.planned=true; this.copied=false; this.openerCopied=false; this.spins++;
     this.analytics.schmuckFix('poor_schmucks_planned',{slug:this.slug||'home',host:window.location.hostname,budget:this.budget,vibe:this.vibe,plan:this.plan.name,spins:this.spins});
   }
   copyOpener(){
-    if(navigator.clipboard) navigator.clipboard.writeText(this.plan.opener.replace(/^"|"$/g,''));
-    this.openerCopied=true;
-    this.analytics.schmuckFix('poor_schmucks_share',{slug:this.slug||'home',host:window.location.hostname,kind:'opener'});
+    if(!navigator.clipboard||!navigator.clipboard.writeText) return;
+    navigator.clipboard.writeText(this.plan.opener.replace(/^"|"$/g,'')).then(()=>{
+      this.openerCopied=true;
+      this.analytics.schmuckFix('poor_schmucks_share',{slug:this.slug||'home',host:window.location.hostname,kind:'opener'});
+    }).catch(()=>{});
   }
   share(){
     const text='My $'+this.budget+' date plan: '+this.plan.name+' — '+this.plan.cost+'. Get yours free: '+this.canonicalUrl()+'?utm_source=share&utm_medium=social&utm_campaign=poor_schmucks';
-    if((navigator as any).share){ (navigator as any).share({text}).catch(()=>{}); }
-    else if(navigator.clipboard){ navigator.clipboard.writeText(text); this.copied=true; }
-    this.analytics.schmuckFix('poor_schmucks_share',{slug:this.slug||'home',host:window.location.hostname,kind:'plan'});
+    const done=()=>this.analytics.schmuckFix('poor_schmucks_share',{slug:this.slug||'home',host:window.location.hostname,kind:'plan'});
+    if((navigator as any).share){ (navigator as any).share({text}).then(done).catch(()=>{}); }
+    else if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>{ this.copied=true; done(); }).catch(()=>{}); }
   }
   cta(kind:string){ this.analytics.schmuckFix('poor_schmucks_cta',{slug:this.slug||'home',host:window.location.hostname,kind}); }
 }
