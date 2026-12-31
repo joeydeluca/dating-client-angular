@@ -104,7 +104,7 @@ export class PoorSchmucksComponent implements OnInit, OnDestroy {
   }
   setBudget(b:number){ this.budget=b; }
   run(){
-    const cap=Math.max(this.budget,0)+4;
+    const cap=Math.max(this.budget,0);
     let options=(PLANS[this.vibe]||PLANS.cozy).filter((x:any)=>x.max<=cap);
     if(!options.length) options=this.allPlans.filter((x:any)=>x.max<=cap);
     if(!options.length) options=PLANS[this.vibe]||PLANS.cozy;
