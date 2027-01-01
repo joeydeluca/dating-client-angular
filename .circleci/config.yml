@@ -11,6 +11,9 @@ jobs:
       - restore_cache:
           key: AngularCircleCI-{{ .Branch }}-{{ checksum "package-lock.json" }}
       - run: npm ci
+      - run:
+          name: Check Poor host SEO rewrites
+          command: node scripts/test-cloudfront-poor-host.js
       - save_cache:
           key: AngularCircleCI-{{ .Branch }}-{{ checksum "package-lock.json" }}
           paths:
@@ -31,6 +34,17 @@ jobs:
       - run:
           name: Build (all branches)
           command: npx ng build --configuration production && node scripts/prerender-pages.js
+      - run:
+          name: Check Poor SEO files in dist
+          command: |
+            test -f dist/dating-client-angular/sitemap-poor.xml
+            test -f dist/dating-client-angular/robots-poor.txt
+            test -f dist/dating-client-angular/llms-poor.txt
+            test -f dist/dating-client-angular/llms-full-poor.txt
+            grep -q 'https://poorschmucks.com/' dist/dating-client-angular/sitemap-poor.xml
+            grep -q 'Sitemap: https://poorschmucks.com/sitemap.xml' dist/dating-client-angular/robots-poor.txt
+            grep -q 'https://www.uglyschmucks.com/sitemap.xml' dist/dating-client-angular/robots.txt
+            grep -q 'https://www.uglyschmucks.com/' dist/dating-client-angular/sitemap.xml
       - aws-cli/setup
       - run:
           name: Deploy (master only)
@@ -125,6 +139,33 @@ jobs:
             else
               echo "Published $FUNC_NAME but could not update distribution $DIST_ID"
               cat /tmp/cf-dist.err || true
+            fi
+      - run:
+          name: Enable CloudFront compression (master only)
+          command: |
+            if [ "$CIRCLE_BRANCH" != "master" ]; then
+              echo "Branch $CIRCLE_BRANCH is not master; skipping CloudFront compression update."
+              exit 0
+            fi
+            DIST_ID="${CLOUDFRONT_DISTRIBUTION_ID:-E3SP3XCFM7I566}"
+            python3 scripts/enable-cloudfront-compression.py "$DIST_ID"
+      # Compression only applies to objects fetched after it is enabled, so
+      # invalidate again once the distribution update is submitted.
+      - run:
+          name: CloudFront invalidation after compression
+          command: |
+            if [ "$CIRCLE_BRANCH" != "master" ]; then
+              echo "Branch $CIRCLE_BRANCH is not master; skipping post-compression invalidation."
+              exit 0
+            fi
+            if [ -n "$CLOUDFRONT_DISTRIBUTION_ID" ]; then
+              aws cloudfront create-invalidation \
+                --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+                --paths "/*"
+            else
+              aws cloudfront create-invalidation \
+                --distribution-id "E3SP3XCFM7I566" \
+                --paths "/*"
             fi
 workflows:
   build-and-deploy:
