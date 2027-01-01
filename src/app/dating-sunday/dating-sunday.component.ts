@@ -1,6 +1,7 @@
 import {Component, OnInit, OnDestroy} from '@angular/core';
 import {Title, Meta} from '@angular/platform-browser';
 import {AnalyticsService} from '../services/analytics.service';
+import {datingSundayCountdown, isDatingSundayCountdownVisible} from '../common/dating-sunday-countdown';
 
 /**
  * Dating Sunday Reset — free seasonal funnel tool.
@@ -93,32 +94,12 @@ export class DatingSundayComponent implements OnInit, OnDestroy {
     return 'Tick each step as you do it. Twenty minutes, then you are done.';
   }
 
-  /** Next Dating Sunday (first Sunday of January), 9 p.m. local. */
-  datingSunday(): Date {
-    const now = new Date();
-    for (let y = now.getFullYear(); y <= now.getFullYear() + 1; y++) {
-      const jan1 = new Date(y, 0, 1);
-      const offset = (7 - jan1.getDay()) % 7;
-      const ds = new Date(y, 0, 1 + offset, 21, 0, 0);
-      // Keep showing this year's date through Valentine's Day (peak season).
-      const seasonEnd = new Date(y, 1, 14, 23, 59, 59);
-      if (now <= seasonEnd) return ds;
-    }
-    return new Date(now.getFullYear() + 1, 0, 3, 21, 0, 0);
-  }
-  get dsLabel(){
-    return this.datingSunday().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
-  }
-  get daysTo(){
-    const ms = this.datingSunday().getTime() - Date.now();
-    return Math.max(0, Math.ceil(ms / 86400000));
-  }
-  get countdownLabel(){
-    const d = this.daysTo;
-    if (d === 0) return 'That is today. Peak time is tonight, around 7-9 p.m.';
-    if (d === 1) return 'That is tomorrow. Do the 20-minute reset tonight.';
-    return 'That is in ' + d + ' days. Peak season runs through Valentine\'s Day.';
-  }
+  get countdown(){ return datingSundayCountdown(); }
+  get dsLabel(){ return this.countdown.dateLabel; }
+  get daysTo(){ return this.countdown.days; }
+  get countdownLabel(){ return this.countdown.label; }
+  get showCountdown(){ return isDatingSundayCountdownVisible(); }
+  get countdownPast(){ return !this.showCountdown; }
 
   get joinUrl(){ return '/?utm_source=dating_sunday&utm_medium=funnel&utm_campaign=reset'; }
   get fixUrl(){ return '/profile-fix?utm_source=dating_sunday&utm_medium=funnel&utm_campaign=profile_fix'; }
