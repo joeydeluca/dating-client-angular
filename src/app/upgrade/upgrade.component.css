@@ -112,3 +112,11 @@ form {
 .paywall-terms-box h3 { font-weight: 700; font-size: 1.15rem; }
 .paywall-terms-box li { margin-bottom: 0.4rem; }
 .paywall-row { min-height: 0; }
+.trust-line {
+  color: #333; font-weight: 600; font-size: 0.95rem; line-height: 1.45;
+  max-width: 720px; margin: 0 auto 1rem; padding: 0 0.75rem; overflow-wrap: break-word;
+}
+.trust-line-card {
+  font-weight: 400; font-size: 0.82rem; color: #444;
+  margin: 0.6rem auto 0; padding: 0 0.5rem;
+}
