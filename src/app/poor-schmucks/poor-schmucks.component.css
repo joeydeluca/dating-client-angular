@@ -51,4 +51,13 @@ summary{font-weight:800;cursor:pointer}
 .seo{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
 .seo a{color:#d81b60;font-weight:700;background:#fff;border:2px solid #ffd1e3;padding:8px 14px;border-radius:999px;text-decoration:none}
 .foot{text-align:center;color:#7a5a72;margin-top:28px;font-size:.9rem}
+.answer{margin:22px 0 8px;background:#fff;border:2px solid #241423;border-radius:18px;padding:18px 20px;box-shadow:5px 5px 0 #ffd1e3;line-height:1.6;font-size:1.05rem}
+.content a,.tips a{color:#d81b60;font-weight:700}
+.content h3{font-size:1.2rem;margin:1.2em 0 .4em}
+.ideas{padding-left:22px}.ideas li{margin:12px 0}
+.talk{width:100%;border-collapse:collapse;margin:16px 0;background:#fff}
+.talk th,.talk td{border:2px solid #241423;padding:10px 12px;text-align:left;vertical-align:top}
+.talk th{background:#ffe3ee}
+.estimate-note{margin:0 0 12px}
+@media(max-width:560px){.talk,.talk thead,.talk tbody,.talk th,.talk td,.talk tr{display:block}.talk thead{display:none}.talk td{border-top:0}.talk tr{margin:0 0 10px;border:2px solid #241423;border-radius:12px;overflow:hidden}.talk td:first-child{font-weight:800;background:#ffe3ee;border:0}.talk td:last-child{border:0}}
 @media(max-width:560px){.vibes{grid-template-columns:1fr 1fr 1fr}.vibes small{display:none}.versus{grid-template-columns:1fr}.planner{padding:16px}}
