@@ -113,18 +113,22 @@ export class PoorSchmucksComponent implements OnInit, OnDestroy {
     this.plan=next; this.planned=true; this.copied=false; this.openerCopied=false; this.spins++;
     this.analytics.schmuckFix('poor_schmucks_planned',{slug:this.slug||'home',host:window.location.hostname,budget:this.budget,vibe:this.vibe,plan:this.plan.name,spins:this.spins});
   }
+  copyText(text:string, done:()=>void){
+    const fallback=()=>{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); if(ok) done(); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(fallback); }
+    else fallback();
+  }
   copyOpener(){
-    if(!navigator.clipboard||!navigator.clipboard.writeText) return;
-    navigator.clipboard.writeText(this.plan.opener.replace(/^"|"$/g,'')).then(()=>{
+    this.copyText(this.plan.opener.replace(/^"|"$/g,''), ()=>{
       this.openerCopied=true;
       this.analytics.schmuckFix('poor_schmucks_share',{slug:this.slug||'home',host:window.location.hostname,kind:'opener'});
-    }).catch(()=>{});
+    });
   }
   share(){
     const text='My $'+this.budget+' date plan: '+this.plan.name+' — '+this.plan.cost+'. Get yours free: '+this.canonicalUrl()+'?utm_source=share&utm_medium=social&utm_campaign=poor_schmucks';
     const done=()=>this.analytics.schmuckFix('poor_schmucks_share',{slug:this.slug||'home',host:window.location.hostname,kind:'plan'});
     if((navigator as any).share){ (navigator as any).share({text}).then(done).catch(()=>{}); }
-    else if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>{ this.copied=true; done(); }).catch(()=>{}); }
+    else this.copyText(text, ()=>{ this.copied=true; done(); });
   }
   cta(kind:string){ this.analytics.schmuckFix('poor_schmucks_cta',{slug:this.slug||'home',host:window.location.hostname,kind}); }
 }
