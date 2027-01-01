@@ -32,6 +32,64 @@
     }
   })();
   </script>
+  <!-- Keep the prerendered Dating Sunday countdown on America/Toronto calendar days, with no redeploy. -->
+  <script>
+  (function () {
+    var eventYmd = '2027-01-03';
+    var hideAt = Date.parse('2027-01-04T00:00:00-05:00');
+    function partValue(parts, type) {
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === type) return parts[i].value;
+      }
+      return '';
+    }
+    function torontoYmd(now) {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Toronto',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(now);
+      return partValue(parts, 'year') + '-' + partValue(parts, 'month') + '-' + partValue(parts, 'day');
+    }
+    function ymdUtcMs(ymd) {
+      return Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10));
+    }
+    function labelFor(days) {
+      if (days < 0) return 'Dating Sunday was January 3. Peak season still runs through Valentine\'s Day.';
+      if (days === 0) return 'That is today. Peak time is tonight, around 7-9 p.m.';
+      if (days === 1) return 'That is tomorrow. Do the 20-minute reset tonight.';
+      return 'That is in ' + days + ' days. Peak season runs through Valentine\'s Day.';
+    }
+    function applyCountdown() {
+      var countdown = document.getElementById('dating-sunday-countdown');
+      var past = document.getElementById('dating-sunday-past');
+      if (!countdown && !past) return;
+      var now = new Date();
+      var days = Math.round((ymdUtcMs(eventYmd) - ymdUtcMs(torontoYmd(now))) / 86400000);
+      var isPast = days < 0 || now.getTime() >= hideAt;
+      var text = labelFor(isPast ? -1 : days);
+      if (isPast) {
+        var parent = countdown && countdown.parentNode;
+        var next = countdown && countdown.nextSibling;
+        if (countdown && parent) parent.removeChild(countdown);
+        if (past) {
+          past.textContent = text;
+        } else if (parent) {
+          var span = document.createElement('span');
+          span.id = 'dating-sunday-past';
+          span.textContent = text;
+          parent.insertBefore(span, next);
+        }
+      } else if (countdown) {
+        countdown.textContent = text;
+      }
+    }
+    window.__applyDatingSundayCountdown = applyCountdown;
+    applyCountdown();
+    document.addEventListener('DOMContentLoaded', applyCountdown);
+  })();
+  </script>
   <style>
     html.ds-promo-expired #dating-sunday-home-promo,
     html.ds-promo-expired .ds-home-promo { display: none !important; }

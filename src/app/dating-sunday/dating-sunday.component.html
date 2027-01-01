@@ -2,7 +2,7 @@
   <header class="hero">
     <p class="brand">📅 DATING SUNDAY RESET <span>by Ugly Schmucks</span></p>
     <h1>Dating Sunday is {{dsLabel}}. Get ready in 20 minutes.</h1>
-    <p class="sub">The first Sunday of January is the busiest day of the year on dating apps. More people, more likes, faster replies. {{countdownLabel}} Do the reset, grab a first message, be on in the evening.</p>
+    <p class="sub">The first Sunday of January is the busiest day of the year on dating apps. More people, more likes, faster replies. <span *ngIf="showCountdown" id="dating-sunday-countdown">{{countdownLabel}}</span><span *ngIf="countdownPast" id="dating-sunday-past">{{countdownLabel}}</span> Do the reset, grab a first message, be on in the evening.</p>
     <div class="stickers"><span>⏱ 20-minute reset</span><span>💬 First messages included</span><span>🆓 Actually free</span><span>🚫 No signup to use this</span></div>
   </header>
 

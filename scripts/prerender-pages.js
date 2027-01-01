@@ -175,6 +175,59 @@ function withPublicMeta(html, title, desc, url) {
   return withUglyPreviewImage(html);
 }
 
+function torontoYmd(now) {
+  var parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Toronto',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(now);
+  var map = {};
+  parts.forEach(function (part) { map[part.type] = part.value; });
+  return map.year + '-' + map.month + '-' + map.day;
+}
+
+function datingSundayCountdownLabel(now) {
+  var hideAt = Date.parse('2027-01-04T00:00:00-05:00');
+  var today = torontoYmd(now);
+  var days = Math.round((Date.UTC(2027, 0, 3) - Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10))) / 86400000);
+  if (days < 0 || now.getTime() >= hideAt) {
+    return {past: true, text: 'Dating Sunday was January 3. Peak season still runs through Valentine\'s Day.'};
+  }
+  if (days === 0) return {past: false, text: 'That is today. Peak time is tonight, around 7-9 p.m.'};
+  if (days === 1) return {past: false, text: 'That is tomorrow. Do the 20-minute reset tonight.'};
+  return {past: false, text: 'That is in ' + days + ' days. Peak season runs through Valentine\'s Day.'};
+}
+
+function refreshDatingSundayCountdown(html) {
+  var state = datingSundayCountdownLabel(new Date());
+  if (state.past) {
+    html = html.replace(
+      /<span[^>]*id="dating-sunday-countdown"[^>]*>[\s\S]*?<\/span>/,
+      '<span id="dating-sunday-past">' + state.text + '</span>'
+    );
+    html = html.replace(
+      /<span[^>]*id="dating-sunday-past"[^>]*>[\s\S]*?<\/span>/,
+      '<span id="dating-sunday-past">' + state.text + '</span>'
+    );
+  } else {
+    html = html.replace(
+      /(<span[^>]*id="dating-sunday-countdown"[^>]*>)[\s\S]*?(<\/span>)/,
+      '$1' + state.text + '$2'
+    );
+  }
+  if (html.indexOf('id="dating-sunday-countdown"') === -1 && html.indexOf('id="dating-sunday-past"') === -1) {
+    throw new Error('dating-sunday prerender countdown rewrite missed the countdown element');
+  }
+  if (html.indexOf(state.text) === -1) {
+    throw new Error('dating-sunday prerender still has a stale countdown: expected ' + state.text);
+  }
+  if (html.indexOf('__applyDatingSundayCountdown()') === -1) {
+    html = html.replace('</body>', '<script>if(window.__applyDatingSundayCountdown)window.__applyDatingSundayCountdown();</script></body>');
+  }
+  return html;
+}
+
 function writeHtml(rel, html) {
   var target = path.join(dist, rel);
   fs.mkdirSync(path.dirname(target), {recursive: true});
@@ -297,7 +350,18 @@ async function main() {
   writeHtml('404.html', notFound);
   n++;
 
-  writeHtml('dating-sunday', withUglyPreviewImage(await capture(browser, ugly + '/dating-sunday', 'dating-sunday h1')));
+  var datingSunday = withUglyPreviewImage(await capture(browser, ugly + '/dating-sunday', 'dating-sunday h1'));
+  if (datingSunday.indexOf('2027-01-04T00:00:00-05:00') === -1) {
+    throw new Error('dating-sunday prerender is missing the countdown calendar-day script');
+  }
+  if (datingSunday.indexOf('id="dating-sunday-countdown"') === -1 && datingSunday.indexOf('id="dating-sunday-past"') === -1) {
+    throw new Error('dating-sunday prerender is missing the countdown element');
+  }
+  datingSunday = refreshDatingSundayCountdown(datingSunday);
+  if (datingSunday.indexOf('__applyDatingSundayCountdown') === -1) {
+    throw new Error('dating-sunday prerender is missing the live countdown updater');
+  }
+  writeHtml('dating-sunday', datingSunday);
   n++;
 
   writeHtml('photo-roast', withUglyPreviewImage(await capture(browser, ugly + '/photo-roast', 'photo-roast h1')));
