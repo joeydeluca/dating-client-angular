@@ -16,7 +16,7 @@
            the price below is the price, whenever you're ready.</p>
     </div>
 
-<div class="alert alert-info mt-3"><strong>✨ AI Profile Fix</strong> — get help rewriting your bio and first messages. <a routerLink="/ai-profile">Try it</a></div>
+    <p class="trust-line text-center">Pay with PayPal or card. Cancel anytime in PayPal. Nothing charged until you approve on PayPal.</p>
     <div class="row flex-items-xs-middle flex-items-xs-center" [class.paywall-row]="paywallV2">
         <div [ngClass]="paywallV2 ? 'col-xs-12 col-md-6 col-lg-3' : 'col-xs-12 col-lg-4'"
              *ngFor="let product of paymentPageData?.productPrices">
@@ -56,10 +56,13 @@
                     <input type="image" src="https://www.paypalobjects.com/en_US/i/btn/btn_subscribeCC_LG.gif" border="0" name="submit" alt="PayPal - The safer, easier way to pay online!">
                     <img alt="" border="0" src="https://www.paypalobjects.com/en_US/i/scr/pixel.gif" width="1" height="1">
                 </form>
+                <p class="trust-line trust-line-card">Pay with PayPal or card. Cancel anytime in PayPal. Nothing charged until you approve on PayPal.</p>
                 </div>
             </div>
         </div>
     </div>
+
+<div class="alert alert-info mt-3"><strong>✨ AI Profile Fix</strong> — get help rewriting your bio and first messages. <a routerLink="/ai-profile">Try it</a></div>
 
     <div *ngIf="paywallV2 && !loading" class="paywall-terms-box">
         <h3>How billing and cancelling work</h3>
