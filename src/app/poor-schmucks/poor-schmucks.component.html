@@ -3,10 +3,12 @@
     <p class="brand">💸 POOR SCHMUCKS <span>by Ugly Schmucks</span></p>
     <h1>{{page.h1}}</h1>
     <p class="sub">{{page.sub}}</p>
-    <div class="stickers"><span>🎲 Instant plan</span><span>🧾 Real cost breakdown</span><span>💬 Opener included</span><span>🆓 Actually free</span></div>
+    <div class="stickers" *ngIf="!isBrokeGuide"><span>🎲 Instant plan</span><span>🧾 Real cost breakdown</span><span>💬 Opener included</span><span>🆓 Actually free</span></div>
   </header>
 
-  <section class="planner" aria-label="Cheap date planner">
+  <blockquote class="answer" *ngIf="isBrokeGuide">{{page.intro}}</blockquote>
+
+  <section class="planner" aria-label="Cheap date planner" *ngIf="!isBrokeGuide">
     <div class="budget-head"><label for="budget">Budget for two</label><output class="budget-num">${{budget}}</output></div>
     <input id="budget" type="range" min="0" max="50" step="5" [(ngModel)]="budget" aria-label="Budget for two">
     <div class="chips">
@@ -39,43 +41,178 @@
     </article>
   </section>
 
-  <section class="content">
-    <h2>Why cheap dates win</h2>
-    <p>{{page.intro}}</p>
-    <ul class="tips"><li *ngFor="let t of page.tips">{{t}}</li></ul>
-    <div class="versus">
-      <div class="vs bad"><h3>🍝 $80 dinner date</h3><p>Two hours, one table, interview energy. Bill anxiety for dessert.</p></div>
-      <div class="vs good"><h3>🎲 $15 planned date</h3><p>An hour of actually doing something. Stories, laughs, easy exit or easy encore.</p></div>
-    </div>
-  </section>
+  <ng-container *ngIf="!isBrokeGuide">
+    <section class="content">
+      <h2>Why cheap dates win</h2>
+      <p [innerHTML]="page.intro"></p>
+      <ul class="tips"><li *ngFor="let t of page.tips" [innerHTML]="t"></li></ul>
+      <div class="versus">
+        <div class="vs bad"><h3>🍝 $80 dinner date</h3><p>Two hours, one table, interview energy. Bill anxiety for dessert.</p></div>
+        <div class="vs good"><h3>🎲 $15 planned date</h3><p>An hour of actually doing something. Stories, laughs, easy exit or easy encore.</p></div>
+      </div>
+    </section>
 
-  <section class="content">
-    <h2>12 cheap date plans, with real costs</h2>
-    <ul class="tips"><li *ngFor="let p of allPlans"><strong>{{p.emoji}} {{p.name}}</strong> — {{p.cost}} for two, about {{p.mins}} minutes. {{p.steps[0]}}; {{p.steps[1]}}.</li></ul>
-  </section>
+    <section class="content">
+      <h2>12 cheap date plans, with real costs</h2>
+      <ul class="tips"><li *ngFor="let p of allPlans"><strong>{{p.emoji}} {{p.name}}</strong> — {{p.cost}} for two, about {{p.mins}} minutes. {{p.steps[0]}}; {{p.steps[1]}}.</li></ul>
+    </section>
 
-  <section class="content">
-    <h2>How it could go</h2>
-    <p class="fine">Illustrative examples — the kind of date these plans are built for, not real member testimonials.</p>
-    <div class="examples"><blockquote *ngFor="let e of examples">{{e.text}}</blockquote></div>
-  </section>
+    <section class="content">
+      <h2>How it could go</h2>
+      <p class="fine">Illustrative examples — the kind of date these plans are built for, not real member testimonials.</p>
+      <div class="examples"><blockquote *ngFor="let e of examples">{{e.text}}</blockquote></div>
+    </section>
 
-  <section class="content">
-    <h2>Still need someone to take?</h2>
-    <p>That's the other half of the problem. Ugly Schmucks is dating for real people, not models — personality &gt; looks, and nobody there expects a steakhouse. Free to join, one free intro to make it count.</p>
-    <div class="samples">
-      <figure *ngFor="let s of samples"><img [src]="s.photo" [alt]="'Sample profile photo (AI-generated): '+s.name" loading="lazy" width="600" height="600">
-        <figcaption><strong>{{s.name}}, {{s.age}}</strong> · {{s.city}}<br>{{s.tag}}</figcaption></figure>
-    </div>
-    <p class="fine">Sample profiles with AI-generated photos — not real members.</p>
-    <a class="cta" [href]="joinUrl" (click)="cta('join')">Join free at Ugly Schmucks</a>
-    <p class="fine">Or fix your bio first: <a href="https://www.uglyschmucks.com/profile-fix?utm_source=poor_schmucks&utm_medium=funnel&utm_campaign=profile_fix" (click)="cta('profile_fix')">free dating profile fix →</a></p>
-  </section>
+    <section class="content">
+      <h2>Still need someone to take?</h2>
+      <p>That's the other half of the problem. Ugly Schmucks is dating for real people, not models — personality &gt; looks, and nobody there expects a steakhouse. Free to join, one free intro to make it count.</p>
+      <div class="samples">
+        <figure *ngFor="let s of samples"><img [src]="s.photo" [alt]="'Sample profile photo (AI-generated): '+s.name" loading="lazy" width="600" height="600">
+          <figcaption><strong>{{s.name}}, {{s.age}}</strong> · {{s.city}}<br>{{s.tag}}</figcaption></figure>
+      </div>
+      <p class="fine">Sample profiles with AI-generated photos — not real members.</p>
+      <a class="cta" [href]="joinUrl" (click)="cta('join')">Join free at Ugly Schmucks</a>
+      <p class="fine">Or fix your bio first: <a href="https://www.uglyschmucks.com/profile-fix?utm_source=poor_schmucks&utm_medium=funnel&utm_campaign=profile_fix" (click)="cta('profile_fix')">free dating profile fix →</a></p>
+    </section>
 
-  <section class="content">
-    <h2>Cheap dating FAQ</h2>
-    <details *ngFor="let f of faqs"><summary>{{f.q}}</summary><p>{{f.a}}</p></details>
-  </section>
+    <section class="content">
+      <h2>Cheap dating FAQ</h2>
+      <details *ngFor="let f of faqs"><summary>{{f.q}}</summary><p>{{f.a}}</p></details>
+    </section>
+  </ng-container>
+
+  <ng-container *ngIf="isBrokeGuide">
+    <section class="content">
+      <h2>Decide how much you can spend before you make plans</h2>
+      <p>Look at the money you have until your next paycheck or other income arrives. Set aside enough for rent, groceries, transportation, debt payments, and any other bills. From what's left, choose an amount you can spend on dating.</p>
+      <p>For example, suppose you have $30 extra until your next paycheck and want to go out three times. An estimated split would be $15 for one date, $10 for another, and $5 held in reserve, with a free plan for the third date. If there's nothing left after bills, choose a free date.</p>
+      <p>Count the costs that don't show up on the bill for the activity itself:</p>
+      <ul class="tips">
+        <li>Getting there and back, including gas, transit, and parking</li>
+        <li>Taxes and tips</li>
+        <li>Food you'll buy because the date runs through a mealtime</li>
+        <li>Dating app subscriptions, boosts, and trials that renew automatically</li>
+        <li>What you'd pay if you ended up covering both people</li>
+      </ul>
+      <p>Pick a meeting place near both of you. A free event across town can cost more than a cheap one down the street once you add the fare. If you're meeting someone for the first time, choose a public place and arrange your own way home.</p>
+    </section>
+
+    <section class="content">
+      <h2>Plan a date within your limit</h2>
+      <p>Use the planner below. It's set to $20 for two by default; lower it if that's more than you and your date want to spend. Remember to leave room for getting there and back.</p>
+    </section>
+
+    <section class="planner" aria-label="Cheap date planner">
+      <p class="fine estimate-note">Costs from the planner are rough estimates in US dollars for two people, excluding transportation.</p>
+      <div class="budget-head"><label for="budget-broke">Budget for two</label><output class="budget-num">${{budget}}</output></div>
+      <input id="budget-broke" type="range" min="0" max="50" step="5" [(ngModel)]="budget" aria-label="Budget for two">
+      <div class="chips">
+        <button type="button" *ngFor="let b of [0,10,20,30,50]" [class.on]="budget===b" (click)="setBudget(b)">{{b===0?'$0 free':'$'+b}}</button>
+      </div>
+      <div class="vibes" role="group" aria-label="Vibe">
+        <button type="button" [class.on]="vibe==='cozy'" (click)="vibe='cozy'"><span>☕</span>Cozy<small>home, libraries, cooking</small></button>
+        <button type="button" [class.on]="vibe==='fun'" (click)="vibe='fun'"><span>🎮</span>Fun<small>games, snacks, casual food</small></button>
+        <button type="button" [class.on]="vibe==='outdoors'" (click)="vibe='outdoors'"><span>🌳</span>Outdoors<small>gardens, games, benches</small></button>
+      </div>
+      <button type="button" class="spin" (click)="run()">{{planned ? '🎲 Spin another plan' : '🎲 Plan my cheap date'}}</button>
+
+      <article class="receipt" *ngIf="planned && plan">
+        <p class="receipt-top">★ OFFICIAL CHEAP DATE RECEIPT ★</p>
+        <h2>{{plan.emoji}} {{plan.name}}</h2>
+        <p class="meta">⏱ ~{{plan.mins}} min · 💵 {{plan.cost}} for two · 😏 Charm score {{charm}}/100</p>
+        <ol class="steps"><li *ngFor="let s of plan.steps">{{s}}</li></ol>
+        <div class="lines">
+          <p *ngFor="let i of plan.items"><span>{{i[0]}}</span><span>${{i[1]}}</span></p>
+          <p class="total"><span>You save vs. an $80 dinner</span><span>~${{savings}}</span></p>
+        </div>
+        <div class="opener"><p><strong>Say this:</strong> <em>{{plan.opener}}</em></p>
+          <button type="button" class="mini" (click)="copyOpener()">{{openerCopied?'Copied ✓':'Copy opener'}}</button></div>
+        <div class="row">
+          <button type="button" class="share" (click)="share()">Share this plan</button>
+          <span *ngIf="copied">Copied!</span>
+          <button type="button" class="ghost" (click)="run()">Another idea</button>
+        </div>
+        <p class="barcode">||||| || ||||| | ||| ||||||</p>
+      </article>
+    </section>
+
+    <section class="content">
+      <h2>Date ideas for when money is very tight</h2>
+      <p>These are ideas for different amounts of spending money. <strong>All costs below are rough estimates in US dollars for two people</strong>, excluding transportation. Actual prices vary by location and what you already have at home. The $0 estimates assume you use things you own or can borrow and can walk there.</p>
+      <h3>If you have nothing to spend</h3>
+      <ol class="ideas">
+        <li><strong>Three-object show and tell (estimated $0, about 45 minutes).</strong> Meet at a public library seating area or another indoor public place where you can sit and talk. Each of you brings three small things from home, or photos of them on your phone: something you use every day, something you've kept for years, and something slightly embarrassing. Explain why you own each one. It's an easy way to learn about someone without asking a long list of interview questions.</li>
+        <li><strong>Community garden or public greenhouse visit (estimated $0, about an hour).</strong> Look up the hours and admission fees first, since some greenhouses charge. Each of you picks a plant you'd want at home and tries to convince the other person it's the best one there.</li>
+        <li><strong>Two-home movie and snack night (estimated $0, about an hour or two).</strong> Pick a short film, a documentary, or a few episodes available free through a library streaming service or another service you both already have. Start at the same time on a video call and eat whatever snacks are in your own kitchen. It's useful when you live far apart or can't afford the trip.</li>
+        <li><strong>Library board game afternoon (estimated $0, about an hour).</strong> Many libraries lend board games or host game sessions; call or check the events calendar first. Choose a game neither of you has played and learn the rules together.</li>
+      </ol>
+      <h3>If you can spend a little</h3>
+      <ol class="ideas" start="5">
+        <li><strong>Grocery store snack challenge (estimated $4–10, about an hour).</strong> Each of you buys a small, unfamiliar snack from a grocery store, agreeing on a spending limit before you go. Ask about allergies before buying anything. Meet on a bench nearby if the weather allows, or use a community space where eating is permitted, then try each other's picks and rate them. If you've already been seeing each other and both feel comfortable, do this at home instead.</li>
+        <li><strong>Counter-service dumpling or taco order (estimated $8–15, about an hour).</strong> Find a casual counter-service place and check the menu online first. Start with one shareable order that you both agree fits the budget, and order more only if you both want to. Pay at the counter, which saves everyone the wait for a bill.</li>
+        <li><strong>Cook-along from separate kitchens (estimated $0–12, about an hour).</strong> Choose a simple recipe, like pancakes or fried rice, and each make it at home while you're on a video call. Use ingredients you already have, or buy only what you're missing. Compare the results on camera.</li>
+        <li><strong>Local amateur sports game (estimated $0–10, about an hour).</strong> Look for a community league or college game with free or low-cost admission. Pick teams to root for when you arrive, even if neither of you knows the rules very well.</li>
+      </ol>
+      <p>For more plans that cost nothing, see our <a href="https://poorschmucks.com/free-date-ideas">free date ideas</a>. If you have a little more room, try these <a href="https://poorschmucks.com/under-20">date ideas under $20</a>, or read about planning a <a href="https://poorschmucks.com/first-date-on-a-budget">first date on a budget</a>.</p>
+    </section>
+
+    <section class="content">
+      <h2>Who pays when you're dating on a tight budget?</h2>
+      <p>Either person can pay, or you can split the cost. There's no need to assume that whoever sent the invitation owes the whole bill. The easiest approach is to settle it while you're still making the plan.</p>
+      <p>If you can, choose a date you could afford to pay for entirely yourself. Then you're covered if the conversation goes differently than expected. If you can only afford your half, make that clear before you meet.</p>
+      <ul class="tips">
+        <li><strong>Pay separately:</strong> "It's a counter-order place, so we can each grab what we want."</li>
+        <li><strong>Split something shared:</strong> "Want to share a plate of dumplings and split the cost?"</li>
+        <li><strong>Take turns:</strong> If they paid last time and you'd like to contribute, offer to plan the next one: "You got the food last time. Let me pick this week's plan."</li>
+        <li><strong>Accept an offer:</strong> If they offer to pay and you're comfortable accepting, say, "Thank you, that's kind of you." You don't need to return the favor with an expensive gesture.</li>
+      </ul>
+      <p>If your date pays without asking and you were planning to contribute, offer once. If they decline, thank them. If they later act as though you owe them something for paying, you're allowed to say no.</p>
+      <p>Don't assume your date will pay. Avoid asking someone you just met for a loan, and don't send money to someone you've only met online.</p>
+    </section>
+
+    <section class="content">
+      <h2>How to suggest a cheap date without seeming cheap</h2>
+      <p>Describe the thing you'll actually do together. Include a day and a reason you thought of them. A specific invitation sounds like you put some thought into it, whether it costs $0 or $100.</p>
+      <p>Try one of these:</p>
+      <ul class="tips">
+        <li>"You said you can't keep a houseplant alive. Want to visit the community garden on Saturday and pick out a plant that might actually survive?"</li>
+        <li>"I'd like to hear the rest of that terrible apartment story. Want to meet at the library on Sunday? We each bring three random things from home and explain them."</li>
+        <li>"I'm trying to spend less right now, but I still want to see you. Want to do a movie from our own couches on Friday and call during it?"</li>
+      </ul>
+      <p>If they suggest somewhere you can't afford, reply while you're still interested and give them an alternative:</p>
+      <blockquote>"I've heard that place is good, but it's a bit over my budget right now. I'd still love to see you. Are you free Thursday for a game afternoon at the library?"</blockquote>
+      <p>Maybe they wanted a restaurant because they need somewhere accessible, or because they don't like walking in the cold. Ask what they were hoping for, then find another option that gives them the same thing. If they just want you to spend more, you can still say no. Offer one alternative and leave the decision with them.</p>
+    </section>
+
+    <section class="content">
+      <h2>How to talk about money early in dating</h2>
+      <p>Bring up money when it affects a plan. Before the first date, that's usually one sentence about what you'd like to do. You don't owe a new match your salary, your debt total, or the story of how you got here.</p>
+      <p>As you keep seeing each other, share a little more when the plans get bigger. A second or third date, a birthday, a holiday, or a trip can bring new expenses.</p>
+      <table class="talk">
+        <thead><tr><th>When</th><th>What you could say</th></tr></thead>
+        <tbody>
+          <tr><td>Before the first meeting</td><td>"I'm keeping my spending low for a while. Casual dates are great with me."</td></tr>
+          <tr><td>After a few dates</td><td>"I've had a really good time. What kinds of things do you usually like to do when you're dating someone?"</td></tr>
+          <tr><td>When a gift or birthday comes up</td><td>"Can we skip buying each other presents? I'd rather spend the evening together."</td></tr>
+          <tr><td>When your situation changes</td><td>"Money got tighter after my hours were cut. I want to keep seeing you, but I'll need to stick to free plans for a bit."</td></tr>
+        </tbody>
+      </table>
+      <p>Ask about their habits, too. A question like "Do you plan dates around a budget?" lets them share as much as they want. Listen for whether they respect your limit. It's a bad sign if someone keeps pressuring you to spend more, mocks you for having less, or repeatedly suggests plans you've already said you can't afford. If they offer an inexpensive idea of their own, that's a good sign they're happy to keep things simple.</p>
+    </section>
+
+    <section class="content">
+      <h2>What to do when the money runs out</h2>
+      <p>Stick with free dates until your next income arrives. You can still message, call, or meet somewhere free. If you need to cancel a paid plan, say so as early as you can: "I need to change our Saturday plans because money is tight this week. Can we do a free plan instead, or meet up next week?"</p>
+      <p>Check your dating app and other subscriptions at the same time. Cancel any you're not using. If the only way to pay for a date is to borrow money, save that plan for another time.</p>
+      <p>If you're not seeing anyone yet, friends and community groups are good places to meet people. You could also try <a href="https://www.uglyschmucks.com/?utm_source=poor_schmucks&amp;utm_medium=funnel&amp;utm_campaign=dating-when-broke" (click)="cta('join')">Ugly Schmucks</a>, the dating site behind Poor Schmucks, which puts personality ahead of looks. Joining and browsing are free, and you get one free intro; continued messaging requires a paid plan, so factor that into your budget.</p>
+      <a class="cta" [href]="joinUrl" (click)="cta('join')">Join free at Ugly Schmucks</a>
+    </section>
+
+    <section class="content">
+      <h2>Frequently asked questions about dating when broke</h2>
+      <details *ngFor="let f of faqs"><summary>{{f.q}}</summary><p>{{f.a}}</p></details>
+    </section>
+  </ng-container>
 
   <nav class="seo" aria-label="More cheap date guides">
     <a [href]="homeLink">Cheap date ideas</a>
