@@ -88,6 +88,12 @@ var server = http.createServer(function (req, res) {
     return res.end();
   }
   if (host === 'poorschmucks.com' && uri === '/') uri = '/poor-home';
+  if (host === 'poorschmucks.com') {
+    if (uri === '/sitemap.xml') uri = '/sitemap-poor.xml';
+    else if (uri === '/robots.txt') uri = '/robots-poor.txt';
+    else if (uri === '/llms.txt') uri = '/llms-poor.txt';
+    else if (uri === '/llms-full.txt') uri = '/llms-full-poor.txt';
+  }
 
   if (!allowed(uri) && uri !== '/index.html') {
     var notFound = path.join(dist, '404.html');

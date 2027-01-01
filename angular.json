@@ -23,7 +23,10 @@
               "src/assets",
               "src/sitemap.xml",
               "src/sitemap-poor.xml",
-              "src/robots.txt"
+              "src/robots.txt",
+              "src/robots-poor.txt",
+              "src/llms-poor.txt",
+              "src/llms-full-poor.txt"
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",

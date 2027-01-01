@@ -17,6 +17,16 @@ function handler(event) {
         headers:{location:{value:'https://poorschmucks.com/' + querySuffix(req.querystring)},
           'cache-control':{value:'no-cache'}}};
     }
+    // Same S3 bucket as Ugly Schmucks, so host-specific SEO files are rewritten
+    // here. uglyschmucks.com keeps serving /sitemap.xml, /robots.txt, and the
+    // existing /llms.txt fallback.
+    var poorSeo = {
+      '/sitemap.xml':'/sitemap-poor.xml',
+      '/robots.txt':'/robots-poor.txt',
+      '/llms.txt':'/llms-poor.txt',
+      '/llms-full.txt':'/llms-full-poor.txt'
+    };
+    if (poorSeo[uri]) { req.uri = poorSeo[uri]; return req; }
     var poorPages = {
       '/under-20':1,'/first-date-on-a-budget':1,
       '/dating-when-broke':1,'/free-date-ideas':1

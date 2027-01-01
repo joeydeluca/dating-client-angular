@@ -1,0 +1,18 @@
+# Poor Schmucks
+
+> Poor Schmucks is a free cheap-date planner and guide from Ugly Schmucks. Pick a budget and a vibe, get a full date plan with cost, timeline, and an opener. The five public pages below are the whole site.
+
+Poor Schmucks lives at https://poorschmucks.com/. Canonical URLs use that host. Sample profiles and testimonials on the pages are illustrative.
+
+## Guides
+
+- [Cheap date ideas that don't feel cheap](https://poorschmucks.com/): Home planner for cheap date ideas, with budget and vibe filters plus a full date plan.
+- [Date ideas under $20](https://poorschmucks.com/under-20): Plans for two that stay under $20, with the spend broken down so the bill is not a surprise.
+- [First date on a budget](https://poorschmucks.com/first-date-on-a-budget): Short, cheap, easy-to-leave first dates that do not look apologetic.
+- [Dating when broke](https://poorschmucks.com/dating-when-broke): How to keep dating on a tight budget, set a simple spend limit, and talk about who pays.
+- [Free date ideas that actually work](https://poorschmucks.com/free-date-ideas): $0 dates with a route, a challenge, or a small mission so the plan still feels intentional.
+
+## Optional
+
+- [Sitemap](https://poorschmucks.com/sitemap.xml): The five Poor Schmucks URLs.
+- [Full notes](https://poorschmucks.com/llms-full.txt): Longer descriptions of the same five pages.
