@@ -3,12 +3,12 @@
     <p class="brand">💸 POOR SCHMUCKS <span>by Ugly Schmucks</span></p>
     <h1>{{page.h1}}</h1>
     <p class="sub">{{page.sub}}</p>
-    <div class="stickers" *ngIf="!isBrokeGuide"><span>🎲 Instant plan</span><span>🧾 Real cost breakdown</span><span>💬 Opener included</span><span>🆓 Actually free</span></div>
+    <div class="stickers" *ngIf="!isArticleGuide"><span>🎲 Instant plan</span><span>🧾 Real cost breakdown</span><span>💬 Opener included</span><span>🆓 Actually free</span></div>
   </header>
 
-  <blockquote class="answer" *ngIf="isBrokeGuide">{{page.intro}}</blockquote>
+  <blockquote class="answer" *ngIf="isArticleGuide">{{page.intro}}</blockquote>
 
-  <section class="planner" aria-label="Cheap date planner" *ngIf="!isBrokeGuide">
+  <section class="planner" aria-label="Cheap date planner" *ngIf="!isArticleGuide">
     <div class="budget-head"><label for="budget">Budget for two</label><output class="budget-num">${{budget}}</output></div>
     <input id="budget" type="range" min="0" max="50" step="5" [(ngModel)]="budget" aria-label="Budget for two">
     <div class="chips">
@@ -41,7 +41,7 @@
     </article>
   </section>
 
-  <ng-container *ngIf="!isBrokeGuide">
+  <ng-container *ngIf="!isArticleGuide">
     <section class="content">
       <h2>Why cheap dates win</h2>
       <p [innerHTML]="page.intro"></p>
@@ -210,6 +210,308 @@
 
     <section class="content">
       <h2>Frequently asked questions about dating when broke</h2>
+      <details *ngFor="let f of faqs"><summary>{{f.q}}</summary><p>{{f.a}}</p></details>
+    </section>
+  </ng-container>
+
+  <ng-template #guidePlanner>
+    <section class="planner" aria-label="Cheap date planner">
+      <p class="fine estimate-note">{{slug==='free-date-ideas' ? 'Every planner result on this page costs $0 for two when you walk or stay home. Optional extras are not included.' : 'Costs from the planner are rough estimates in US dollars for two people, excluding transportation.'}}</p>
+      <div class="budget-head"><label for="budget-guide">Budget for two</label><output class="budget-num">${{budget}}</output></div>
+      <input id="budget-guide" type="range" min="0" max="50" step="5" [(ngModel)]="budget" aria-label="Budget for two">
+      <div class="chips">
+        <button type="button" *ngFor="let b of [0,10,20,30,50]" [class.on]="budget===b" (click)="setBudget(b)">{{b===0?'$0 free':'$'+b}}</button>
+      </div>
+      <div class="vibes" role="group" aria-label="Vibe">
+        <button type="button" [class.on]="vibe==='cozy'" (click)="vibe='cozy'"><span>☕</span>Cozy<small>talk, food, indoor plans</small></button>
+        <button type="button" [class.on]="vibe==='fun'" (click)="vibe='fun'"><span>🎮</span>Fun<small>games, shows, challenges</small></button>
+        <button type="button" [class.on]="vibe==='outdoors'" (click)="vibe='outdoors'"><span>🌳</span>Outdoors<small>parks, walks, public spots</small></button>
+      </div>
+      <button type="button" class="spin" (click)="run()">{{planned ? '🎲 Spin another plan' : '🎲 Plan my cheap date'}}</button>
+      <article class="receipt" *ngIf="planned && plan">
+        <p class="receipt-top">★ OFFICIAL CHEAP DATE RECEIPT ★</p>
+        <h2>{{plan.emoji}} {{plan.name}}</h2>
+        <p class="meta">⏱ ~{{plan.mins}} min · 💵 {{plan.cost}} for two · 😏 Charm score {{charm}}/100</p>
+        <ol class="steps"><li *ngFor="let s of plan.steps">{{s}}</li></ol>
+        <div class="lines">
+          <p *ngFor="let i of plan.items"><span>{{i[0]}}</span><span>${{i[1]}}</span></p>
+          <p class="total"><span>You save vs. an $80 dinner</span><span>~${{savings}}</span></p>
+        </div>
+        <div class="opener"><p><strong>Say this:</strong> <em>{{plan.opener}}</em></p>
+          <button type="button" class="mini" (click)="copyOpener()">{{openerCopied?'Copied ✓':'Copy opener'}}</button></div>
+        <div class="row">
+          <button type="button" class="share" (click)="share()">Share this plan</button>
+          <span *ngIf="copied">Copied!</span>
+          <button type="button" class="ghost" (click)="run()">Another idea</button>
+        </div>
+        <p class="barcode">||||| || ||||| | ||| ||||||</p>
+      </article>
+    </section>
+  </ng-template>
+
+  <ng-container *ngIf="slug==='first-date-on-a-budget'">
+    <section class="content">
+      <h2>How to ask someone on a first date without making it a big deal</h2>
+      <p>If the conversation is going well, just ask to meet. You don't need to keep messaging until it feels perfect. Tell them what you want to do, where you'll meet, and roughly how long you'll have.</p>
+      <blockquote>"I've been enjoying talking to you. Want to go to the record store downtown with me on Saturday at three? I need your help picking an album to be the soundtrack to my week. Got an hour?"</blockquote>
+      <p>If you're not sure they'll like your first idea, offer two choices so they can pick the one they prefer:</p>
+      <blockquote>"Would you rather check out an animal shelter with me this weekend or play a few games of table tennis? Either way, I was thinking around three for an hour or so."</blockquote>
+      <p>Keep the first invitation in the app or chat you're already using. You can arrange the whole date there without sharing your phone number or home address. If they say no, thank them and leave it. If they can't make that day but suggest another, that's still a yes to the date.</p>
+    </section>
+    <section class="content">
+      <h2>Where to meet for a safe, low-cost first date</h2>
+      <p>Choose a busy place with staff or other people around, where both of you can hear each other and leave whenever you want. A store, a community center, or a well-used park during the day works well. Give each other an exact meeting spot, like the front entrance, so you won't end up waiting at different entrances.</p>
+      <ul class="tips">
+        <li><strong>Arrive separately.</strong> Meet at the venue and arrange your own ride, transit, or walk home. Save picking each other up for a later date.</li>
+        <li><strong>Tell someone you trust.</strong> Send them your date's name and profile, where you're going, and when you'll check in. Let them know if you change locations.</li>
+        <li><strong>Avoid prepaid plans.</strong> Tickets, classes, and reservations make it harder to leave early and can waste money if someone cancels.</li>
+        <li><strong>Check the hours and the setting.</strong> Choose a time when the venue is busy, and leave well before closing. If you arrive and the place is empty or closed, move to another public spot or end the date.</li>
+        <li><strong>Keep an eye on your drink.</strong> Get your own, and don't leave it unattended.</li>
+      </ul>
+      <p>If your date suggests changing the plan to their home, or asks you to get into their car, you can say no and stick to the original plan. You're also free to leave at any point if you feel uncomfortable. If you need help leaving, go to a member of staff or call someone you trust.</p>
+    </section>
+    <section class="content">
+      <h2>Cheap first date ideas that are easy to leave or extend</h2>
+      <p>Start with a short version of any of these plans and add more only if you're both having fun; if you'd rather spend nothing, see these <a href="https://poorschmucks.com/free-date-ideas">free date ideas</a>. <strong>All costs are rough estimates in US dollars for two people</strong>, excluding transportation and tips. Prices vary by location, so check with the venue before you go.</p>
+      <h3>If you're nervous and want something to talk about</h3>
+      <ol class="ideas">
+        <li><strong>Record store soundtrack picks (estimated $0, about 45 minutes).</strong> Browse a busy record store together. Each of you chooses an album that would be the soundtrack to your current week, and another that you'd give to a movie villain. You don't have to buy anything. Once you've explained your picks, you can head out or debate which songs would survive a carpool.</li>
+        <li><strong>Furniture showroom dream apartment (estimated $0, about 45 minutes).</strong> Walk through the free display rooms at a large furniture store. Give yourselves an imaginary apartment and decide which single piece of furniture you'd each insist on bringing. The ridiculous ones are usually better conversation starters than the practical ones. Finish after a few display rooms, or continue with the kitchen.</li>
+        <li><strong>Animal shelter visit (estimated $0, about 45 minutes).</strong> Find a shelter or rescue with public visiting hours, and check whether you need an appointment and whether your date has allergies. Walk through at a comfortable pace and talk about pets you've had, plus the pets you'd never dare own. When the time you agreed on is up, you can leave or ask the staff about a few more animals.</li>
+      </ol>
+      <h3>If you both like a little competition</h3>
+      <ol class="ideas" start="4">
+        <li><strong>Table tennis at a community center (estimated $0–10, about 45 minutes).</strong> Look for a recreation center with drop-in hours, or a busy park with public tables. Play one short game. If one of you is much better, have that person play with their other hand; losing badly usually makes it funnier. Quit after one game or ask for a rematch.</li>
+        <li><strong>Bocce in a busy park (estimated $0, about 45 minutes).</strong> Some parks have public bocce courts or lend equipment through a recreation program; check ahead, or bring a set you already own. Learn the rules together and play a short round. Pick a court near other people and go during daylight. To extend the date, play a rematch or sit on a nearby bench.</li>
+        <li><strong>One game of bowling (estimated $10–20, about an hour).</strong> Check the price of a single game and shoe rental first, and skip this one if your local alley charges more. Pay only for the first game. Sit together between turns so you can actually talk. Ten frames gives you an easy place to stop.</li>
+      </ol>
+      <h3>If you'd like a small treat or a change of scene</h3>
+      <ol class="ideas" start="7">
+        <li><strong>Single scoop at an ice cream or frozen yogurt shop (estimated $6–14, about 45 minutes).</strong> Have lunch or dinner before you meet, then get one small dessert each. Ask about allergies if you're sharing tastes. When the cups are empty, you've got a natural excuse to leave. Otherwise, toss them and stay a while longer.</li>
+        <li><strong>Short ride on a public ferry or streetcar (estimated $0–10, about 45 minutes).</strong> Choose a busy daytime route with frequent service between two central stops near each other. Check the fares and the return schedule, and buy only what you need. Ride for a few stops while pointing out buildings and guessing what's inside. Get off at your planned stop, or stay on for a little longer if you both agree.</li>
+      </ol>
+    </section>
+    <section class="content">
+      <h2>Pick a first date with the planner</h2>
+      <p>Can't decide? Use the planner below. Choose a budget for two people and the vibe you're after; it starts at $20 for two.</p>
+    </section>
+    <ng-container *ngTemplateOutlet="guidePlanner"></ng-container>
+    <section class="content">
+      <h2>Who pays on a first date?</h2>
+      <p>There's no fixed rule for who pays on a first date. You can each buy your own, split the cost, or have one person offer to pay. Asking someone out doesn't obligate you to pay for them, and nobody has to pay because of their gender.</p>
+      <p>If you're hoping to pay separately, make that easy from the start. Choose an activity where everyone can order or pay for themselves, and mention payment in your invitation: "Should we grab a scoop each and pay for our own?" If you'd like to treat them, offer something specific, such as "I'll get your ice cream," so they know what you mean.</p>
+      <p>When you reach the counter, have your own payment ready even if you offered to pay. If they step in to pay and you accept, just say thank you. Paying for a first date doesn't mean either of you owes the other a kiss, a ride home, or a second date.</p>
+      <p>For budgeting beyond this first meeting, read our guide to <a href="https://poorschmucks.com/dating-when-broke">dating when you're broke</a>.</p>
+    </section>
+    <section class="content">
+      <h2>How long should a first date last?</h2>
+      <p>Plan for about 45 to 60 minutes and tell your date that when you invite them. That's enough time to get past introductions, and it's short enough that neither person has to clear their whole day. If you're both enjoying it, you can always stay longer.</p>
+      <table class="talk">
+        <thead><tr><th>When</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>The day before</td><td>Confirm the time and meeting spot: "Still good for the record store at three tomorrow?"</td></tr>
+          <tr><td>The first few minutes</td><td>Ask how their trip there was, then start the activity. Having something to do takes care of the first awkward pause.</td></tr>
+          <tr><td>Around 45 to 60 minutes</td><td>Get to a natural stopping point and ask if they want to keep going.</td></tr>
+          <tr><td>After you part</td><td>Text your trusted contact that you're heading home.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="content">
+      <h2>How to end a first date or suggest staying longer</h2>
+      <p>If you'd like to stay, ask a direct question that makes it easy for them to say no: "I'm having a good time. Do you want to play one more round, or should we head out?" Stay nearby for any extra time. If they need to go, don't take it personally; they may really have somewhere to be.</p>
+      <p>If you'd like to end the date, use the stopping point you agreed on: "I should get going, but thanks for meeting me." If you didn't feel a connection, don't invent a promise to see them again just to make the goodbye smoother. Say goodbye at the venue and go your separate ways.</p>
+    </section>
+    <section class="content">
+      <h2>Still looking for someone to take on a first date?</h2>
+      <p>If you haven't met anyone you'd like to ask out yet, <a href="https://www.uglyschmucks.com/?utm_source=poor_schmucks&amp;utm_medium=funnel&amp;utm_campaign=first-date-on-a-budget" (click)="cta('join')">Ugly Schmucks</a> is the dating site behind Poor Schmucks. It puts personality ahead of looks. It's free to join and browse, and you get one free intro; continued messaging requires a paid plan.</p>
+      <a class="cta" [href]="joinUrl" (click)="cta('join')">Join free at Ugly Schmucks</a>
+    </section>
+    <section class="content">
+      <h2>Frequently asked questions about first dates on a budget</h2>
+      <details *ngFor="let f of faqs"><summary>{{f.q}}</summary><p>{{f.a}}</p></details>
+    </section>
+  </ng-container>
+
+  <ng-container *ngIf="slug==='free-date-ideas'">
+    <section class="content">
+      <h2>How to choose a free date</h2>
+      <p>The first eight ideas take place in public, so they work with someone new as well as with a partner. The last four are for couples who'd rather stay home. The times below are rough guides.</p>
+      <p>Every idea is <strong>$0 for two</strong> when you use existing belongings and walk there or stay home. Treat any <strong>optional incidental cost</strong> listed with an idea as something you can skip. If you can't walk to the place without paying for gas, transit, parking, or a ride, pick a closer one or an at-home date. Those travel costs aren't required, but they would make your own date cost more than $0.</p>
+    </section>
+    <section class="content">
+      <h2>Try the planner</h2>
+      <p>Leave the planner on <strong>$0 free</strong> to stick with free plans, choose a vibe, and select <strong>"Plan my cheap date."</strong> The planner also has higher budget settings if you ever want something else, or you can browse these <a href="https://poorschmucks.com/under-20">date ideas under $20</a> for two.</p>
+    </section>
+    <ng-container *ngTemplateOutlet="guidePlanner"></ng-container>
+    <section class="content">
+      <h2>Outdoor free date ideas</h2>
+      <ol class="ideas">
+        <li><strong>Make up stories about murals and public sculptures ($0, about 45 minutes).</strong> Find a street or public square with murals, statues, or other public art. Stand in front of each piece and take turns inventing a backstory: who made it, what it's supposed to be, and why the artist chose that spot. If there's a plaque, have one person cover it until you've both told your versions. Then compare your stories with the real one.
+          <br><strong>Optional incidental cost:</strong> Transportation or parking if you don't walk. You don't need a camera or an app.</li>
+        <li><strong>Watch airplanes or trains from a public viewing area ($0, about an hour).</strong> Look for a public park or path near an airport, railway, or ferry route where you can watch without paying to enter. Stay well away from tracks and restricted areas. Each of you picks a plane or train and invents where its passengers are going and why.
+          <br><strong>Optional incidental cost:</strong> Fuel, transit, or parking if you don't walk. Bring water from home if you want a drink.</li>
+        <li><strong>Catch a free concert or outdoor performance ($0, about an hour).</strong> Check your town's parks calendar, community centre, or festival listings for free music. Pick a nearby performance and arrive early enough to find a place to stand or sit. Bring a blanket or folding chairs if you already own them. If there's nothing scheduled, check for a free concert another day or pick a different idea.
+          <br><strong>Optional incidental cost:</strong> Tips for performers, food from vendors, and transportation. All are avoidable by choosing a free performance nearby and eating at home.</li>
+        <li><strong>Volunteer at a neighborhood cleanup ($0, about one or two hours).</strong> Look for a cleanup organized by your town, a park group, or a neighborhood association. Sign up together and choose one that supplies gloves and bags. Working along the same stretch of path gives you something to do with your hands, which helps if conversation stalls. Skip cleanups that charge a registration fee or require you to buy supplies.
+          <br><strong>Optional incidental cost:</strong> Donations to the organizing group and transportation. You can contribute your time without donating money.</li>
+      </ol>
+    </section>
+    <section class="content">
+      <h2>Free indoor date ideas in public places</h2>
+      <ol class="ideas" start="5">
+        <li><strong>Narrate your own tour of a free museum or art gallery ($0, about an hour).</strong> Check that general admission is free when you plan to visit, and that the free hours include the exhibits you want to see. Choose one room and take turns giving a tour, speaking quietly where other visitors are listening. Give serious descriptions in one room, then switch to describing each work as if you're selling it at an imaginary auction. Use only the museum's free entry options; skip paid audio guides.
+          <br><strong>Optional incidental cost:</strong> Donations, special exhibitions, the gift shop, and transportation. Browse without buying, or head straight for the exit.</li>
+        <li><strong>Take a free community class ($0, about an hour).</strong> Libraries, community centres, recreation departments, and colleges sometimes offer free classes or workshops, such as basic dance, crafts, languages, or storytelling. Confirm that materials are included and that there's no registration fee. Sign up for something neither of you has tried. It's easier to laugh at your own mistakes when the other person is equally lost.
+          <br><strong>Optional incidental cost:</strong> Materials or books the class asks you to buy, and transportation. Choose another class if either of you would need to purchase supplies.</li>
+        <li><strong>Go to a free author reading or public lecture ($0, about an hour).</strong> Check libraries, bookstores, universities, and community centres for events that are free to attend. Before it starts, tell each other what you expect to hear. Afterward, spend a few minutes talking on a bench or while walking home: what surprised you, what you'd argue with, and whether the question you had in mind got answered.
+          <br><strong>Optional incidental cost:</strong> Books sold at the event and transportation. If you want to keep reading, look for the book at your local library, provided borrowing is free for you.</li>
+        <li><strong>Compare old and new maps of your neighborhood ($0, about 45 minutes).</strong> Visit a public library or local history archive that offers free access to old maps or photographs. Ask staff where to find pictures of the street you're on, or a place one of you grew up near. Find a building or corner that still exists and try to spot what's changed. You can look at the materials during your visit without borrowing or printing anything.
+          <br><strong>Optional incidental cost:</strong> Printing, copying, or a library card fee if one applies to you. Use printed materials at the library or computers already available there.</li>
+      </ol>
+    </section>
+    <section class="content">
+      <h2>Free date ideas for couples at home</h2>
+      <ol class="ideas" start="9">
+        <li><strong>Put on a fashion show with clothes from your closets ($0, about 45 minutes).</strong> Each of you chooses two outfits for the other person from clothes you already own. Give each look a theme, like "retired pirate on vacation" or "interview for a job at the moon base." Clear a little runway space in the living room and take turns walking it. Wear what you're given, or veto anything too tight or uncomfortable.
+          <br><strong>Optional incidental cost:</strong> None. Use your own wardrobes; there's nothing to buy or rent.</li>
+        <li><strong>Teach each other a dance in the living room ($0, about 30 to 45 minutes).</strong> Each of you teaches the other a few dance moves, whether that's a step from a class you once took or something you learned in a friend's kitchen. Move furniture out of the way first. Use music you already own or a free music service you can access without starting a trial. Clapping or humming works too.
+          <br><strong>Optional incidental cost:</strong> A new paid music subscription.</li>
+        <li><strong>Read a short story aloud and do the voices ($0, about 30 to 45 minutes).</strong> Pick a short story, poem, or comic you already have at home or can borrow free through your library. Take turns reading paragraphs, and give the characters ridiculous voices. Swap parts halfway through and see whether you can imitate each other's accents. If you don't have a book handy, one of you can start telling a made-up story and the other can continue it.
+          <br><strong>Optional incidental cost:</strong> Buying a new book or starting a paid reading service. Use material you already own or can borrow at no charge.</li>
+        <li><strong>Draw each other's worst portraits ($0, about 30 minutes).</strong> Use scrap paper and pencils or pens from around the house. Give yourselves about five minutes; use a clock or a phone you already have. Draw with your non-dominant hand, or keep the pen on the paper without looking down at it. Reveal both portraits at the same time and give each one a grand title. This also works on a phone or video call if you're apart.
+          <br><strong>Optional incidental cost:</strong> New art supplies, framing, or mobile data. Skip framing; the fridge is fine.</li>
+      </ol>
+    </section>
+    <section class="content">
+      <h2>How to find free dates near you</h2>
+      <p>Start with the calendars of your public library, city parks department, and community centre. Look at the next couple of weeks rather than searching only on the day. Some free events fill up, and some require a free reservation.</p>
+      <p>Before you send the invitation, run through this quick check:</p>
+      <ul class="tips">
+        <li>Is admission free on the day and at the time you're going?</li>
+        <li>Does the free option cover the whole activity, or only part of it?</li>
+        <li>Do you need to reserve a spot, and is that reservation free too?</li>
+        <li>Can you get there and back on foot, or could you do a similar activity at home?</li>
+        <li>Will the date run through a mealtime? Eat before you go or plan to eat at home afterward if you don't want to buy food.</li>
+        <li>Is there an indoor free backup if the weather turns?</li>
+      </ul>
+      <p>If the only free version of an event is too far away, cross it off. You can always pick something closer or stay home with a playlist and whatever's in your closet.</p>
+    </section>
+    <section class="content">
+      <h2>Still looking for someone to go with?</h2>
+      <p>Try <a href="https://www.uglyschmucks.com/?utm_source=poor_schmucks&amp;utm_medium=funnel&amp;utm_campaign=free-date-ideas" (click)="cta('join')">Ugly Schmucks</a>, the dating site behind Poor Schmucks, where people connect over personality rather than looks. It's free to join, and you get one free intro. Continued messaging requires a paid plan. The dates above are still available to you whether or not you sign up.</p>
+      <a class="cta" [href]="joinUrl" (click)="cta('join')">Join free at Ugly Schmucks</a>
+    </section>
+    <section class="content">
+      <h2>Frequently asked questions about free date ideas</h2>
+      <details *ngFor="let f of faqs"><summary>{{f.q}}</summary><p>{{f.a}}</p></details>
+    </section>
+  </ng-container>
+
+  <ng-container *ngIf="slug==='under-20'">
+    <section class="content">
+      <h2>What counts toward a $20 date?</h2>
+      <p>Here, $20 means <strong>$20 total for both people</strong>. Split evenly, that's $10 per person. Count every purchase the two of you make, including admission, equipment rentals, food, supplies, tax, tips, and fees.</p>
+      <p><strong>All costs below are sample estimates in US dollars, not prices collected from specific stores or venues.</strong> They include an allowance for tax and, where relevant, tips. Your actual tax and tip may differ. Each total assumes you walk, cycle, or are already at home. If you need to pay for transportation or parking, subtract that cost first and cut something else so the whole date stays at or under $20.</p>
+      <table class="talk">
+        <thead><tr><th>Date idea</th><th>Estimated total for two</th><th>Estimated per person, split evenly</th><th>Estimated amount left from $20 for two</th></tr></thead>
+        <tbody>
+          <tr><td>1. Swim at a community pool, then get ice cream</td><td>$17</td><td>$8.50</td><td>$3</td></tr>
+          <tr><td>2. Play billiards for one hour</td><td>$20</td><td>$10</td><td>$0</td></tr>
+          <tr><td>3. Laugh through an open mic night</td><td>$18</td><td>$9</td><td>$2</td></tr>
+          <tr><td>4. Find one useful thing together at a flea market</td><td>$18</td><td>$9</td><td>$2</td></tr>
+          <tr><td>5. Join a trivia night with one drink each</td><td>$20</td><td>$10</td><td>$0</td></tr>
+          <tr><td>6. Make two personal pizzas</td><td>$15</td><td>$7.50</td><td>$5</td></tr>
+          <tr><td>7. Shape air-dry clay trinket dishes</td><td>$18</td><td>$9</td><td>$2</td></tr>
+          <tr><td>8. Turn one grocery-store bouquet into two arrangements</td><td>$16</td><td>$8</td><td>$4</td></tr>
+          <tr><td>9. Work on a used puzzle with a bag of popcorn</td><td>$13</td><td>$6.50</td><td>$7</td></tr>
+          <tr><td>10. Hold an ice cream sundae contest</td><td>$15</td><td>$7.50</td><td>$5</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="content">
+      <h2>Pick a date within your $20 budget</h2>
+      <p>Use the planner below to get a plan for two. It's set to $20 by default. Choose a vibe, then select "Plan my cheap date."</p>
+    </section>
+    <ng-container *ngTemplateOutlet="guidePlanner"></ng-container>
+    <section class="content">
+      <h2>10 date ideas that cost $20 or less for two</h2>
+      <h3>Out of the house</h3>
+      <p>These work well when you'd rather meet in public. Check prices and hours for the specific venue before you leave. Several of these short public plans also work as a <a href="https://poorschmucks.com/first-date-on-a-budget">first date on a budget</a>.</p>
+      <ol class="ideas">
+        <li><strong>Swim at a community pool, then get ice cream (about 90 minutes).</strong> Look for drop-in swim hours at a municipal recreation center. Swim a few easy laps, or stay in the shallow end and talk, then grab cones afterward. Bring your own towels and lock so you don't pay for rentals.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>Two drop-in admissions at $5 per person: $10</li><li>Two ice cream cones at $2.50 per person: $5</li><li>Allowance for tax and any fees for two: $2</li></ul>
+          <p><strong>Estimated total: $17 for two people</strong> ($8.50 per person if split evenly).</p>
+          <p>If admission costs more locally, skip the ice cream or find another pool.</p></li>
+        <li><strong>Play billiards (about an hour).</strong> Book one hour and ask whether the table is charged by the hour or by the game. Play a round of eight-ball. For the next game, try using your weaker hand or telling the other person which ball to hit.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>One hour at a pool table for two: $12</li><li>Two soft drinks at $2.50 per person: $5</li><li>Allowance for tax and tip for two: $3</li></ul>
+          <p><strong>Estimated total: $20 for two people</strong> ($10 per person if split evenly).</p>
+          <p>If the drinks cost more, have water instead. Ask how the venue charges for extra time before you start.</p></li>
+        <li><strong>Laugh through an open mic night (about 90 minutes).</strong> Pick a comedy or music open mic and decide together whether to watch or sign up. After the show, each of you names the performer you'd want to see again. Check for a minimum purchase before you go, even if the event itself has no cover.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>Admission to a no-cover open mic for two: $0</li><li>One shared basket of fries for two: $7</li><li>Two basic drinks at $3 per person: $6</li><li>Tip or performer donation for two: $3</li><li>Allowance for tax for two: $2</li></ul>
+          <p><strong>Estimated total: $18 for two people</strong> ($9 per person if split evenly).</p>
+          <p>Stick to basic drinks. A round of cocktails can use up most of the budget by itself.</p></li>
+        <li><strong>Find one useful thing together at a flea market (about an hour).</strong> Agree on a short shopping list before you arrive, such as a lamp, a serving dish, or a framed picture. Browse for half an hour, show each other your favorites, and buy only one thing. Decide ahead of time whose home it goes to.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>Admission for two, at a flea market that's free to enter: $0</li><li>One used item for two to share: $11</li><li>Two lemonades at $2.50 per person: $5</li><li>Allowance for tax for two: $2</li></ul>
+          <p><strong>Estimated total: $18 for two people</strong> ($9 per person if split evenly).</p>
+          <p>If nothing on your list fits the budget, skip the purchase and just get the lemonades.</p></li>
+        <li><strong>Join a trivia night with one drink each (about two hours).</strong> Find a trivia night that lets you enter as a team of two. Name your team after an inside joke and answer what you know; make up the rest with confidence. Check the entry fee and whether the venue requires you to order food.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>Trivia entry for two, at a venue with no entry fee: $0</li><li>Two basic drinks at $5 per person: $10</li><li>One shared side of pretzels or fries for two: $6</li><li>Allowance for tax and tip for two: $4</li></ul>
+          <p><strong>Estimated total: $20 for two people</strong> ($10 per person if split evenly).</p>
+          <p>Order your drinks and appetizer at the start, then switch to tap water.</p></li>
+      </ol>
+      <h3>At home together</h3>
+      <p>Save these for when you're both comfortable going to one of your homes. Use dishes, utensils, and other basics you already own.</p>
+      <ol class="ideas" start="6">
+        <li><strong>Make two personal pizzas (about 90 minutes).</strong> Each of you makes a pizza for the other person. You can set one rule, like using only three toppings, or let each person guess what the other would like. Eat them straight from the tray. A lopsided pizza still tastes like pizza.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>One package of store-bought pizza dough for two: $4</li><li>One small jar or can of pizza sauce for two: $2</li><li>One small bag of shredded mozzarella for two: $4</li><li>One or two toppings for two: $3</li><li>Allowance for tax for two: $2</li></ul>
+          <p><strong>Estimated total: $15 for two people</strong> ($7.50 per person if split evenly).</p>
+          <p>Choose two toppings sold in small quantities, such as a pepper and an onion, rather than several packaged extras.</p></li>
+        <li><strong>Shape air-dry clay trinket dishes (about an hour).</strong> Make each other a small dish for keys, rings, or loose change. Press a leaf or a fork into the clay for a pattern, and write your initials on the bottom. Use a knife, a rolling pin, and newspaper you already have, and let the dishes dry before painting if the package says to.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>One package of air-dry clay for two: $8</li><li>One small bottle of acrylic paint or a set of basic markers for two: $5</li><li>One sweet treat to share for two: $3</li><li>Allowance for tax for two: $2</li></ul>
+          <p><strong>Estimated total: $18 for two people</strong> ($9 per person if split evenly).</p>
+          <p>Buy one shared package instead of two separate craft kits.</p></li>
+        <li><strong>Turn one grocery-store bouquet into two arrangements (about an hour).</strong> Cut the bouquet in half and arrange the flowers in jars or glasses you already own. Each person makes an arrangement for the other while you play music. Set the candles on the table afterward and take your flowers home when you leave.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>One bouquet for two: $10</li><li>Two small candles at $2 each, one per person: $4</li><li>Allowance for tax for two: $2</li></ul>
+          <p><strong>Estimated total: $16 for two people</strong> ($8 per person if split evenly).</p>
+          <p>Use jars from home instead of buying vases. If the bouquet costs more, leave out the candles.</p></li>
+        <li><strong>Work on a used puzzle with a bag of popcorn (about two hours).</strong> Check that the puzzle box says the pieces are complete, or peek inside if the store allows it. Start with the edges. One of you can sort pieces by color while the other tries to fit them together. Save any half-finished section on the table if you'd rather pick it up another day.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>One used jigsaw puzzle for two: $5</li><li>Popcorn for two, either plain kernels or microwave bags: $3</li><li>Ingredients for two hot drinks made at home, $1.50 per person: $3</li><li>Allowance for tax for two: $2</li></ul>
+          <p><strong>Estimated total: $13 for two people</strong> ($6.50 per person if split evenly).</p>
+          <p>Borrow a puzzle from a library or a friend if you can't find a used one at this price.</p></li>
+        <li><strong>Hold an ice cream sundae contest (about an hour).</strong> Give each sundae a ridiculous name and write it on a scrap of paper. Take turns serving, then award categories like best crunch and most likely to melt before the other person finishes. Use bowls from the cupboard, and check for allergies before choosing toppings.
+          <p><strong>Estimated cost breakdown:</strong></p>
+          <ul class="tips"><li>One small tub of vanilla ice cream for two: $5</li><li>Two toppings to share between two people, such as a banana and cookies: $5</li><li>One jar of chocolate sauce for two: $3</li><li>Allowance for tax for two: $2</li></ul>
+          <p><strong>Estimated total: $15 for two people</strong> ($7.50 per person if split evenly).</p>
+          <p>Buy two toppings and use anything else that's already in the kitchen, like peanut butter or nuts.</p></li>
+      </ol>
+      <p>If you don't want to spend anything, see these <a href="https://poorschmucks.com/free-date-ideas">free date ideas</a>. For help planning around money beyond a single date, read about <a href="https://poorschmucks.com/dating-when-broke">dating when you're broke</a>.</p>
+    </section>
+    <section class="content">
+      <h2>How do you keep a date under $20?</h2>
+      <ul class="tips">
+        <li><strong>Choose one main expense.</strong> Pay for the activity or pay for a bigger meal, but don't plan on buying both plus dessert.</li>
+        <li><strong>Double any per-person price.</strong> Admission and rentals are often listed for one person, while a pool table may be priced for both of you.</li>
+        <li><strong>Add up both receipts.</strong> If your date pays for admission and you buy the food, both purchases come out of the same $20.</li>
+        <li><strong>Leave room for the extra charges.</strong> If a plan comes to $19 before tax, replace an item before you pay.</li>
+        <li><strong>Check what's left before adding anything.</strong> Another hour on the pool table or one more drink can push you over $20.</li>
+      </ul>
+    </section>
+    <section class="content">
+      <h2>Looking for someone to try these with?</h2>
+      <p><a href="https://www.uglyschmucks.com/?utm_source=poor_schmucks&amp;utm_medium=funnel&amp;utm_campaign=under-20" (click)="cta('join')">Ugly Schmucks</a>, the dating site behind Poor Schmucks, puts personality ahead of looks. It's free to join, and you get one free intro message. Continued messaging requires a paid plan, so decide whether that fits your budget before upgrading.</p>
+      <a class="cta" [href]="joinUrl" (click)="cta('join')">Join free at Ugly Schmucks</a>
+    </section>
+    <section class="content">
+      <h2>Frequently asked questions about date ideas under $20</h2>
       <details *ngFor="let f of faqs"><summary>{{f.q}}</summary><p>{{f.a}}</p></details>
     </section>
   </ng-container>
