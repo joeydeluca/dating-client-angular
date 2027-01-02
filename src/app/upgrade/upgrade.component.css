@@ -120,3 +120,19 @@ form {
   font-weight: 400; font-size: 0.82rem; color: #444;
   margin: 0.6rem auto 0; padding: 0 0.5rem;
 }
+
+/* Timed first-period offer banner + discounted card pricing */
+.offer-banner {
+  max-width: 720px; margin: 0 auto 1rem; padding: 0.85rem 1rem;
+  background: #fff0f6; border: 2px solid #c3105b; border-radius: 0.75rem;
+  color: #222; font-size: 1rem; line-height: 1.45; overflow-wrap: break-word;
+}
+.offer-banner-ended {
+  background: #f2f2f2; border-color: #999; color: #333;
+}
+.offer-countdown { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.per-month-note {
+  color: #444; font-size: 0.85rem; font-weight: 600; line-height: 1.35;
+  margin: 0.25rem 0 0; padding: 0 0.5rem;
+}
+.regular-price { color: #555; font-weight: 400; white-space: nowrap; }

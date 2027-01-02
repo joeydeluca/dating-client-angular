@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {SharedService} from '../services/shared.service';
 import {AuthService} from '../services/auth.service';
@@ -8,6 +8,14 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {AnalyticsService} from '../services/analytics.service';
 import {ProductPrice} from '../models/ProductPrice';
 import {PAYWALL_V2_ENABLED, PaywallTrigger, formatMoney, planBadge} from '../common/paywall';
+import {
+    TIMED_OFFER_LABEL,
+    formatCountdown,
+    hasDiscountedPrice,
+    isOfferActive,
+    isOfferExpired,
+    offerRemainingMs
+} from '../common/timed-offer';
 
 
 @Component({
@@ -15,7 +23,7 @@ import {PAYWALL_V2_ENABLED, PaywallTrigger, formatMoney, planBadge} from '../com
   templateUrl: './upgrade.component.html',
   styleUrls: ['./upgrade.component.css']
 })
-export class UpgradeComponent implements OnInit {
+export class UpgradeComponent implements OnInit, OnDestroy {
     paymentPageData: PaymentPageData;
     loading = true;
     userId: number;
@@ -25,6 +33,19 @@ export class UpgradeComponent implements OnInit {
     paywallV2 = PAYWALL_V2_ENABLED;
     trigger: PaywallTrigger = 'upgrade_page';
     conversationWith: string;
+
+    /**
+     * Timed first-period offer state. The deadline is the API's
+     * (offerExpiresAtEpochMs vs offerServerNowEpochMs); the client only
+     * subtracts time elapsed since the response arrived, so device
+     * clock skew cannot move it. There is no reset: at zero the offer
+     * is over and every template binding falls back to regular prices,
+     * which also drops the PayPal a1/p1/t1 trial fields from the form.
+     */
+    offerRemainingMs = 0;
+    private offerReceivedAtMs: number;
+    private offerWasActiveOnLoad = false;
+    private offerTimer: any;
 
     constructor(
         private authService: AuthService,
@@ -50,7 +71,42 @@ export class UpgradeComponent implements OnInit {
         return this.paywallV2 ? planBadge(product.durationMonths) : null;
     }
 
+    /** Offer live right now: API said active and the countdown has time left. */
+    get offerActive(): boolean {
+        // Gated with the paywall v2 card UI so banner, prices, terms and
+        // the PayPal trial fields always switch together, never half-on.
+        return this.paywallV2 && isOfferActive(this.paymentPageData, this.offerRemainingMs);
+    }
+
+    /** An offer existed and ended (on this page, or before it loaded). */
+    get offerExpired(): boolean {
+        return isOfferExpired(this.paymentPageData, this.offerRemainingMs, this.offerWasActiveOnLoad);
+    }
+
+    get offerDiscountPercent(): number {
+        const pct = this.paymentPageData && this.paymentPageData.offerDiscountPercent;
+        return pct != null && isFinite(pct) && pct > 0 ? pct : 10;
+    }
+
+    get countdownLabel(): string {
+        return formatCountdown(this.offerRemainingMs);
+    }
+
+    /** Offer pricing applies to a card only with a real discounted price. */
+    offerActiveFor(product: ProductPrice): boolean {
+        return this.offerActive && hasDiscountedPrice(product);
+    }
+
+    /** Price charged for the first period (discounted while offer is live). */
+    firstPeriodPrice(product: ProductPrice): number {
+        return this.offerActiveFor(product) ? product.discountedPrice : product.price;
+    }
+
     perMonth(product: ProductPrice): string {
+        return formatMoney(this.firstPeriodPrice(product) / product.durationMonths);
+    }
+
+    regularPerMonth(product: ProductPrice): string {
         return formatMoney(product.price / product.durationMonths);
     }
 
@@ -58,18 +114,79 @@ export class UpgradeComponent implements OnInit {
         return formatMoney(product.price);
     }
 
+    firstPeriodTotal(product: ProductPrice): string {
+        return formatMoney(this.firstPeriodPrice(product));
+    }
+
+    /** PayPal a1 value: discounted first-period price, always 2dp. */
+    discountedPriceValue(product: ProductPrice): string {
+        return Number(product.discountedPrice).toFixed(2);
+    }
+
+    periodLabel(product: ProductPrice): string {
+        return product.durationMonths === 1
+            ? 'month'
+            : product.durationMonths + ' months';
+    }
+
     renewalTerms(product: ProductPrice): string {
         const period = product.durationMonths === 1
             ? 'every month'
             : 'every ' + product.durationMonths + ' months';
+        if (this.offerActiveFor(product)) {
+            return formatMoney(product.discountedPrice) + ' USD for your first '
+                + this.periodLabel(product) + ', then ' + formatMoney(product.price)
+                + ' USD ' + period
+                + '. Renews automatically until you cancel; cancel anytime and '
+                + 'keep access until the end of your paid period.';
+        }
         return formatMoney(product.price) + ' USD billed ' + period
             + '. Renews automatically until you cancel; cancel anytime and '
             + 'keep access until the end of your paid period.';
     }
 
     onCheckout(product: ProductPrice) {
-        this.analytics.checkoutStarted(this.trigger, product);
-        this.analytics.beginCheckout(product, this.trigger);
+        // Recompute at click time: if the countdown hit zero a moment
+        // ago, this is a regular checkout in GA and in the form alike.
+        this.refreshOfferRemaining();
+        const offer = this.offerActiveFor(product) ? TIMED_OFFER_LABEL : undefined;
+        const value = this.offerActiveFor(product) ? product.discountedPrice : undefined;
+        this.analytics.checkoutStarted(this.trigger, product, offer, value);
+        this.analytics.beginCheckout(product, this.trigger, offer, value);
+    }
+
+    private refreshOfferRemaining() {
+        this.offerRemainingMs = offerRemainingMs(
+            this.paymentPageData, Date.now(), this.offerReceivedAtMs);
+    }
+
+    private startOfferCountdown() {
+        this.stopOfferCountdown();
+        this.refreshOfferRemaining();
+        this.offerWasActiveOnLoad = this.offerActive;
+        if (!this.offerActive) {
+            return;
+        }
+        this.offerTimer = setInterval(() => {
+            this.refreshOfferRemaining();
+            if (this.offerRemainingMs <= 0) {
+                // Offer over. Template bindings revert to regular
+                // prices and drop a1/p1/t1 on their own; the banner
+                // switches to the ended copy. No reset, ever.
+                this.stopOfferCountdown();
+            }
+        }, 1000);
+    }
+
+    private stopOfferCountdown() {
+        if (this.offerTimer) {
+            clearInterval(this.offerTimer);
+            this.offerTimer = null;
+        }
+    }
+
+    ngOnDestroy() {
+        this.stopOfferCountdown();
     }
 
     ngOnInit() {
@@ -101,6 +218,8 @@ export class UpgradeComponent implements OnInit {
                     });
                 }
                 this.paymentPageData = result;
+                this.offerReceivedAtMs = Date.now();
+                this.startOfferCountdown();
                 this.loading = false;
                 SharedService.showLoader.next(false);
             },

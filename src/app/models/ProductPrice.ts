@@ -9,4 +9,6 @@ export class ProductPrice {
     positionWeight: number;
     isFeatured: boolean;
     isEnabled: boolean;
+    /** First-period price while the timed offer is active; null otherwise. */
+    discountedPrice: number;
 }
