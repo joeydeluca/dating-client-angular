@@ -6,6 +6,7 @@ import {map, catchError} from 'rxjs/operators';
 import {AuthDto} from '../models/AuthDto';
 import {AuthContext} from '../models/AuthContext';
 import { JwtHelperService } from "@auth0/angular-jwt";
+import {isGaExcluded} from "../common/ga-exclusion";
 
 @Injectable()
 export class AuthService {
@@ -59,7 +60,7 @@ export class AuthService {
     if (!setGaUserId) { return; }
     try {
       const g = (window as any).gtag;
-      if (typeof g === 'function' && authContext && (authContext as any).userId != null) {
+      if (!isGaExcluded() && typeof g === 'function' && authContext && (authContext as any).userId != null) {
         g('set', {user_id: String((authContext as any).userId)});
       }
     } catch (e) {}

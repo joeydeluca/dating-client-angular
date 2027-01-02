@@ -201,7 +201,7 @@ export class PoorSchmucksComponent implements OnInit, OnDestroy {
   isPoorHost = typeof window!=='undefined' && /(^|\.)poorschmucks\.com$/.test(window.location.hostname);
   get isArticleGuide(){ return !!GUIDE_FAQS[this.slug]; }
   get isBrokeGuide(){ return this.slug==='dating-when-broke'; }
-  get joinUrl(){ return 'https://www.uglyschmucks.com/?utm_source=poor_schmucks&utm_medium=funnel&utm_campaign='+(this.slug||'home'); }
+  get joinUrl(){ return 'https://www.uglyschmucks.com/?utm_source=poor_schmucks&utm_medium=referral&utm_campaign='+(this.slug||'home'); }
   get homeLink(){ return this.isPoorHost ? '/' : '/poor-schmucks'; }
   slugLink(s:string){ return this.isPoorHost ? '/'+s : '/poor-schmucks/'+s; }
   slugTitle(s:string){ return POOR_PAGES[s].h1; }

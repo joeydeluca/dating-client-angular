@@ -101,9 +101,9 @@ export class DatingSundayComponent implements OnInit, OnDestroy {
   get showCountdown(){ return isDatingSundayCountdownVisible(); }
   get countdownPast(){ return !this.showCountdown; }
 
-  get joinUrl(){ return '/?utm_source=dating_sunday&utm_medium=funnel&utm_campaign=reset'; }
-  get fixUrl(){ return '/profile-fix?utm_source=dating_sunday&utm_medium=funnel&utm_campaign=profile_fix'; }
-  get poorUrl(){ return '/poor-schmucks?utm_source=dating_sunday&utm_medium=funnel&utm_campaign=cheap_date'; }
+  get joinUrl(){ return '/?utm_source=dating_sunday&utm_medium=referral&utm_campaign=reset'; }
+  get fixUrl(){ return '/profile-fix?utm_source=dating_sunday&utm_medium=referral&utm_campaign=profile_fix'; }
+  get poorUrl(){ return '/poor-schmucks?utm_source=dating_sunday&utm_medium=referral&utm_campaign=cheap_date'; }
 
   ngOnInit(){
     if (typeof document !== 'undefined') document.body.classList.add('standalone-page');

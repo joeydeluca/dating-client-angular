@@ -1,19 +1,45 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-EEL1578QMR"></script>
+  <!-- Google tag (gtag.js), with internal-traffic exclusion.
+       ?ga_off=1 once stores 'us_ga_off' in localStorage; that browser then
+       never loads gtag.js, so QA/Muse testing stays out of GA.
+       ?ga_on=1 clears it. Keep in sync with src/app/common/ga-exclusion.ts. -->
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  var gaConfig = {linker:{domains:['uglyschmucks.com','poorschmucks.com']}};
-  try {
-    var storedAuth = JSON.parse(localStorage.getItem('authContext') || 'null');
-    if (storedAuth && storedAuth.userId != null) { gaConfig.user_id = String(storedAuth.userId); }
-  } catch (e) {}
-  gtag('config', 'G-EEL1578QMR', gaConfig);
+  (function () {
+    var gaOff = false;
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('ga_on') === '1') {
+        localStorage.removeItem('us_ga_off');
+      } else if (params.get('ga_off') === '1') {
+        localStorage.setItem('us_ga_off', '1');
+      }
+      gaOff = params.get('ga_on') !== '1' && localStorage.getItem('us_ga_off') === '1';
+    } catch (e) {
+      gaOff = /[?&]ga_off=1(&|$)/.test(window.location.search)
+        && !/[?&]ga_on=1(&|$)/.test(window.location.search);
+    }
+    window.__gaOff = gaOff;
+    if (gaOff) {
+      window['ga-disable-G-EEL1578QMR'] = true;
+      window.gtag = function () {};
+      return;
+    }
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=G-EEL1578QMR';
+    document.head.appendChild(script);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    var gaConfig = {linker:{domains:['uglyschmucks.com','poorschmucks.com']}};
+    try {
+      var storedAuth = JSON.parse(localStorage.getItem('authContext') || 'null');
+      if (storedAuth && storedAuth.userId != null) { gaConfig.user_id = String(storedAuth.userId); }
+    } catch (e) {}
+    gtag('config', 'G-EEL1578QMR', gaConfig);
+  })();
 </script>
 
   <script>if(location.hostname==="www.poorschmucks.com")location.replace("https://poorschmucks.com"+location.pathname+location.search);</script>

@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
 import {ProductPrice} from '../models/ProductPrice';
+import {isGaExcluded} from '../common/ga-exclusion';
 
 declare let gtag: Function;
 
@@ -32,9 +33,19 @@ export class AnalyticsService {
     private static readonly SEARCH_HOSTS = ['google.', 'bing.', 'yahoo.', 'duckduckgo.', 'baidu.', 'yandex.'];
     private static readonly SOCIAL_HOSTS = ['facebook.', 'instagram.', 'twitter.', 't.co', 'x.com', 'tiktok.', 'reddit.', 'linkedin.', 'pinterest.', 'youtube.', 'snapchat.'];
 
+    /** Internal QA/Muse browsers (?ga_off=1) send nothing to GA. */
+    gaExcluded(): boolean {
+        try {
+            return (typeof window !== 'undefined' && (window as any).__gaOff === true)
+                || isGaExcluded();
+        } catch (e) {
+            return false;
+        }
+    }
+
     private track(event: string, params: {[key: string]: any} = {}, beacon: boolean = false): void {
         try {
-            if (typeof gtag !== 'function') {
+            if (this.gaExcluded() || typeof gtag !== 'function') {
                 return;
             }
             const variant = localStorage.getItem('exp_variant');
@@ -54,6 +65,7 @@ export class AnalyticsService {
 
     /** Record first-touch acquisition once. Safe to call on every page. */
     captureAcquisition(): void {
+        if (this.gaExcluded()) { return; }
         this.primeGaIds();
         try {
             const current = this.readCurrentAcquisition();
@@ -140,6 +152,7 @@ export class AnalyticsService {
      * Server purchase event uses these to stitch to this session.
      */
     primeGaIds(done?: () => void): void {
+        if (this.gaExcluded()) { if (done) { done(); } return; }
         try {
             const cached = this.cachedGaIds();
             // _ga cookie fallback for client_id: GA1.1.<id>.<ts>
@@ -324,7 +337,7 @@ export class AnalyticsService {
     /** GA user_id = internal numeric id only, never email/PII. */
     setUserId(userId: any): void {
         try {
-            if (typeof gtag === 'function' && userId != null) {
+            if (!this.gaExcluded() && typeof gtag === 'function' && userId != null) {
                 gtag('set', {user_id: String(userId)});
             }
         } catch (e) {}
@@ -335,6 +348,7 @@ export class AnalyticsService {
      * so the IPN purchase event carries them. Fire-and-forget.
      */
     postAttribution(trigger?: string): void {
+        if (this.gaExcluded()) { return; }
         try {
             const raw = localStorage.getItem('authContext');
             if (!raw) { return; }
