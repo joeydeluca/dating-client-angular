@@ -56,7 +56,7 @@ function page(slug) {
     `<h2>12 cheap date plans with real costs</h2><ul>${rows}</ul>` +
     `<h2>Cheap dating FAQ</h2>${faqs}` +
     `<p>Sample profiles with AI-generated photos — not real members. Examples on this site are illustrative, not real member testimonials.</p>` +
-    `<p>Still need someone to take? <a href="https://www.uglyschmucks.com/?utm_source=poor_schmucks&amp;utm_medium=funnel&amp;utm_campaign=${slug||'home'}">Join free at Ugly Schmucks</a> — dating for real people, not models. Personality over looks.</p>` +
+    `<p>Still need someone to take? <a href="https://www.uglyschmucks.com/?utm_source=poor_schmucks&amp;utm_medium=referral&amp;utm_campaign=${slug||'home'}">Join free at Ugly Schmucks</a> — dating for real people, not models. Personality over looks.</p>` +
     `<nav>${links}</nav><footer>Poor Schmucks · <a href="https://www.uglyschmucks.com/support">Support / contact</a> · <a href="https://www.uglyschmucks.com/">Ugly Schmucks</a></footer></main>`;
   let html = shell
     .replace(/<link rel="canonical"[^>]*>\s*/g, '')

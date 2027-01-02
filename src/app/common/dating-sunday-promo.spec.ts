@@ -3,7 +3,7 @@ import {DATING_SUNDAY_PROMO_HIDE_AT, DATING_SUNDAY_PROMO_HREF, isDatingSundayPro
 describe('Dating Sunday homepage promo expiry', () => {
   it('uses the Dating Sunday campaign UTMs', () => {
     expect(DATING_SUNDAY_PROMO_HREF).toBe(
-      '/dating-sunday?utm_source=homepage&utm_medium=banner&utm_campaign=dating_sunday'
+      '/dating-sunday?utm_source=homepage&utm_medium=referral&utm_campaign=dating_sunday'
     );
   });
 

@@ -62,7 +62,7 @@
     </div>
     <p *ngIf="orderStatus==='fulfilled' && !result">{{resultRaw}}</p>
     <p class="or">— or —</p>
-    <a class="cta" routerLink="/" [queryParams]="{utm_source:'schmuck_fix',utm_medium:'seo',utm_campaign:slug||'home'}"
+    <a class="cta" routerLink="/" [queryParams]="{utm_source:'schmuck_fix',utm_medium:'referral',utm_campaign:slug||'home'}"
        (click)="cta('join_free')">Join Ugly Schmucks free → free AI sample</a>
     <p class="fine">Full AI Profile Fix is included with membership.</p>
   </section>
@@ -107,7 +107,7 @@
   <nav class="seo" aria-label="More profile help">
     <a routerLink="/profile-fix">Dating bio generator</a>
     <a *ngFor="let s of slugs" [routerLink]="['/profile-fix',s]">{{s.replace('-',' ')}}</a>
-    <a href="https://poorschmucks.com/?utm_source=schmuck_fix&utm_medium=funnel&utm_campaign=cheap_dates">Cheap date ideas</a>
+    <a href="https://poorschmucks.com/?utm_source=schmuck_fix&utm_medium=referral&utm_campaign=cheap_dates">Cheap date ideas</a>
   </nav>
   <p class="fine">AI-generated suggestions — edit them to sound like you. Personality &gt; looks.</p>
 </main>

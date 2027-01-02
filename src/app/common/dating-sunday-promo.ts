@@ -6,7 +6,7 @@
 export const DATING_SUNDAY_PROMO_HIDE_AT = '2027-01-04T00:00:00-05:00';
 
 export const DATING_SUNDAY_PROMO_HREF =
-  '/dating-sunday?utm_source=homepage&utm_medium=banner&utm_campaign=dating_sunday';
+  '/dating-sunday?utm_source=homepage&utm_medium=referral&utm_campaign=dating_sunday';
 
 export function isDatingSundayPromoVisible(now: Date = new Date()): boolean {
   return now.getTime() < Date.parse(DATING_SUNDAY_PROMO_HIDE_AT);
