@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {ProductPrice} from '../models/ProductPrice';
 import {isGaExcluded} from '../common/ga-exclusion';
+import {sanitizeGaEventParams} from '../common/ga-event-params';
 
 declare let gtag: Function;
 
@@ -14,6 +15,7 @@ declare let gtag: Function;
  * Shared free-tool funnel tracking for personality_quiz and photo_roast.
  * Event names stay the same across tools; `feature` identifies the tool.
  * Acquisition is first-touch and stored without personal information.
+ * Checkout / CTA labels use `entry_point`, never GA4's reserved `source`.
  */
 export interface AcquisitionSnapshot {
     acquisition_source: string;
@@ -57,7 +59,9 @@ export class AnalyticsService {
             if (beacon) {
                 params['transport_type'] = 'beacon';
             }
-            gtag('event', event, params);
+            // Drop reserved GA4 attribution keys (source/medium/campaign/...)
+            // so checkout labels cannot overwrite the visitor's real UTMs.
+            gtag('event', event, sanitizeGaEventParams(params));
         } catch (e) {
             // Analytics must never break the funnel.
         }
@@ -210,7 +214,7 @@ export class AnalyticsService {
     checkoutStarted(trigger: string, product?: ProductPrice, offer?: string, valueOverride?: number): void {
         const src = trigger || this.attribution() || 'upgrade_page';
         try{localStorage.setItem('paywall_attribution',src);}catch(e){}
-        const params: {[key: string]: any} = {trigger: src, source: src};
+        const params: {[key: string]: any} = {trigger: src, entry_point: src};
         if (product) {
             params['currency'] = product.currency;
             params['value'] = valueOverride != null ? valueOverride : product.price;
@@ -229,12 +233,12 @@ export class AnalyticsService {
     schmuckFix(event:string,params:any={}):void{this.track(event,params,event==='begin_checkout');}
     aiProfileViewed(): void { this.track('ai_profile_viewed', {}); }
     aiProfileGenerated(kind:string): void { this.track('ai_profile_generated', {kind}); }
-    aiProfilePaywall(source?:string): void { this.track('ai_profile_paywall', {trigger:'ai_profile', source:source||'ai_profile_page'}); }
-    aiEmbedViewed(source:string): void { this.track('ai_embed_viewed', {source}); }
-    aiEmbedClicked(source:string): void { this.track('ai_embed_clicked', {source}); }
-    emailOptInPromptViewed(): void { this.track('email_optin_prompt_viewed', {source: 'popup'}); }
-    emailOptInAccepted(source: string): void { this.track('email_optin_accepted', {source}); }
-    emailOptInDeclined(): void { this.track('email_optin_declined', {source: 'popup'}); }
+    aiProfilePaywall(source?:string): void { this.track('ai_profile_paywall', {trigger:'ai_profile', entry_point:source||'ai_profile_page'}); }
+    aiEmbedViewed(source:string): void { this.track('ai_embed_viewed', {entry_point: source}); }
+    aiEmbedClicked(source:string): void { this.track('ai_embed_clicked', {entry_point: source}); }
+    emailOptInPromptViewed(): void { this.track('email_optin_prompt_viewed', {entry_point: 'popup'}); }
+    emailOptInAccepted(source: string): void { this.track('email_optin_accepted', {entry_point: source}); }
+    emailOptInDeclined(): void { this.track('email_optin_declined', {entry_point: 'popup'}); }
 
     joinStart(): void {
         const feature = this.storedFeature();
@@ -304,7 +308,7 @@ export class AnalyticsService {
             }));
         } catch (e) {}
         const checkoutParams: {[key: string]: any} = {
-            source: source||this.attribution()||'upgrade_page', trigger: source||this.attribution()||'upgrade_page',
+            entry_point: source||this.attribution()||'upgrade_page', trigger: source||this.attribution()||'upgrade_page',
             currency: product.currency,
             value: chargedPrice,
             items: [{
