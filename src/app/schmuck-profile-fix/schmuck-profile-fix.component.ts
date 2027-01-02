@@ -108,12 +108,12 @@ export class SchmuckProfileFixComponent implements OnInit, OnDestroy {
       this.sampleLoading=false;
       if(r && r.sample){ this.sample=r.sample; this.sampleSource='ai'; }
       else { this.sample=this.instantSample(); this.sampleSource='instant'; }
-      this.analytics.schmuckFix('schmuck_fix_sample',{slug:this.slug||'home',source:this.sampleSource});
+      this.analytics.schmuckFix('schmuck_fix_sample',{slug:this.slug||'home',entry_point:this.sampleSource});
     },err=>{
       this.sampleLoading=false;
       if(err && err.status===400 && err.error && err.error.error){ this.sampleError=err.error.error; }
       else { this.sample=this.instantSample(); this.sampleSource='instant'; }
-      this.analytics.schmuckFix('schmuck_fix_sample',{slug:this.slug||'home',source:this.sampleSource||'error'});
+      this.analytics.schmuckFix('schmuck_fix_sample',{slug:this.slug||'home',entry_point:this.sampleSource||'error'});
     });
   }
   /** Instant fallback sample built from the visitor's own words — never the
