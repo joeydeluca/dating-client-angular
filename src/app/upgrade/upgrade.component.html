@@ -32,10 +32,10 @@
                     <span class="offer-seal-face">
                         <span class="offer-seal-off">{{offerDiscountPercent}}% off</span>
                         <span class="offer-seal-time"><span class="offer-seal-dot"></span>{{countdownLabel}}</span>
-                        <span class="offer-seal-sub">first period</span>
+                        <span class="offer-seal-sub">first payment</span>
                     </span>
                 </div>
-                <span *ngIf="offerActiveFor(product)" class="sr-only">{{offerDiscountPercent}}% off your first period if you subscribe before the countdown on this plan ends. Then it renews at the regular price. Cancel anytime in PayPal.</span>
+                <span *ngIf="offerActiveFor(product)" class="sr-only">{{offerDiscountPercent}}% off your first payment if you subscribe before the countdown on this plan ends. Then it renews at the regular price. Cancel anytime in PayPal.</span>
                 <span *ngIf="badgeFor(product)" class="plan-badge"
                       [class.plan-badge-alt]="badgeFor(product) === 'Best value'">{{badgeFor(product)}}</span>
                 <div class="card-header">
@@ -91,7 +91,7 @@
         <ul>
             <li>Checkout is handled by <strong>PayPal</strong> — pay with your PayPal account or a card through PayPal. We never see or store your card details.</li>
             <li *ngIf="!offerActive">Your plan <strong>renews automatically</strong> at the price shown for the plan you pick, until you cancel.</li>
-            <li *ngIf="offerActive">Your first period is charged at the discounted price shown. After that, your plan <strong>renews automatically</strong> at the regular price shown for the plan you pick, until you cancel.</li>
+            <li *ngIf="offerActive">Your first payment is the discounted price shown. After that, your plan <strong>renews automatically</strong> at the regular price shown for the plan you pick, until you cancel.</li>
             <li><strong>Cancel anytime</strong> from your PayPal account (Settings &rarr; Payments &rarr; Manage automatic payments). You don't need to contact us, and there are no cancellation fees. Cancelling stops the next renewal — you <strong>keep access until the end of the period you already paid for</strong>.</li>
             <li>Already subscribed at an older price? Your existing subscription keeps renewing at that price — the prices above apply to new subscriptions.</li>
             <li>Prices are in USD. The exact total is shown on PayPal before you confirm — nothing is charged until you approve it there.</li>

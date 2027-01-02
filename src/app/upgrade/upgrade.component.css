@@ -165,8 +165,8 @@ form {
   animation: offer-seal-dot 1.6s ease-in-out infinite;
 }
 .offer-seal-sub {
-  font-size: 0.6rem; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.62);
+  font-size: 0.52rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; white-space: nowrap; color: rgba(255, 255, 255, 0.62);
 }
 @keyframes offer-seal-breathe {
   0%, 100% { transform: scale(1); }
