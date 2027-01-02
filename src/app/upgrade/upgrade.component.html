@@ -10,29 +10,46 @@
 
     <div *ngIf="paywallV2 && !loading" class="paywall-intro text-center">
         <h2>{{heading}}</h2>
-        <p *ngIf="conversationWith">Pick a plan to keep messaging {{conversationWith}} — and everyone else.
-           No countdowns, no pressure: the price below is the price, whenever you're ready.</p>
-        <p *ngIf="!conversationWith">Pick the plan that fits. No countdowns, no pressure:
-           the price below is the price, whenever you're ready.</p>
+        <p *ngIf="conversationWith && offerActive">Pick a plan to keep messaging {{conversationWith}} — and everyone else.</p>
+        <p *ngIf="conversationWith && !offerActive">Pick a plan to keep messaging {{conversationWith}} — and everyone else.
+           The price below is the price, whenever you're ready.</p>
+        <p *ngIf="!conversationWith && offerActive">Pick the plan that fits.</p>
+        <p *ngIf="!conversationWith && !offerActive">Pick the plan that fits.
+           The price below is the price, whenever you're ready.</p>
+    </div>
+
+    <div *ngIf="!loading && offerExpired" class="offer-banner offer-banner-ended text-center" role="status">
+        That {{offerDiscountPercent}}% off offer has ended. The regular prices below are the prices you will pay.
     </div>
 
     <p class="trust-line text-center">Pay with PayPal or card. Cancel anytime in PayPal. Nothing charged until you approve on PayPal.</p>
     <div class="row flex-items-xs-middle flex-items-xs-center" [class.paywall-row]="paywallV2">
         <div [ngClass]="paywallV2 ? 'col-xs-12 col-md-6 col-lg-3' : 'col-xs-12 col-lg-4'"
              *ngFor="let product of paymentPageData?.productPrices">
-            <div class="card text-xs-center" [class.card-featured]="paywallV2 && badgeFor(product) === 'Most popular'">
+            <div class="card text-xs-center" [class.card-featured]="paywallV2 && badgeFor(product) === 'Most popular'"
+                 [class.has-offer-seal]="offerActiveFor(product)">
+                <div *ngIf="offerActiveFor(product)" class="offer-seal" aria-hidden="true">
+                    <span class="offer-seal-face">
+                        <span class="offer-seal-off">{{offerDiscountPercent}}% off</span>
+                        <span class="offer-seal-time"><span class="offer-seal-dot"></span>{{countdownLabel}}</span>
+                        <span class="offer-seal-sub">first payment</span>
+                    </span>
+                </div>
+                <span *ngIf="offerActiveFor(product)" class="sr-only">{{offerDiscountPercent}}% off your first payment if you subscribe before the countdown on this plan ends. Then it renews at the regular price. Cancel anytime in PayPal.</span>
                 <span *ngIf="badgeFor(product)" class="plan-badge"
                       [class.plan-badge-alt]="badgeFor(product) === 'Best value'">{{badgeFor(product)}}</span>
                 <div class="card-header">
                 <h3 class="display-2" *ngIf="!paywallV2"><span class="currency">$</span>{{(product.price / product.durationMonths) | round}}<span class="period">/month</span></h3>
                 <h3 class="display-2 display-2-v2" *ngIf="paywallV2">{{perMonth(product)}}<span class="period">/month</span></h3>
+                <p class="per-month-note" *ngIf="paywallV2 && offerActiveFor(product)">per month for your first {{periodLabel(product)}} only, then {{regularPerMonth(product)}}/month</p>
                 </div>
                 <div class="card-body">
                 <h4 class="card-title">
                     {{product.itemName}}
                 </h4>
                 <p class="small" *ngIf="!paywallV2">${{product.price}} payment every {{product.durationMonths === 1 ? 'month' : product.durationMonths + ' months'}} </p>
-                <p class="small plan-total" *ngIf="paywallV2">{{totalPrice(product)}} USD total</p>
+                <p class="small plan-total" *ngIf="paywallV2 && !offerActiveFor(product)">{{totalPrice(product)}} USD total</p>
+                <p class="small plan-total" *ngIf="paywallV2 && offerActiveFor(product)">{{firstPeriodTotal(product)}} USD for your first {{periodLabel(product)}} <span class="regular-price"><s>{{totalPrice(product)}} USD</s> regular</span></p>
                 <p class="small plan-terms" *ngIf="paywallV2">{{renewalTerms(product)}}</p>
                 <ul class="list-group">
                     <li class="list-group-item" *ngFor="let feature of features">{{feature}}</li>
@@ -46,6 +63,11 @@
                     <input type="hidden" name="return" value="{{paymentPageData.paypalReturnUrl}}">
                     <input type="hidden" name="cancel_return" value="{{paymentPageData.paypalCancelUrl}}">
                     <input type="hidden" name="notify_url" value="{{paymentPageData.paypalNotifyUrl}}">
+                    <ng-container *ngIf="offerActiveFor(product)">
+                        <input type="hidden" name="a1" [value]="discountedPriceValue(product)">
+                        <input type="hidden" name="p1" value="{{product.durationMonths}}">
+                        <input type="hidden" name="t1" value="M">
+                    </ng-container>
                     <input type="hidden" name="a3" value="{{product.price}}">
                     <input type="hidden" name="p3" value="{{product.durationMonths}}">
                     <input type="hidden" name="t3" value="M">
@@ -68,7 +90,8 @@
         <h3>How billing and cancelling work</h3>
         <ul>
             <li>Checkout is handled by <strong>PayPal</strong> — pay with your PayPal account or a card through PayPal. We never see or store your card details.</li>
-            <li>Your plan <strong>renews automatically</strong> at the price shown for the plan you pick, until you cancel.</li>
+            <li *ngIf="!offerActive">Your plan <strong>renews automatically</strong> at the price shown for the plan you pick, until you cancel.</li>
+            <li *ngIf="offerActive">Your first payment is the discounted price shown. After that, your plan <strong>renews automatically</strong> at the regular price shown for the plan you pick, until you cancel.</li>
             <li><strong>Cancel anytime</strong> from your PayPal account (Settings &rarr; Payments &rarr; Manage automatic payments). You don't need to contact us, and there are no cancellation fees. Cancelling stops the next renewal — you <strong>keep access until the end of the period you already paid for</strong>.</li>
             <li>Already subscribed at an older price? Your existing subscription keeps renewing at that price — the prices above apply to new subscriptions.</li>
             <li>Prices are in USD. The exact total is shown on PayPal before you confirm — nothing is charged until you approve it there.</li>

@@ -187,15 +187,24 @@ export class AnalyticsService {
         this.postAttribution(trigger || 'upgrade_page');
     }
 
-    /** Phase 2 checkout started from a paywall surface, by trigger. */
-    checkoutStarted(trigger: string, product?: ProductPrice): void {
+    /**
+     * Phase 2 checkout started from a paywall surface, by trigger.
+     * `offer` is a fixed label (e.g. 'offer_10pct_30min') set only while
+     * a timed offer is live; `valueOverride` is the price actually being
+     * charged for the first period in that case, so GA value matches
+     * what PayPal will take. Both omitted on a regular checkout.
+     */
+    checkoutStarted(trigger: string, product?: ProductPrice, offer?: string, valueOverride?: number): void {
         const src = trigger || this.attribution() || 'upgrade_page';
         try{localStorage.setItem('paywall_attribution',src);}catch(e){}
         const params: {[key: string]: any} = {trigger: src, source: src};
         if (product) {
             params['currency'] = product.currency;
-            params['value'] = product.price;
+            params['value'] = valueOverride != null ? valueOverride : product.price;
             params['plan_months'] = product.durationMonths;
+        }
+        if (offer) {
+            params['offer'] = offer;
         }
         this.attachStoredFeature(params);
         this.primeGaIds();
@@ -260,30 +269,41 @@ export class AnalyticsService {
 
     attribution(): string { try{return localStorage.getItem('paywall_attribution')||'';}catch(e){return '';} }
     setAttribution(src:string): void { try{localStorage.setItem('paywall_attribution',src);}catch(e){} }
-    beginCheckout(product: ProductPrice, source?: string): void {
+    /**
+     * `offer` / `valueOverride`: while a timed offer is live the caller
+     * passes the fixed offer label and the discounted first-period
+     * price, so begin_checkout value, the item price, and the session
+     * stash all carry what PayPal will actually charge first.
+     */
+    beginCheckout(product: ProductPrice, source?: string, offer?: string, valueOverride?: number): void {
         if (!product) {
             return;
         }
+        const chargedPrice = valueOverride != null ? valueOverride : product.price;
         // Stash for the purchase event on /verify-payment (PayPal round-trip).
         try {
             sessionStorage.setItem(AnalyticsService.CHECKOUT_KEY, JSON.stringify({
                 id: product.id,
-                price: product.price,
+                price: chargedPrice,
                 currency: product.currency,
-                durationText: product.durationText, source: source||this.attribution()||'upgrade_page'
+                durationText: product.durationText, source: source||this.attribution()||'upgrade_page',
+                offer: offer || null
             }));
         } catch (e) {}
         const checkoutParams: {[key: string]: any} = {
             source: source||this.attribution()||'upgrade_page', trigger: source||this.attribution()||'upgrade_page',
             currency: product.currency,
-            value: product.price,
+            value: chargedPrice,
             items: [{
                 item_id: String(product.id),
                 item_name: product.durationText + ' Membership',
-                price: product.price,
+                price: chargedPrice,
                 quantity: 1
             }]
         };
+        if (offer) {
+            checkoutParams['offer'] = offer;
+        }
         this.attachStoredFeature(checkoutParams);
         this.primeGaIds();
         this.postAttribution(checkoutParams['trigger']);
