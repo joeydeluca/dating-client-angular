@@ -121,7 +121,7 @@ form {
   margin: 0.6rem auto 0; padding: 0 0.5rem;
 }
 
-/* Timed first-period offer banner + discounted card pricing */
+/* Timed first-period offer: expired banner + award-seal countdown on each card */
 .offer-banner {
   max-width: 720px; margin: 0 auto 1rem; padding: 0.85rem 1rem;
   background: #fff0f6; border: 2px solid #c3105b; border-radius: 0.75rem;
@@ -130,7 +130,61 @@ form {
 .offer-banner-ended {
   background: #f2f2f2; border-color: #999; color: #333;
 }
-.offer-countdown { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card.has-offer-seal { padding-top: 3.4rem; margin-top: 1.6rem; }
+.card.has-offer-seal .plan-badge { left: 30%; }
+.offer-seal {
+  position: absolute; top: -1.7rem; right: 0.35rem; z-index: 3;
+  width: 6.1rem; height: 6.1rem; pointer-events: none;
+  animation: offer-seal-pulse 1.6s ease-in-out infinite;
+  will-change: transform;
+}
+.offer-seal-face {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #ffe9a8 0%, #f7c948 45%, #de911d 78%, #b7791f 100%);
+  border: 3px solid #fff3c4;
+  box-shadow: 0 6px 16px rgba(183, 121, 31, 0.45), inset 0 -6px 12px rgba(146, 64, 14, 0.35);
+  color: #5b2c00; text-align: center; line-height: 1.12; padding: 0.4rem;
+}
+.offer-seal-face::before {
+  content: ''; position: absolute; inset: 0.32rem; border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.85);
+  animation: offer-seal-spin 16s linear infinite; will-change: transform;
+}
+.offer-seal-face::after {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: offer-seal-shine 2.8s ease-in-out infinite; will-change: transform;
+}
+.offer-seal-off, .offer-seal-time, .offer-seal-sub { position: relative; z-index: 1; }
+.offer-seal-off { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.04em; color: #8a1c00; }
+.offer-seal-time {
+  font-size: 1.28rem; font-weight: 900; color: #431407;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.offer-seal-time small { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; }
+.offer-seal-sub { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.offer-seal-ribbon {
+  position: absolute; bottom: -0.85rem; width: 1.5rem; height: 2.1rem; z-index: -1;
+  background: linear-gradient(#e11d63, #9d0b4b);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.offer-seal-ribbon-left { left: 1.15rem; transform: rotate(18deg); }
+.offer-seal-ribbon-right { right: 1.15rem; transform: rotate(-18deg); }
+@keyframes offer-seal-pulse {
+  0%, 100% { transform: rotate(-7deg) scale(1); }
+  50% { transform: rotate(-4deg) scale(1.06); }
+}
+@keyframes offer-seal-spin { to { transform: rotate(360deg); } }
+@keyframes offer-seal-shine {
+  0%, 55% { transform: translateX(-160%) skewX(-18deg); }
+  85%, 100% { transform: translateX(320%) skewX(-18deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offer-seal, .offer-seal-face::before, .offer-seal-face::after { animation: none; }
+  .offer-seal { transform: rotate(-6deg); }
+}
 .per-month-note {
   color: #444; font-size: 0.85rem; font-weight: 600; line-height: 1.35;
   margin: 0.25rem 0 0; padding: 0 0.5rem;

@@ -18,11 +18,6 @@
            The price below is the price, whenever you're ready.</p>
     </div>
 
-    <div *ngIf="!loading && offerActive" class="offer-banner text-center" role="status">
-        <strong>{{offerDiscountPercent}}% off your first period</strong> if you subscribe in the next
-        <strong class="offer-countdown">{{countdownLabel}}</strong>.
-        Then it renews at the regular price. Cancel anytime in PayPal.
-    </div>
     <div *ngIf="!loading && offerExpired" class="offer-banner offer-banner-ended text-center" role="status">
         That {{offerDiscountPercent}}% off offer has ended. The regular prices below are the prices you will pay.
     </div>
@@ -31,7 +26,18 @@
     <div class="row flex-items-xs-middle flex-items-xs-center" [class.paywall-row]="paywallV2">
         <div [ngClass]="paywallV2 ? 'col-xs-12 col-md-6 col-lg-3' : 'col-xs-12 col-lg-4'"
              *ngFor="let product of paymentPageData?.productPrices">
-            <div class="card text-xs-center" [class.card-featured]="paywallV2 && badgeFor(product) === 'Most popular'">
+            <div class="card text-xs-center" [class.card-featured]="paywallV2 && badgeFor(product) === 'Most popular'"
+                 [class.has-offer-seal]="offerActiveFor(product)">
+                <div *ngIf="offerActiveFor(product)" class="offer-seal" aria-hidden="true">
+                    <span class="offer-seal-ribbon offer-seal-ribbon-left"></span>
+                    <span class="offer-seal-ribbon offer-seal-ribbon-right"></span>
+                    <span class="offer-seal-face">
+                        <span class="offer-seal-off">&#9733; {{offerDiscountPercent}}% OFF &#9733;</span>
+                        <span class="offer-seal-time">{{countdownLabel}} <small>left</small></span>
+                        <span class="offer-seal-sub">first period</span>
+                    </span>
+                </div>
+                <span *ngIf="offerActiveFor(product)" class="sr-only">{{offerDiscountPercent}}% off your first period if you subscribe before the countdown on this plan ends. Then it renews at the regular price. Cancel anytime in PayPal.</span>
                 <span *ngIf="badgeFor(product)" class="plan-badge"
                       [class.plan-badge-alt]="badgeFor(product) === 'Best value'">{{badgeFor(product)}}</span>
                 <div class="card-header">
