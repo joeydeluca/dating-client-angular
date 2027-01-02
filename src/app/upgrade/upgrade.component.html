@@ -29,11 +29,9 @@
             <div class="card text-xs-center" [class.card-featured]="paywallV2 && badgeFor(product) === 'Most popular'"
                  [class.has-offer-seal]="offerActiveFor(product)">
                 <div *ngIf="offerActiveFor(product)" class="offer-seal" aria-hidden="true">
-                    <span class="offer-seal-ribbon offer-seal-ribbon-left"></span>
-                    <span class="offer-seal-ribbon offer-seal-ribbon-right"></span>
                     <span class="offer-seal-face">
-                        <span class="offer-seal-off">&#9733; {{offerDiscountPercent}}% OFF &#9733;</span>
-                        <span class="offer-seal-time">{{countdownLabel}} <small>left</small></span>
+                        <span class="offer-seal-off">{{offerDiscountPercent}}% off</span>
+                        <span class="offer-seal-time"><span class="offer-seal-dot"></span>{{countdownLabel}}</span>
                         <span class="offer-seal-sub">first period</span>
                     </span>
                 </div>
